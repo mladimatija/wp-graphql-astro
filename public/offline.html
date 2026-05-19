@@ -179,9 +179,7 @@
 	<body>
 		<div class="container">
 			<header>
-				<a href="/"
-					><img src="/logo.png" alt="WP GraphQL Astro" class="logo"
-				/></a>
+				<a href="/"><img src="/logo.png" alt="WP GraphQL Astro" class="logo" /></a>
 			</header>
 
 			<main>
@@ -290,7 +288,7 @@
 					}
 				} catch (error) {
 					// Only log errors in development mode
-					if (isDev || localStorage.getItem("debug") === "true") {
+					if (isDev) {
 						console.error("[ERROR] Error fetching cached pages:", error);
 					}
 					pagesList.innerHTML = "<p>Unable to load cached pages.</p>";
