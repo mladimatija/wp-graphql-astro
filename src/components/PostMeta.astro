@@ -1,6 +1,4 @@
 ---
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faClock } from "@fortawesome/free-regular-svg-icons";
 import { stripHtml } from "string-strip-html";
 
 interface Props {
@@ -51,11 +49,19 @@ const isoDate = /(Z|[+-]\d{2}:?\d{2})$/.test(post.dateGmt)
 	<div
 		class={`post-meta flex flex-wrap items-center gap-1.5 text-sm leading-none text-[var(--color-text-muted)] ${centered ? "justify-center" : ""}`}
 	>
-		<FontAwesomeIcon
-			icon={faClock}
-			size={"1x"}
-			className="post-meta-icon h-4 w-4 shrink-0"
-		/>
+		<svg
+			class="post-meta-icon h-4 w-4 shrink-0"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			aria-hidden="true"
+		>
+			<circle cx="12" cy="12" r="10"></circle>
+			<path d="M12 6v6l4 2"></path>
+		</svg>
 		<time datetime={isoDate} class="post-date published">
 			{formattedDate}
 		</time>
