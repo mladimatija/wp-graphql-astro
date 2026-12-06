@@ -2,8 +2,9 @@
 import MainLayout from "../layouts/MainLayout.astro";
 ---
 
-<MainLayout showFooter={false}>
+<MainLayout title="Page not found" showFooter={false}>
 	<div class="mt-8 text-center">
+		<h1 class="sr-only">Page not found</h1>
 		<img src="/logo.svg" alt="404" width="192" height="192" class="mx-auto" />
 		<p class="mt-8">
 			Oh boy, the page you're looking for doesn't seem to exist. Luckily, you

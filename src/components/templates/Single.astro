@@ -101,7 +101,7 @@ const stripHtmlForDesc = (html) =>
 		) : null}
 	</header>
 
-	<main class="post-content font-serif leading-relaxed mt-6">
+	<div class="post-content font-serif leading-relaxed mt-6">
 		{node.featuredImage?.node?.mediaItemUrl && showFeaturedImages && (
 			<img
 				class="featured-image w-full max-w-full"
@@ -117,7 +117,7 @@ const stripHtmlForDesc = (html) =>
 			set:html={node.content}
 			class="post-content-body"
 		/>
-	</main>
+	</div>
 
 	{(node.previous || node.next) && (
 		<>
