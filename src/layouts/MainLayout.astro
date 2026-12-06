@@ -252,6 +252,7 @@ const mediaOrigin = URL.canParse(apiUrl) ? new URL(apiUrl).origin : null;
 		<main
 			id="content"
 			class="site-content mx-auto w-full max-w-[var(--container-width,47.5rem)] px-[5%] md:px-0"
+			transition:name="main"
 			transition:animate="fade"
 		>
 			<slot />

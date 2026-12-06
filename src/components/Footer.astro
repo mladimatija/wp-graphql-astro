@@ -68,6 +68,7 @@ const breadcrumbItems = buildBreadcrumbs(node);
 
 <footer
 	class="footer mx-auto w-full max-w-3xl pt-3 text-center"
+	transition:name="footer"
 	transition:animate="fade"
 >
 	{breadcrumbItems.length > 1 && (
@@ -86,7 +87,7 @@ const breadcrumbItems = buildBreadcrumbs(node);
 		/>
 	)}
 	{breadcrumbItems.length > 1 && (
-		<div class="footer-breadcrumbs my-4" transition:animate="fade">
+		<div class="footer-breadcrumbs my-4">
 			<small class="text-[var(--color-text-muted)]">
 				You are here:{" "}
 				{breadcrumbItems.map((item, i) => (
