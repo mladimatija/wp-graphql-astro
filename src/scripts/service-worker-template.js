@@ -56,6 +56,10 @@ const swLog = {
 		console.error("[SW ERROR]", message, error || "");
 	},
 };
+// Every cache this worker owns starts with this prefix. The generator replaces
+// it together with the names below, and the activate handler uses it to find
+// caches left behind by earlier versions.
+const CACHE_PREFIX = "wp-graphql-astro";
 const CACHE_NAME = "wp-graphql-astro-v1";
 const CONTENT_CACHE = "wp-graphql-astro-content-v1";
 const STATIC_CACHE = "wp-graphql-astro-static-v1";
@@ -151,7 +155,7 @@ self.addEventListener("activate", (event) => {
 					cacheNames
 						.filter((cacheName) => {
 							return (
-								cacheName.startsWith("wp-graphql-astro-") &&
+								cacheName.startsWith(`${CACHE_PREFIX}-`) &&
 								![
 									CACHE_NAME,
 									CONTENT_CACHE,

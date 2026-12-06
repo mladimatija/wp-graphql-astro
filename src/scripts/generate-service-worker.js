@@ -164,6 +164,10 @@ async function generateServiceWorker() {
 		// Replace cache name placeholders
 		let serviceWorkerContent = template
 			.replace(
+				/const CACHE_PREFIX = ['"].*?['"]/g,
+				`const CACHE_PREFIX = '${cachePrefix}'`,
+			)
+			.replace(
 				/const CACHE_NAME = ['"].*?['"]/g,
 				`const CACHE_NAME = '${cachePrefix}-${version}'`,
 			)
