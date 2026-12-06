@@ -1,5 +1,4 @@
 ---
-import { Page } from "astro";
 import { getPosts, settingsQuery } from "../../lib/api";
 import PostCard from "../../components/PostCard.astro";
 import MainLayout from "../../layouts/MainLayout.astro";
@@ -31,5 +30,9 @@ let { page } = Astro.props;
 			<PostCard post={post.node} priority={i === 0} />
 		))}
 	</div>
-	<Pagination page={page as Page} />
+	<Pagination
+		basePath="/"
+		currentPage={page.currentPage}
+		lastPage={page.lastPage}
+	/>
 </MainLayout>

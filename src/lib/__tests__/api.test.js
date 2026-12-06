@@ -5,7 +5,7 @@ vi.mock("../api", () => ({
 	getNodeByURI: vi.fn(),
 	getAllUris: vi.fn(),
 	getPosts: vi.fn(),
-	getPostsByCategory: vi.fn(),
+	getPostsByTerm: vi.fn(),
 	settingsQuery: vi.fn(),
 	navQuery: vi.fn(),
 }));
@@ -15,7 +15,7 @@ import {
 	getNodeByURI,
 	getAllUris,
 	getPosts,
-	getPostsByCategory,
+	getPostsByTerm,
 	settingsQuery,
 	navQuery,
 } from "../api";
@@ -57,7 +57,7 @@ describe("API Functions", () => {
 			},
 		});
 
-		getPostsByCategory.mockResolvedValue({
+		getPostsByTerm.mockResolvedValue({
 			posts: {
 				edges: [
 					{ node: { id: "post1", title: "Post 1" } },
@@ -143,10 +143,15 @@ describe("API Functions", () => {
 		expect(result.posts.pageInfo.total).toBe(10);
 	});
 
-	it("getPostsByCategory fetches posts for a specific category with pagination", async () => {
-		const result = await getPostsByCategory("test-category", 20, 1);
+	it("getPostsByTerm fetches posts for a specific category with pagination", async () => {
+		const result = await getPostsByTerm("Category", "test-category", 20, 1);
 
-		expect(getPostsByCategory).toHaveBeenCalledWith("test-category", 20, 1);
+		expect(getPostsByTerm).toHaveBeenCalledWith(
+			"Category",
+			"test-category",
+			20,
+			1,
+		);
 		expect(result.posts.edges.length).toBe(2);
 		expect(result.posts.pageInfo.total).toBe(5);
 	});

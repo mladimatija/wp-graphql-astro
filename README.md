@@ -36,7 +36,7 @@ You'll need these WordPress plugins:
 - [WPGraphQL Next-Previous Post](https://github.com/valu-digital/wp-graphql-next-previous-post) - Post navigation
 - [JAMstack Deployments](https://github.com/crgeary/wp-jamstack-deployments) (optional) - Trigger rebuilds from WordPress
 
-Post listing uses offset pagination (via the plugin above); other queries use WPGraphQL's cursor-based pagination.
+Post listings use offset pagination (via the plugin above); queries that enumerate every URI use WPGraphQL's cursor-based pagination.
 
 ### Environment Variables
 
@@ -158,13 +158,13 @@ showFeaturedImagesOnPostCard: true
 
 ## Pagination
 
-Uses WPGraphQL's cursor-based pagination with `first` and `after` parameters:
+Post listings — the homepage and category/tag archives — use offset pagination on the root `posts` connection, so any page can be fetched directly and `pageInfo.total` is the same on every page:
 
 ```graphql
-posts(first: $first, after: $after)
+posts(where: { categoryName: $slug, offsetPagination: { offset: $offset, size: $first } })
 ```
 
-Category archives and complex scenarios fetch cursors on-demand to jump to specific pages.
+"Fetch everything" queries that enumerate URIs for static paths walk WPGraphQL's cursor (`first`/`after`) 100 nodes at a time. Previous/next URLs are built by `src/lib/pagination.ts`.
 
 ## Data Fetching
 
@@ -174,7 +174,7 @@ Data fetching is centralized in `src/lib/api.ts` with key functions:
 
 - `getNodeByURI`: Fetches content based on URI
 - `getAllUris`: Used for static path generation
-- `getPosts`/`getPostsByCategory`: Fetch post collections
+- `getPosts`/`getPostsByTerm`: Fetch post collections
 - `settingsQuery`/`navQuery`: Fetch site settings and navigation
 
 ### Astro Content Collections

@@ -43,27 +43,6 @@ const node = data.nodeByUri;
 if (!node) {
 	Astro.response.status = 404;
 }
-
-const { allSettings } = (await settingsQuery()).data;
-const postsPerPage = allSettings.readingSettingsPostsPerPage || 10;
-const totalPosts =
-	(node as { posts?: { pageInfo?: { total?: number } } })?.posts?.pageInfo
-		?.total ?? 0;
-const lastPage = Math.max(1, Math.ceil(totalPosts / postsPerPage));
-
-const pageData = {
-	currentPage: pageNumber,
-	lastPage,
-	url: {
-		prev:
-			pageNumber > 2
-				? `/tag/${slug}/page/${pageNumber - 1}`
-				: pageNumber === 2
-					? `/tag/${slug}`
-					: null,
-		next: pageNumber < lastPage ? `/tag/${slug}/page/${pageNumber + 1}` : null,
-	},
-};
 ---
 
 <MainLayout
@@ -71,5 +50,9 @@ const pageData = {
 	description={`Page ${pageNumber} of posts in ${node?.name} tag`}
 	node={node}
 >
-	{node ? <Archive node={node} page={pageData} /> : <p>Content not found.</p>}
+	{node ? (
+		<Archive node={node} currentPage={pageNumber} />
+	) : (
+		<p>Content not found.</p>
+	)}
 </MainLayout>

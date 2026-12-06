@@ -83,24 +83,14 @@ interface CategoryPageNode {
 	id: string;
 	name: string;
 	slug: string;
-	posts: {
-		nodes: PostNode[];
-	};
-	featuredImage?: {
-		node: MediaNode;
-	};
+	uri: string;
 }
 
 interface TagNode {
 	id: string;
 	name: string;
 	slug: string;
-	posts: {
-		nodes: PostNode[];
-	};
-	featuredImage?: {
-		node: MediaNode;
-	};
+	uri: string;
 }
 
 interface MenuItemNode {
@@ -180,19 +170,6 @@ interface PostsResponse {
 			node: PostNode;
 		}[];
 		pageInfo: PageInfo;
-	};
-}
-
-interface CategoryPostsResponse {
-	category: {
-		name: string;
-		slug: string;
-		posts: {
-			edges: {
-				node: PostNode;
-			}[];
-			pageInfo: PageInfo;
-		};
 	};
 }
 
@@ -638,143 +615,68 @@ export async function getPosts(
 	}
 }
 
+/** Argument on the root `posts` connection that filters by each taxonomy's slug */
+const TERM_FILTER = { Category: "categoryName", Tag: "tag" } as const;
+
 /**
- * Get posts by category from WordPress with pagination support
+ * Get one page of the posts in a category or tag.
  *
- * Uses standard WPGraphQL cursor-based pagination
+ * Queries the root `posts` connection with offset pagination, like `getPosts`,
+ * rather than `category.posts(after: ...)`: with a cursor, `pageInfo.total`
+ * counts only the posts after it, so every page reported a different total.
+ *
+ * @requires WPGraphQL Offset Pagination plugin (see `getPosts`)
  */
-export async function getPostsByCategory(
-	$category: string,
+export async function getPostsByTerm(
+	typename: keyof typeof TERM_FILTER,
+	$slug: string,
 	$first: number = 20,
 	$page: number = 1,
-): Promise<CategoryPostsResponse> {
+): Promise<PostsResponse> {
 	try {
-		// Calculate cursor for pagination if not on first page
-		// We'll fetch the cursor in a separate query if needed
-		let afterCursor = null;
+		const $offset = ($page - 1) * $first;
 
-		// If we're requesting beyond the first page, we need to get the cursor
-		if ($page > 1) {
-			// First get the cursor at the position we need
-			const cursorIndex = ($page - 1) * $first - 1; // Position of the last item on the previous page
-
-			// Get the cursor for pagination
-			const cursorQuery = `query GET_CURSOR($category: ID!) {
-        category(id: $category, idType: SLUG) {
-          posts(first: ${cursorIndex + 1}) {
-            edges {
-              cursor
-            }
-          }
-        }
-      }`;
-
-			try {
-				const cursorData = await executeQuery(
-					cursorQuery,
-					{ category: $category },
-					`cursor-${$category}-${cursorIndex}`,
-				);
-
-				// Get the last cursor
-				if (cursorData?.category?.posts?.edges?.[cursorIndex]) {
-					afterCursor = cursorData.category.posts.edges[cursorIndex].cursor;
-					log.debug(`Using cursor for page ${$page}: ${afterCursor}`);
-				}
-			} catch (cursorError) {
-				log.error(`Error getting cursor for pagination: ${cursorError}`);
-				// If we fail to get the cursor, we'll just try to get the first page
-			}
-		}
-
-		// Build our main query, using the cursor if we have one
-		const query = `query GET_POSTS_BY_CATEGORY($category: ID!, $first: Int, $after: String) {
-      category(id: $category, idType: SLUG) {
-        name
-        slug
-        posts(first: $first, after: $after) {
-          edges {
-            node {
-              id
-              postId
-              title
-              date
-              dateGmt
-              modified
-              modifiedGmt
-              uri
-              link
-              guid
-              excerpt
-              content
-              featuredImage {
-                node {
-                  mediaItemUrl
-                  altText
-                }
+		const query = `query GET_POSTS_BY_TERM($slug: String, $first: Int, $offset: Int) {
+      posts(where: { ${TERM_FILTER[typename]}: $slug, offsetPagination: { offset: $offset, size: $first } }) {
+        edges {
+          node {
+            id
+            title
+            date
+            dateGmt
+            modified
+            modifiedGmt
+            uri
+            excerpt
+            content
+            featuredImage {
+              node {
+                mediaItemUrl
+                altText
               }
             }
           }
-          pageInfo {
-            hasNextPage
-            hasPreviousPage
-            total
-          }
+        }
+        pageInfo {
+          total
+          hasNextPage
         }
       }
     }`;
 
-		// Use a cache key that includes category and pagination parameters
-		const cacheKey = `category-${$category}-${$first}-${$page}`;
-
-		return await executeQuery<CategoryPostsResponse>(
+		return await executeQuery<PostsResponse>(
 			query,
-			{
-				category: $category,
-				first: $first,
-				after: afterCursor,
-			},
-			cacheKey,
+			{ slug: $slug, first: $first, offset: $offset },
+			`term-${typename}-${$slug}-${$first}-${$page}`,
 		);
 	} catch (error) {
-		log.error(`Error fetching posts for category ${$category}: ` + error);
-		throwInProduction(error, `posts in category ${$category}`);
+		log.error(`Error fetching posts for ${typename} ${$slug}: ${error}`);
+		throwInProduction(error, `posts in ${typename} ${$slug}`);
 		// Development-only fallback data
 		return {
-			category: {
-				name: $category.charAt(0).toUpperCase() + $category.slice(1),
-				slug: $category,
-				posts: {
-					edges: [
-						{
-							node: {
-								id: "post-1",
-								postId: 1,
-								title: `Example Post in ${$category}`,
-								date: new Date().toISOString(),
-								dateGmt: new Date().toISOString(),
-								modified: new Date().toISOString(),
-								modifiedGmt: new Date().toISOString(),
-								uri: "/example-category-post/",
-								link: "/example-category-post/",
-								guid: "https://example.com/example-category-post/",
-								excerpt: "<p>This is a sample post excerpt in a category.</p>",
-								content: "<p>This is sample post content in a category.</p>",
-								featuredImage: {
-									node: {
-										mediaItemUrl: "/logo.svg",
-										altText: "Example image",
-									},
-								},
-							},
-						},
-					],
-					pageInfo: {
-						hasNextPage: false,
-						hasPreviousPage: false,
-						total: 1,
-					},
-				},
+			posts: {
+				edges: [],
+				pageInfo: { total: 0, hasNextPage: false },
 			},
 		};
 	}
@@ -842,49 +744,13 @@ export async function getNodeByURI(uri: string): Promise<NodeByUriResponse> {
           id
           name
           slug
-          posts {
-            nodes {
-              id
-              title
-              date
-              dateGmt
-              modified
-              modifiedGmt
-              uri
-              excerpt
-              content
-              featuredImage {
-                node {
-                  mediaItemUrl
-                  altText
-                }
-              }
-            }
-          }
+          uri
         }
         ... on Tag {
           id
           name
           slug
-          posts {
-            nodes {
-              id
-              title
-              date
-              dateGmt
-              modified
-              modifiedGmt
-              uri
-              excerpt
-              content
-              featuredImage {
-                node {
-                  mediaItemUrl
-                  altText
-                }
-              }
-            }
-          }
+          uri
         }
       }
     }`;

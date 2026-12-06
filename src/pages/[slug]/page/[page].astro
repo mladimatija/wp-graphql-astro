@@ -49,30 +49,6 @@ if (
 ) {
 	Astro.response.status = 404;
 }
-
-// Compute the real lastPage so the Pagination component has accurate counts.
-// Archive will recompute its own when rendering Category posts, but we set it
-// here for the Tag case where Archive uses the node's embedded posts list.
-const { allSettings } = (await settingsQuery()).data;
-const postsPerPage = allSettings.readingSettingsPostsPerPage || 10;
-const totalPosts =
-	(node as { posts?: { pageInfo?: { total?: number } } })?.posts?.pageInfo
-		?.total ?? 0;
-const lastPage = Math.max(1, Math.ceil(totalPosts / postsPerPage));
-
-const pageData = {
-	currentPage: pageNumber,
-	lastPage,
-	url: {
-		prev:
-			pageNumber > 2
-				? `/${slug}/page/${pageNumber - 1}`
-				: pageNumber === 2
-					? `/${slug}`
-					: null,
-		next: pageNumber < lastPage ? `/${slug}/page/${pageNumber + 1}` : null,
-	},
-};
 ---
 
 <MainLayout
@@ -80,5 +56,9 @@ const pageData = {
 	description={`Page ${pageNumber} of posts in ${node?.name}`}
 	node={node}
 >
-	{node ? <Archive node={node} page={pageData} /> : <p>Content not found.</p>}
+	{node ? (
+		<Archive node={node} currentPage={pageNumber} />
+	) : (
+		<p>Content not found.</p>
+	)}
 </MainLayout>
