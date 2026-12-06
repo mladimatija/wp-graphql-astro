@@ -796,14 +796,14 @@ export async function getNodeByURI(uri: string): Promise<NodeByUriResponse> {
 }
 
 /**
- * Fetch slugs + typename for all categories and tags in a single round-trip.
- * Used by build-time static path generation so we don't have to issue one
- * `getNodeByURI` call per slug just to classify it.
+ * Slug, URI and typename of every non-empty category and tag. Used by
+ * build-time static path generation for the paginated archive pages.
  */
 export interface TaxonomyEntry {
 	slug: string;
+	/** WordPress URI of the term's archive, e.g. "/slug/" or "/tag/astro/" */
+	uri: string;
 	typename: "Category" | "Tag";
-	count?: number | null;
 }
 
 /**
@@ -846,32 +846,32 @@ async function fetchAllNodes<N>(
 	return nodes;
 }
 
-type TermSlugNode = { slug: string; count: number | null };
+type TermSlugNode = { slug: string; uri: string };
 
 export async function getTopLevelTaxonomies(): Promise<TaxonomyEntry[]> {
 	try {
 		const categories = await fetchAllNodes<TermSlugNode>(
 			"categories",
-			"slug count",
+			"slug uri",
 			"taxonomy-slugs-categories",
 			NON_EMPTY_TERMS,
 		);
 		const tags = await fetchAllNodes<TermSlugNode>(
 			"tags",
-			"slug count",
+			"slug uri",
 			"taxonomy-slugs-tags",
 			NON_EMPTY_TERMS,
 		);
 
 		const fromCategories: TaxonomyEntry[] = categories.map((c) => ({
 			slug: c.slug,
+			uri: c.uri,
 			typename: "Category" as const,
-			count: c.count,
 		}));
 		const fromTags: TaxonomyEntry[] = tags.map((t) => ({
 			slug: t.slug,
+			uri: t.uri,
 			typename: "Tag" as const,
-			count: t.count,
 		}));
 		return [...fromCategories, ...fromTags];
 	} catch (error) {

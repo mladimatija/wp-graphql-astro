@@ -12,7 +12,7 @@ export function pageCount(totalItems: number, perPage: number): number {
  * URL of page `page` of a listing.
  *
  * @param basePath Where page 1 lives: "/" for the homepage, or a term URI such
- *   as "/cldt/" or "/tag/astro/".
+ *   as "/slug/" or "/tag/astro/".
  */
 export function pageUrl(basePath: string, page: number): string {
 	const base = basePath.replace(/\/+$/, "");

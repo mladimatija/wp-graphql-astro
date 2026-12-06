@@ -17,21 +17,21 @@ describe("pageCount", () => {
 describe("pageUrl", () => {
 	it("puts page 1 at the base path", () => {
 		expect(pageUrl("/", 1)).toBe("/");
-		expect(pageUrl("/cldt/", 1)).toBe("/cldt/");
+		expect(pageUrl("/slug/", 1)).toBe("/slug/");
 	});
 
 	it("nests later pages under /page/N/", () => {
 		expect(pageUrl("/", 2)).toBe("/page/2/");
-		expect(pageUrl("/cldt/", 3)).toBe("/cldt/page/3/");
+		expect(pageUrl("/slug/", 3)).toBe("/slug/page/3/");
 		expect(pageUrl("/tag/astro", 2)).toBe("/tag/astro/page/2/");
 	});
 });
 
 describe("paginationLinks", () => {
 	it("has no prev on the first page", () => {
-		expect(paginationLinks("/cldt/", 1, 7)).toEqual({
+		expect(paginationLinks("/slug/", 1, 7)).toEqual({
 			prev: null,
-			next: "/cldt/page/2/",
+			next: "/slug/page/2/",
 		});
 	});
 
@@ -43,8 +43,8 @@ describe("paginationLinks", () => {
 	});
 
 	it("has no next on the last page but keeps prev", () => {
-		expect(paginationLinks("/cldt/", 7, 7)).toEqual({
-			prev: "/cldt/page/6/",
+		expect(paginationLinks("/slug/", 7, 7)).toEqual({
+			prev: "/slug/page/6/",
 			next: null,
 		});
 	});

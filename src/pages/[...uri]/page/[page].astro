@@ -1,0 +1,63 @@
+---
+import {
+	getNodeByURI,
+	getPostsByTerm,
+	getTopLevelTaxonomies,
+	settingsQuery,
+} from "../../../lib/api";
+import { pageCount } from "../../../lib/pagination";
+import MainLayout from "../../../layouts/MainLayout.astro";
+import Archive from "../../../components/templates/Archive.astro";
+
+// Static rendering for pages 2..N of every category and tag archive
+export const prerender = true;
+
+// Paths are built from each term's own WordPress URI, so they line up with page
+// 1 (rendered by `[...uri].astro`) whatever the permalink settings are: `/slug/`
+// when the category base is stripped, `/category/slug/` when it is not.
+export async function getStaticPaths() {
+	const [taxonomies, settings] = await Promise.all([
+		getTopLevelTaxonomies(),
+		settingsQuery(),
+	]);
+	const postsPerPage =
+		settings.data.allSettings?.readingSettingsPostsPerPage || 10;
+
+	const paths: { params: { uri: string; page: string } }[] = [];
+	for (const tax of taxonomies) {
+		// Ask for the same total the archive itself paginates by. This is the
+		// request page 1 of the archive makes anyway, so it is served from cache.
+		const { posts } = await getPostsByTerm(
+			tax.typename,
+			tax.slug,
+			postsPerPage,
+			1,
+		);
+		const lastPage = pageCount(posts.pageInfo.total, postsPerPage);
+		for (let page = 2; page <= lastPage; page++) {
+			paths.push({
+				params: { uri: tax.uri.replace(/^\/|\/$/g, ""), page: String(page) },
+			});
+		}
+	}
+	return paths;
+}
+
+const { uri, page } = Astro.params;
+const pageNumber = Number(page);
+const { nodeByUri: node } = await getNodeByURI(`/${uri}/`);
+const term =
+	node?.__typename === "Category" || node?.__typename === "Tag" ? node : null;
+---
+
+<MainLayout
+	title={`${term?.name} - Page ${pageNumber}`}
+	description={`Page ${pageNumber} of posts in ${term?.name}`}
+	node={term}
+>
+	{term ? (
+		<Archive node={term} currentPage={pageNumber} />
+	) : (
+		<p>Content not found.</p>
+	)}
+</MainLayout>
