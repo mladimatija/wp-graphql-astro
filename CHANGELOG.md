@@ -45,7 +45,7 @@ and every dependency on its latest version (Node 26, Vitest 5, Stylelint 18).
 - Tag archives: only 10 of 62 non-empty tags were built, because `terms` was queried without `first`. Every URI and taxonomy query now walks the cursor, and empty terms are skipped
 - Category archive pagination showed a different total on every page ("Page 1 of 7", then "Page 2 of 6") and no pagination at all on the last page. Category and tag archives now use offset pagination through `getPostsByTerm`, like the homepage
 - Duplicate pages: `/category/<slug>/page/N` and `/<slug>/page/N` were both built for every category, and `/page/` duplicated `/`. One route, `[...uri]/page/[page]`, now builds archive pages from each term's WordPress URI
-- A WordPress outage during a build no longer publishes placeholder content ("Example Post 1"). API failures abort production builds; the sample-data fallbacks apply in development only
+- A WordPress outage during a build no longer publishes placeholder content ("Example Post 1"). API failures abort production builds; the sample-data fallbacks apply in development only, or when a build that is never deployed opts in with `ALLOW_PLACEHOLDER_CONTENT=true` (CI does so when the WordPress secrets are not set)
 - Web Vitals were never reported in production — `initWebVitals()` ran only when the dev-only panel was opened. The layout now starts reporting when `PUBLIC_ANALYTICS_ENDPOINT` is set
 - Old service-worker caches were never deleted: cleanup matched the template's placeholder prefix rather than the generated one
 - `A11yManager` doubled its event listeners on every client-side navigation

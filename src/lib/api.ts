@@ -417,9 +417,18 @@ async function executeQuery<T>(
  * unreachable. A production build must never publish it: failing the build
  * keeps the previous deploy live, while succeeding would replace the whole site
  * with placeholder posts.
+ *
+ * The one exception is a build that is never deployed and has no backend to
+ * talk to (CI on a fork or a repository without the WordPress secrets). Such a
+ * build opts in with ALLOW_PLACEHOLDER_CONTENT=true, which only proves that the
+ * site compiles.
  */
+const ALLOW_PLACEHOLDER_CONTENT =
+	typeof process !== "undefined" &&
+	process.env.ALLOW_PLACEHOLDER_CONTENT === "true";
+
 function throwInProduction(error: unknown, what: string): void {
-	if (import.meta.env.PROD) {
+	if (import.meta.env.PROD && !ALLOW_PLACEHOLDER_CONTENT) {
 		throw new Error(
 			`WordPress request for ${what} failed; aborting instead of building with placeholder content`,
 			{ cause: error },

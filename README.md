@@ -55,6 +55,8 @@ PUBLIC_ANALYTICS_ENDPOINT=https://your-analytics-endpoint.com/collect # Optional
 PUBLIC_DEBUG=true # Optional - enable verbose logging in development
 ```
 
+**Builds fail when WordPress is unreachable.** A production build aborts rather than publish sample posts, which keeps the previous deploy live. For a build that is never deployed and has no backend (CI on a fork, for example), set `ALLOW_PLACEHOLDER_CONTENT=true` to build with placeholder content instead; the CI workflow does this automatically when the `WORDPRESS_API_URL` secret is not set.
+
 **Production:** Set `PUBLIC_SITE_URL` in your production environment (e.g. Netlify env vars). The Astro config uses it for `site`, so the sitemap integration can generate correct absolute URLs; if it is unset, the sitemap may be skipped or have wrong links.
 
 ## Getting Started

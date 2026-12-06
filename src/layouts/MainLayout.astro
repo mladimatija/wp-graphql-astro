@@ -67,7 +67,8 @@ const xUser = import.meta.env.PUBLIC_X_SHARE_USER;
 // Post images are served by WordPress, so warm up that connection. Only the
 // origin: browsers never call the GraphQL endpoint, and its path has no
 // business being in the page source.
-const mediaOrigin = new URL(import.meta.env.WORDPRESS_API_URL).origin;
+const apiUrl = import.meta.env.WORDPRESS_API_URL;
+const mediaOrigin = URL.canParse(apiUrl) ? new URL(apiUrl).origin : null;
 ---
 
 <html lang={siteConfig?.data.lang ?? "en"} transition:animate="none">
@@ -80,7 +81,7 @@ const mediaOrigin = new URL(import.meta.env.WORDPRESS_API_URL).origin;
 		<meta name="description" content={cleanDescription} />
 
 		<!-- Preload critical assets -->
-		<link rel="preconnect" href={mediaOrigin} />
+		{mediaOrigin && <link rel="preconnect" href={mediaOrigin} />}
 
 		<!-- Self-hosted fonts (configured in astro.config.mjs). Only the upright
 		     UI face is preloaded; the rest load when first used. -->

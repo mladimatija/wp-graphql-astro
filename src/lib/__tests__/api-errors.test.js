@@ -152,6 +152,27 @@ describe("API failures in a production build", () => {
 	});
 });
 
+describe("production build with ALLOW_PLACEHOLDER_CONTENT", () => {
+	afterEach(() => {
+		fetchMock.mockReset();
+		vi.unstubAllEnvs();
+	});
+
+	it("returns the fallback instead of throwing", async () => {
+		vi.stubEnv("WORDPRESS_API_URL", "");
+		vi.stubEnv("PROD", true);
+		vi.stubEnv("ALLOW_PLACEHOLDER_CONTENT", "true");
+		global.fetch = fetchMock;
+		fetchMock.mockRejectedValue(new TypeError("Failed to parse URL from "));
+		vi.resetModules();
+		apiModule = await import("../api");
+
+		const result = await settle(apiModule.settingsQuery());
+
+		expect(result.fromFallback).toBe(true);
+	});
+});
+
 describe("getAllUris integration (mocked fetch)", () => {
 	beforeEach(async () => {
 		vi.stubEnv("WORDPRESS_API_URL", "https://example.com/graphql");

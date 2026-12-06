@@ -52,6 +52,13 @@ jobs:
     runs-on: ubuntu-latest
     needs: test
 
+    # Without the WordPress secrets (a fork, or a repository that has not set
+    # them) there is no backend to build from. The build then opts in to
+    # placeholder content, which still proves the site compiles, and the smoke
+    # test is skipped because it checks real pages.
+    env:
+      HAS_WORDPRESS: ${{ secrets.WORDPRESS_API_URL != '' }}
+
     steps:
       - uses: actions/checkout@v7
 
@@ -71,8 +78,10 @@ jobs:
           WP_APP_USERNAME: ${{ secrets.WP_APP_USERNAME }}
           WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
           PUBLIC_SITE_URL: ${{ secrets.PUBLIC_SITE_URL }}
+          ALLOW_PLACEHOLDER_CONTENT: ${{ env.HAS_WORDPRESS != 'true' }}
 
       - name: Smoke-test the built site
+        if: env.HAS_WORDPRESS == 'true'
         run: npm run check:dist
 
       - name: Upload build artifacts
