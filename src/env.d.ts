@@ -42,3 +42,15 @@ interface Document {
 interface CSSStyleDeclaration {
 	viewTransitionName?: string;
 }
+
+// Disqus embed (src/components/templates/Single.astro)
+type DisqusConfig = (this: {
+	page: { url?: string; identifier?: string };
+}) => void;
+
+interface Window {
+	disqus_config?: DisqusConfig;
+	DISQUS?: {
+		reset: (options: { reload: boolean; config: DisqusConfig }) => void;
+	};
+}
