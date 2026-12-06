@@ -53,9 +53,10 @@ const showFeaturedImages = siteConfig?.data.showFeaturedImages ?? true;
 
 // JSON-LD for posts (BlogPosting)
 const siteSettings = (await settingsQuery()).data;
-const articleUrl =
-	node.link ||
-	`${siteSettings.generalSettings.url.replace(/\/$/, "")}${node.uri}`;
+// Public URLs. `node.link` and `generalSettings.url` point at the WordPress
+// backend, which is not where readers (or search engines) should be sent.
+const siteUrl = new URL("/", Astro.site ?? Astro.url).href;
+const articleUrl = new URL(node.uri, siteUrl).href;
 const stripHtmlForDesc = (html) =>
 	(html || "")
 		.replace(/<[^>]*>/g, "")
@@ -83,7 +84,7 @@ const stripHtmlForDesc = (html) =>
 			publisher: {
 				"@type": "Organization",
 				name: siteSettings.generalSettings.title,
-				url: siteSettings.generalSettings.url,
+				url: siteUrl,
 			},
 		})}
 	/>
@@ -140,7 +141,7 @@ const stripHtmlForDesc = (html) =>
 	import.meta.env.PUBLIC_DISQUS_EMBED_URL && node.__typename === "Post" && (
 		<section
 			id="disqus-widget"
-			data-page-url={new URL(node.uri, Astro.site ?? Astro.url).href}
+			data-page-url={articleUrl}
 			data-post-identifier={`${node.postId} ${node.guid}`}
 		>
 			<div id="disqus_thread" />

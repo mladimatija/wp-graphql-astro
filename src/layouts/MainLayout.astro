@@ -62,6 +62,11 @@ const metaImage = new URL(
 	Astro.site ?? Astro.url,
 ).href;
 const xUser = import.meta.env.PUBLIC_X_SHARE_USER;
+
+// Post images are served by WordPress, so warm up that connection. Only the
+// origin: browsers never call the GraphQL endpoint, and its path has no
+// business being in the page source.
+const mediaOrigin = new URL(import.meta.env.WORDPRESS_API_URL).origin;
 ---
 
 <html lang={siteConfig?.data.lang ?? "en"} transition:animate="none">
@@ -74,7 +79,7 @@ const xUser = import.meta.env.PUBLIC_X_SHARE_USER;
 		<meta name="description" content={cleanDescription} />
 
 		<!-- Preload critical assets -->
-		<link rel="preconnect" href={import.meta.env.WORDPRESS_API_URL} />
+		<link rel="preconnect" href={mediaOrigin} />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
@@ -141,7 +146,8 @@ const xUser = import.meta.env.PUBLIC_X_SHARE_USER;
 				"@context": "https://schema.org",
 				"@type": "WebSite",
 				name: generalSettings.title,
-				url: generalSettings.url,
+				// The public site, not `generalSettings.url` (the WordPress backend)
+				url: new URL("/", Astro.site ?? Astro.url).href,
 				description: generalSettings.description,
 			})}
 		/>

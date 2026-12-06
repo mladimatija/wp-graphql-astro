@@ -7,7 +7,6 @@ interface FooterNode {
 	title?: string;
 	name?: string;
 	uri?: string;
-	link?: string;
 	categories?: { nodes?: { name: string; uri: string }[] };
 }
 
@@ -57,7 +56,7 @@ function buildBreadcrumbs(n: FooterNode | null): BreadcrumbItem[] {
 		}
 		items.push({
 			name: n.title || n.name || "",
-			url: n.link || baseUrl + (n.uri || "/"),
+			url: baseUrl + (n.uri || "/"),
 			link: false,
 		});
 	}
