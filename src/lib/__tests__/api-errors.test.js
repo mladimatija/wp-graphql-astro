@@ -102,6 +102,39 @@ describe("API error paths", () => {
 	}, 12_000);
 });
 
+describe("API failures in a production build", () => {
+	beforeEach(async () => {
+		vi.stubEnv("WORDPRESS_API_URL", "https://example.com/graphql");
+		vi.stubEnv("PROD", true);
+		global.fetch = fetchMock;
+		// A GraphQL error is not retried, so these tests don't wait on backoff
+		fetchMock.mockResolvedValue(
+			mockResponse({
+				json: () =>
+					Promise.resolve({ data: null, errors: [{ message: "boom" }] }),
+			}),
+		);
+		vi.resetModules();
+		apiModule = await import("../api");
+	});
+
+	afterEach(() => {
+		fetchMock.mockReset();
+		vi.unstubAllEnvs();
+	});
+
+	it.each([
+		["settingsQuery", () => apiModule.settingsQuery()],
+		["navQuery", () => apiModule.navQuery()],
+		["getPosts", () => apiModule.getPosts()],
+		["getNodeByURI", () => apiModule.getNodeByURI("/hello/")],
+		["getTopLevelTaxonomies", () => apiModule.getTopLevelTaxonomies()],
+		["getAllUris", () => apiModule.getAllUris()],
+	])("%s throws instead of returning placeholder data", async (_name, call) => {
+		await expect(call()).rejects.toThrow(/aborting instead of building/);
+	});
+});
+
 describe("getAllUris integration (mocked fetch)", () => {
 	beforeEach(async () => {
 		vi.stubEnv("WORDPRESS_API_URL", "https://example.com/graphql");

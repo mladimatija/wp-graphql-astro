@@ -431,6 +431,21 @@ async function executeQuery<T>(
 	}
 }
 
+/**
+ * Fallback data exists so `astro dev` stays usable while WordPress is
+ * unreachable. A production build must never publish it: failing the build
+ * keeps the previous deploy live, while succeeding would replace the whole site
+ * with placeholder posts.
+ */
+function throwInProduction(error: unknown, what: string): void {
+	if (import.meta.env.PROD) {
+		throw new Error(
+			`WordPress request for ${what} failed; aborting instead of building with placeholder content`,
+			{ cause: error },
+		);
+	}
+}
+
 const SETTINGS_CACHE_KEY = "settings";
 const NAV_CACHE_KEY = "navigation";
 
@@ -484,6 +499,7 @@ export async function settingsQuery(): Promise<SettingsQueryResult> {
 		return { data, fromFallback: false };
 	} catch (error) {
 		log.error(`Error fetching settings: ${error}`);
+		throwInProduction(error, "settings");
 		const cached = queryCache.get(SETTINGS_CACHE_KEY) as
 			CacheEntry<SettingsResponse> | undefined;
 		if (cached?.data) {
@@ -514,6 +530,7 @@ export async function navQuery(): Promise<NavQueryResult> {
 		return { data, fromFallback: false };
 	} catch (error) {
 		log.error(`Error fetching nav: ${error}`);
+		throwInProduction(error, "navigation");
 		const cached = queryCache.get(NAV_CACHE_KEY) as
 			CacheEntry<MenusResponse> | undefined;
 		if (cached?.data) {
@@ -583,7 +600,8 @@ export async function getPosts(
 		);
 	} catch (error) {
 		log.error(`Error fetching posts: ${error}`);
-		// Return fallback data for development
+		throwInProduction(error, "posts");
+		// Development-only fallback data
 		return {
 			posts: {
 				edges: [
@@ -720,7 +738,8 @@ export async function getPostsByCategory(
 		);
 	} catch (error) {
 		log.error(`Error fetching posts for category ${$category}: ` + error);
-		// Return fallback data for development
+		throwInProduction(error, `posts in category ${$category}`);
+		// Development-only fallback data
 		return {
 			category: {
 				name: $category.charAt(0).toUpperCase() + $category.slice(1),
@@ -877,7 +896,8 @@ export async function getNodeByURI(uri: string): Promise<NodeByUriResponse> {
 		return await executeQuery<NodeByUriResponse>(query, { uri }, `uri-${uri}`);
 	} catch (error) {
 		log.error(`Error fetching node by URI ${uri}: ` + error);
-		// Return fallback data for development
+		throwInProduction(error, `node ${uri}`);
+		// Development-only fallback data
 		return {
 			nodeByUri: {
 				__typename: "Post",
@@ -990,6 +1010,7 @@ export async function getTopLevelTaxonomies(): Promise<TaxonomyEntry[]> {
 		return [...fromCategories, ...fromTags];
 	} catch (error) {
 		log.error(`Error fetching top-level taxonomies: ${error}`);
+		throwInProduction(error, "taxonomies");
 		return [];
 	}
 }
@@ -1058,6 +1079,7 @@ export async function getAllUris(): Promise<UriParams[]> {
 		return result;
 	} catch (error) {
 		log.error(`Error fetching all URIs: ${error}`);
+		throwInProduction(error, "all URIs");
 		return [
 			{ params: { uri: "example-post-1" } },
 			{ params: { uri: "example-post-2" } },
