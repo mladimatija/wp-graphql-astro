@@ -45,7 +45,6 @@ export interface PostNode {
 	modified: string;
 	modifiedGmt: string;
 	uri: string;
-	link?: string;
 	guid?: string;
 	excerpt: string;
 	content: string;
@@ -531,6 +530,34 @@ export async function navQuery(): Promise<NavQueryResult> {
 }
 
 /**
+ * The fields every post listing and single post needs. Shared as a GraphQL
+ * fragment so the three queries that return posts cannot drift apart.
+ */
+const POST_FIELDS = `fragment PostFields on Post {
+    id
+    title
+    date
+    dateGmt
+    modified
+    modifiedGmt
+    uri
+    excerpt
+    content
+    categories {
+      nodes {
+        name
+        uri
+      }
+    }
+    featuredImage {
+      node {
+        mediaItemUrl
+        altText
+      }
+    }
+  }`;
+
+/**
  * Get posts from WordPress with pagination support
  *
  * @requires WPGraphQL Offset Pagination plugin (https://github.com/valu-digital/wp-graphql-offset-pagination)
@@ -548,27 +575,7 @@ export async function getPosts(
       posts(where: { offsetPagination: { offset: $offset, size: $first } }) {
         edges {
           node {
-            id
-            title
-            date
-            dateGmt
-            modified
-            modifiedGmt
-            uri
-            excerpt
-            content
-            categories {
-              nodes {
-                name
-                uri
-              }
-            }
-            featuredImage {
-              node {
-                mediaItemUrl
-                altText
-              }
-            }
+            ...PostFields
           }
         }
         pageInfo {
@@ -577,7 +584,8 @@ export async function getPosts(
           endCursor
         }
       }
-    }`;
+    }
+    ${POST_FIELDS}`;
 
 		// Use a cache key that includes pagination parameters
 		const cacheKey = `posts-${$first}-${$page}`;
@@ -653,21 +661,7 @@ export async function getPostsByTerm(
       posts(where: { ${TERM_FILTER[typename]}: $slug, offsetPagination: { offset: $offset, size: $first } }) {
         edges {
           node {
-            id
-            title
-            date
-            dateGmt
-            modified
-            modifiedGmt
-            uri
-            excerpt
-            content
-            featuredImage {
-              node {
-                mediaItemUrl
-                altText
-              }
-            }
+            ...PostFields
           }
         }
         pageInfo {
@@ -675,7 +669,8 @@ export async function getPostsByTerm(
           hasNextPage
         }
       }
-    }`;
+    }
+    ${POST_FIELDS}`;
 
 		return await executeQuery<PostsResponse>(
 			query,
@@ -704,30 +699,9 @@ export async function getNodeByURI(uri: string): Promise<NodeByUriResponse> {
       nodeByUri(uri: $uri) {
         __typename
         ... on Post {
-          id
+          ...PostFields
           postId
-          title
-          date
-          dateGmt
-          modified
-          modifiedGmt
-          uri
-          link
           guid
-          excerpt
-          content
-          categories {
-            nodes {
-              name
-              uri
-            }
-          }
-          featuredImage {
-            node {
-              mediaItemUrl
-              altText
-            }
-          }
           next {
             id
             title
@@ -766,7 +740,8 @@ export async function getNodeByURI(uri: string): Promise<NodeByUriResponse> {
           uri
         }
       }
-    }`;
+    }
+    ${POST_FIELDS}`;
 
 		// Cache by URI. We previously bypassed the cache on every call, which meant a
 		// single page render (page + layout + footer) triggered 3 round-trips for the
@@ -788,7 +763,6 @@ export async function getNodeByURI(uri: string): Promise<NodeByUriResponse> {
 				modified: new Date().toISOString(),
 				modifiedGmt: new Date().toISOString(),
 				uri: uri,
-				link: uri,
 				guid: `https://example.com${uri}`,
 				excerpt: "<p>This is a fallback post excerpt.</p>",
 				content: "<p>This is fallback post content.</p>",
