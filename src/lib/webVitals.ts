@@ -12,7 +12,12 @@ import { onCLS, onLCP, onFCP, onTTFB, onINP } from "web-vitals";
 import { log } from "./constants";
 
 import type { MetricType, ReportOpts } from "web-vitals";
-import type { WebVitalsMetrics } from "../components/react/WebVitalsMonitor";
+
+/** Latest value and rating of each metric, keyed by metric name (CLS, LCP, ...) */
+export type WebVitalsMetrics = Record<
+	string,
+	{ value: number; rating: MetricType["rating"] }
+>;
 
 /**
  * Analytics endpoint for reporting Web Vitals.

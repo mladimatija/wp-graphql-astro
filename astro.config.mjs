@@ -1,7 +1,6 @@
 import "dotenv/config";
 import { defineConfig, fontProviders } from "astro/config";
 import sitemap from "@astrojs/sitemap";
-import react from "@astrojs/react";
 import netlify from "@astrojs/netlify";
 import tailwindcss from "@tailwindcss/vite";
 
@@ -12,7 +11,6 @@ export default defineConfig({
 	site: siteUrl,
 	output: "static", // Changed from server to static for build-time rendering
 	integrations: [
-		react(),
 		sitemap({
 			filter: (page) => !page.includes("/success") && !page.includes("/404"),
 		}),

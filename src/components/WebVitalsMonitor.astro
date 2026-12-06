@@ -1,0 +1,133 @@
+---
+// Development panel showing the page's Core Web Vitals. Rendered only when
+// MainLayout's `showWebVitals` is set (on by default in dev). Reporting to an
+// analytics endpoint is separate and is started by MainLayout.
+const muted =
+	"text-[var(--color-text-muted)] dark:text-[var(--color-gray-500)]";
+---
+
+<div
+	class="fixed bottom-5 left-5 z-[9999] box-border bg-[var(--color-white)] text-left font-sans text-[var(--color-text)] dark:bg-[var(--color-surface-dark)] dark:text-[var(--color-white)]"
+	data-web-vitals
+>
+	<button
+		type="button"
+		class="cursor-pointer rounded border border-[var(--color-border)] px-3 py-2 text-sm shadow-[0_2px_5px_var(--color-shadow-soft)] dark:border-[var(--color-surface-dark-muted)]"
+		aria-label="Show Web Vitals metrics"
+		data-wv-open
+	>
+		📊 Web Vitals
+	</button>
+
+	<div
+		class="w-80 overflow-hidden rounded-lg shadow-[0_4px_12px_var(--color-shadow-strong)]"
+		data-wv-panel
+		hidden
+	>
+		<div class="flex items-center justify-between border-b border-[var(--color-gray-200)] bg-[var(--color-surface-muted)] px-4 py-3 dark:border-[var(--color-surface-dark-border)] dark:bg-[var(--color-surface-dark-muted)]">
+			<h2 class={`m-0 text-base font-semibold ${muted}`}>Core Web Vitals</h2>
+			<button
+				type="button"
+				class={`cursor-pointer border-none bg-transparent p-0 font-sans text-base ${muted}`}
+				aria-label="Close Web Vitals panel"
+				data-wv-close
+			>
+				✕
+			</button>
+		</div>
+		<div class="flex flex-col gap-4 p-4" data-wv-metrics>
+			<p class={`m-0 py-5 text-center ${muted}`}>Loading metrics...</p>
+		</div>
+	</div>
+</div>
+
+<script>
+	import type { WebVitalsMetrics } from "../lib/webVitals";
+
+	const DESCRIPTIONS: Record<string, [name: string, measures: string]> = {
+		CLS: ["Cumulative Layout Shift", "Visual stability"],
+		LCP: ["Largest Contentful Paint", "Loading performance"],
+		FCP: ["First Contentful Paint", "Initial rendering"],
+		TTFB: ["Time to First Byte", "Server response time"],
+		INP: ["Interaction to Next Paint", "Input responsiveness"],
+	};
+
+	const RATING_COLORS: Record<string, string> = {
+		good: "var(--color-success)",
+		"needs-improvement": "var(--color-warning)",
+		poor: "var(--color-error)",
+	};
+
+	const el = (tag: string, className: string, text = "") => {
+		const node = document.createElement(tag);
+		node.className = className;
+		node.textContent = text;
+		return node;
+	};
+
+	function renderMetrics(container: Element, metrics: WebVitalsMetrics) {
+		const entries = Object.entries(metrics);
+		if (entries.length === 0) {
+			container.replaceChildren(
+				el(
+					"p",
+					"m-0",
+					"No metrics available yet. Try navigating the site first.",
+				),
+			);
+			return;
+		}
+
+		container.replaceChildren(
+			...entries.map(([name, { value, rating }]) => {
+				const color = RATING_COLORS[rating] ?? "var(--color-neutral)";
+				const [fullName, measures] = DESCRIPTIONS[name] ?? [
+					name,
+					"Performance metric",
+				];
+				// CLS is unitless; everything else is milliseconds
+				const formatted =
+					name === "CLS" ? value.toFixed(3) : `${value.toFixed(0)}ms`;
+
+				const row = el("div", "flex flex-col gap-1");
+				const header = el("div", "flex items-center justify-between");
+				const valueLabel = el("span", "text-sm font-semibold", formatted);
+				valueLabel.style.color = color;
+				header.append(el("span", "text-sm font-semibold", name), valueLabel);
+
+				const info = el("div", "flex justify-between text-xs opacity-70");
+				info.append(el("span", "", fullName), el("span", "", measures));
+
+				const bar = el("div", "mt-1 h-1 rounded-sm");
+				bar.style.backgroundColor = color;
+				bar.style.width = `${Math.min(100, name === "CLS" ? value * 100 : value / 10)}%`;
+
+				row.append(header, info, bar);
+				return row;
+			}),
+		);
+	}
+
+	// Delegated: the panel is a new element after every client-side navigation
+	document.addEventListener("click", async (event) => {
+		const target = event.target as Element;
+		const root = target.closest("[data-web-vitals]");
+		if (!root) return;
+
+		const open = root.querySelector<HTMLElement>("[data-wv-open]");
+		const panel = root.querySelector<HTMLElement>("[data-wv-panel]");
+		const metrics = root.querySelector("[data-wv-metrics]");
+		if (!open || !panel || !metrics) return;
+
+		if (target.closest("[data-wv-close]")) {
+			panel.hidden = true;
+			open.hidden = false;
+		} else if (target.closest("[data-wv-open]")) {
+			open.hidden = true;
+			panel.hidden = false;
+			// Loaded on demand; resolves with whatever has arrived after 5s
+			const { getWebVitalsMetrics } = await import("../lib/webVitals");
+			renderMetrics(metrics, await getWebVitalsMetrics());
+		}
+	});
+</script>

@@ -28,7 +28,7 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import A11yManager from "../components/A11yManager.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
-import WebVitalsMonitor from "../components/react/WebVitalsMonitor";
+import WebVitalsMonitor from "../components/WebVitalsMonitor.astro";
 import { settingsQuery, navQuery } from "../lib/api";
 import { getSiteConfig } from "../lib/content";
 
@@ -246,7 +246,7 @@ const mediaOrigin = URL.canParse(apiUrl) ? new URL(apiUrl).origin : null;
 		<ThemeToggle />
 
 		<!-- Web Vitals monitoring component (conditionally rendered) -->
-		{showWebVitals && <WebVitalsMonitor client:idle showByDefault={false} />}
+		{showWebVitals && <WebVitalsMonitor />}
 
 		<!-- Report Core Web Vitals. Bundled, so it runs once per full page load;
 		     web-vitals itself follows client-side navigations (reportSoftNavs). -->
