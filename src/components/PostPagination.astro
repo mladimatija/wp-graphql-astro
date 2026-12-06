@@ -6,8 +6,8 @@ interface LinkedPost {
 
 interface Props {
 	post: {
-		previous?: LinkedPost;
-		next?: LinkedPost;
+		previous?: LinkedPost | null;
+		next?: LinkedPost | null;
 	};
 }
 

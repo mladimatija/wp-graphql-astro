@@ -3,9 +3,11 @@ defaultTitle: "${APP_NAME}"
 titleTemplate: "%s | ${APP_NAME}"
 description: "${APP_DESCRIPTION}"
 siteUrl: "https://example.org"
-ogImage: "/images/og-image.jpg"
+ogImage: "/og-image.png"
 xHandle: "@example"
 xCardType: "summary_large_image"
+lang: "en"
+contentLang: "hr"
 showFeaturedImages: true
 showFeaturedImagesOnPostCard: false
 ---

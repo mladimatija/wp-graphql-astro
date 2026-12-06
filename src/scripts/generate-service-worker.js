@@ -7,7 +7,6 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import fetch from "cross-fetch";
 import * as dotenv from "dotenv";
 
 // Import logging utility
@@ -163,6 +162,10 @@ async function generateServiceWorker() {
 
 		// Replace cache name placeholders
 		let serviceWorkerContent = template
+			.replace(
+				/const CACHE_PREFIX = ['"].*?['"]/g,
+				`const CACHE_PREFIX = '${cachePrefix}'`,
+			)
 			.replace(
 				/const CACHE_NAME = ['"].*?['"]/g,
 				`const CACHE_NAME = '${cachePrefix}-${version}'`,

@@ -31,22 +31,12 @@ export interface WebVitalsMonitorProps {
 let getWebVitalsMetrics: () => Promise<WebVitalsMetrics>;
 
 // We'll import this lazily to avoid issues during SSR
+// Reporting to the analytics endpoint is started by MainLayout, not here: this
+// panel is a dev tool and is not rendered in production.
 const importWebVitals = async (): Promise<boolean> => {
 	try {
 		const webVitalsModule = await import("../../lib/webVitals");
 		getWebVitalsMetrics = webVitalsModule.getWebVitalsMetrics;
-
-		// Also initialize Web Vitals monitoring
-		try {
-			if (
-				webVitalsModule &&
-				typeof webVitalsModule.initWebVitals === "function"
-			) {
-				webVitalsModule.initWebVitals();
-			}
-		} catch (error) {
-			log.error(`Failed to initialize Web Vitals: ${error}`);
-		}
 
 		return true;
 	} catch (error) {

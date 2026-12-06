@@ -1,49 +1,23 @@
 ---
 interface Props {
-	isHomepage?: boolean;
-	totalPosts?: number;
-	page?: Page;
+	/** Where page 1 lives: "/" for the homepage, or a term URI such as "/slug/" */
+	basePath: string;
+	currentPage: number;
+	lastPage: number;
 }
 
-import { Page } from "astro";
-import { settingsQuery } from "../lib/api";
+import { paginationLinks } from "../lib/pagination";
 
-const { allSettings } = (await settingsQuery()).data;
-const { isHomepage, totalPosts, page } = Astro.props;
-
-const postsPerPage = allSettings.readingSettingsPostsPerPage || 10;
-
-// Total pages, computed lazily so missing/zero values fall back gracefully.
-const computedLastPage = isHomepage
-	? totalPosts
-		? Math.max(1, Math.ceil(totalPosts / postsPerPage))
-		: undefined
-	: page?.lastPage;
-
-function getPaginationText() {
-	if (isHomepage) {
-		return computedLastPage ? `Page 1 of ${computedLastPage}` : "Page 1";
-	}
-	if (page) {
-		return computedLastPage
-			? `Page ${page.currentPage} of ${computedLastPage}`
-			: `Page ${page.currentPage}`;
-	}
-	return "";
-}
-
-// Show "Next »" only when there's a real next page.
-const showNext = isHomepage
-	? computedLastPage === undefined || computedLastPage > 1
-	: Boolean(page && page.url?.next && page.currentPage < (page.lastPage ?? 0));
-
-const nextHref = isHomepage ? "/page/2" : page?.url?.next || undefined;
+const { basePath, currentPage, lastPage } = Astro.props;
+const { prev, next } = paginationLinks(basePath, currentPage, lastPage);
 ---
 
-<div class="pagination flex flex-wrap items-center justify-center gap-5 py-2 text-sm text-gray-800 [&>a]:text-[#29aae1] [&>a]:hover:underline [&>a]:hover:text-[#192226]">
-	{!isHomepage && page?.url?.prev && (
-		<a href={page.url.prev === "/page" ? "/" : page.url.prev}>« Prev</a>
-	)}
-	<span set:text={getPaginationText()} />
-	{showNext && nextHref && <a href={nextHref}>Next »</a>}
-</div>
+{lastPage > 1 && (
+	<div class="pagination flex flex-wrap items-center justify-center gap-5 py-2 text-sm text-gray-800 [&>a]:text-[#29aae1] [&>a]:hover:underline [&>a]:hover:text-[#192226]">
+		{prev && <a href={prev}>« Prev</a>}
+		<span>
+			Page {currentPage} of {lastPage}
+		</span>
+		{next && <a href={next}>Next »</a>}
+	</div>
+)}

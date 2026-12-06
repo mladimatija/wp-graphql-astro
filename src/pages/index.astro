@@ -3,6 +3,7 @@ import PostCard from "../components/PostCard.astro";
 import MainLayout from "../layouts/MainLayout.astro";
 import Pagination from "../components/Pagination.astro";
 import { getPosts, settingsQuery } from "../lib/api";
+import { pageCount } from "../lib/pagination";
 
 // Use the same page size as /page/2/ etc. so the homepage and the rest of the
 // paginated archive line up.
@@ -17,5 +18,9 @@ const data = await getPosts(postsPerPage);
 			<PostCard post={post.node} priority={i === 0} />
 		))}
 	</div>
-	<Pagination isHomepage={true} totalPosts={data.posts.pageInfo.total} />
+	<Pagination
+		basePath="/"
+		currentPage={1}
+		lastPage={pageCount(data.posts.pageInfo.total, postsPerPage)}
+	/>
 </MainLayout>

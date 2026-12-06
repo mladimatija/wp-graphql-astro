@@ -36,7 +36,7 @@ You'll need these WordPress plugins:
 - [WPGraphQL Next-Previous Post](https://github.com/valu-digital/wp-graphql-next-previous-post) - Post navigation
 - [JAMstack Deployments](https://github.com/crgeary/wp-jamstack-deployments) (optional) - Trigger rebuilds from WordPress
 
-Post listing uses offset pagination (via the plugin above); other queries use WPGraphQL's cursor-based pagination.
+Post listings use offset pagination (via the plugin above); queries that enumerate every URI use WPGraphQL's cursor-based pagination.
 
 ### Environment Variables
 
@@ -54,6 +54,8 @@ REVALIDATE_TOKEN=your-secret-token # Optional - for webhook-triggered revalidati
 PUBLIC_ANALYTICS_ENDPOINT=https://your-analytics-endpoint.com/collect # Optional - for Web Vitals data
 PUBLIC_DEBUG=true # Optional - enable verbose logging in development
 ```
+
+**Builds fail when WordPress is unreachable.** A production build aborts rather than publish sample posts, which keeps the previous deploy live. For a build that is never deployed and has no backend (CI on a fork, for example), set `ALLOW_PLACEHOLDER_CONTENT=true` to build with placeholder content instead; the CI workflow does this automatically when the `WORDPRESS_API_URL` secret is not set.
 
 **Production:** Set `PUBLIC_SITE_URL` in your production environment (e.g. Netlify env vars). The Astro config uses it for `site`, so the sitemap integration can generate correct absolute URLs; if it is unset, the sitemap may be skipped or have wrong links.
 
@@ -134,9 +136,11 @@ defaultTitle: "WP GraphQL Astro"
 titleTemplate: "%s | WP GraphQL Astro"
 description: "A modern headless WordPress implementation using Astro and GraphQL"
 siteUrl: "https://wp-graphql-astro.netlify.app"
-ogImage: "/images/og-image.jpg"
+ogImage: "/og-image.png"
 xHandle: "@wpgraphql"
 xCardType: "summary_large_image"
+lang: "en"
+contentLang: "hr"
 showFeaturedImages: true
 showFeaturedImagesOnPostCard: true
 ---
@@ -144,27 +148,29 @@ showFeaturedImagesOnPostCard: true
 
 ### Available Configuration Options
 
-| Option                         | Type    | Description                                |
-| ------------------------------ | ------- | ------------------------------------------ |
-| `defaultTitle`                 | string  | Default page title                         |
-| `titleTemplate`                | string  | Format for page titles                     |
-| `description`                  | string  | Default meta description                   |
-| `siteUrl`                      | string  | Base URL of the website                    |
-| `ogImage`                      | string  | Default Open Graph image                   |
-| `xHandle`                      | string  | X handle for cards                         |
-| `xCardType`                    | string  | X card format                              |
-| `showFeaturedImages`           | boolean | Show featured images on single posts/pages |
-| `showFeaturedImagesOnPostCard` | boolean | Show featured images on post listings      |
+| Option                         | Type    | Description                                                                                                |
+| ------------------------------ | ------- | ---------------------------------------------------------------------------------------------------------- |
+| `defaultTitle`                 | string  | Default page title                                                                                         |
+| `titleTemplate`                | string  | Format for page titles                                                                                     |
+| `description`                  | string  | Default meta description                                                                                   |
+| `siteUrl`                      | string  | Base URL of the website                                                                                    |
+| `ogImage`                      | string  | Social preview image for pages without a featured image (a raster file in `public/`)                       |
+| `xHandle`                      | string  | X handle for cards                                                                                         |
+| `xCardType`                    | string  | X card format                                                                                              |
+| `lang`                         | string  | Language of the site chrome, set on `<html lang>` (default `en`)                                           |
+| `contentLang`                  | string  | Language posts are written in, when it differs from `lang`; set on each post (WordPress pages keep `lang`) |
+| `showFeaturedImages`           | boolean | Show featured images on single posts/pages                                                                 |
+| `showFeaturedImagesOnPostCard` | boolean | Show featured images on post listings                                                                      |
 
 ## Pagination
 
-Uses WPGraphQL's cursor-based pagination with `first` and `after` parameters:
+Post listings — the homepage and category/tag archives — use offset pagination on the root `posts` connection, so any page can be fetched directly and `pageInfo.total` is the same on every page:
 
 ```graphql
-posts(first: $first, after: $after)
+posts(where: { categoryName: $slug, offsetPagination: { offset: $offset, size: $first } })
 ```
 
-Category archives and complex scenarios fetch cursors on-demand to jump to specific pages.
+"Fetch everything" queries that enumerate URIs for static paths walk WPGraphQL's cursor (`first`/`after`) 100 nodes at a time. Previous/next URLs are built by `src/lib/pagination.ts`.
 
 ## Data Fetching
 
@@ -174,7 +180,7 @@ Data fetching is centralized in `src/lib/api.ts` with key functions:
 
 - `getNodeByURI`: Fetches content based on URI
 - `getAllUris`: Used for static path generation
-- `getPosts`/`getPostsByCategory`: Fetch post collections
+- `getPosts`/`getPostsByTerm`: Fetch post collections
 - `settingsQuery`/`navQuery`: Fetch site settings and navigation
 
 ### Astro Content Collections
@@ -223,13 +229,19 @@ Works on other platforms too:
 ## Development Workflow
 
 - Development: `npm run dev`
-- Format code: `npm run format`
+- Format code: `npm run format` (check only: `npm run format:check`)
 - Lint code: `npm run lint`
+- Type-check: `npm run typecheck`
 - Build: `npm run build`
+- Smoke-test the build: `npm run check:dist`
+
+`check:dist` walks `dist/` after a build and fails on broken internal links or
+images, pages without exactly one `<h1>` and `<main>`, the same page built under
+two URLs, and sitemap entries with no page behind them. CI runs all of the above.
 
 Linting runs ESLint 10 and Stylelint. See [ESLINT.md](ESLINT.md) for the
-ESLint 10 migration notes, the `eslint-plugin-astro` 3.x setup, and what is
-left before `.astro` files can be linted by ESLint in CI.
+ESLint 10 migration notes and the `eslint-plugin-astro` 3.x setup. `.astro`
+files are linted along with JS and TS.
 
 ## Testing
 
@@ -248,8 +260,13 @@ npm run test:coverage
 
 Key test files:
 
-- `/src/components/__tests__/` - Component tests
-- `/src/lib/__tests__/` - API and utility tests
+- `/src/components/__tests__/` - `.astro` components rendered through Astro's container API
+- `/src/lib/__tests__/` - the GraphQL client (against a mocked `fetch`) and pagination helpers
+- `/src/pages/api/__tests__/` - the revalidate endpoint
+
+Vitest uses Astro's own Vite config (`getViteConfig`), so a test can import an
+`.astro` file or an `astro:*` module directly. Tests should import the code they
+cover; a test that re-implements the logic inside the test file proves nothing.
 
 ## Web Vitals Monitoring
 
@@ -272,6 +289,10 @@ import MainLayout from "../layouts/MainLayout.astro";
 ```
 
 Metrics show up in a toggleable floating panel. It's on by default in dev mode.
+
+The panel is a development aid. Reporting to an analytics endpoint is separate:
+set `PUBLIC_ANALYTICS_ENDPOINT` and the layout sends every metric there in
+production (see [Sending Data to Analytics](#sending-data-to-analytics)).
 
 The monitor shows color-coded ratings (good, needs improvement, poor) and adapts to your current theme.
 

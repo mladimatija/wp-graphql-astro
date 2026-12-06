@@ -71,7 +71,7 @@ export default [
 					jsx: "never",
 					ts: "never",
 					tsx: "never",
-					astro: "never",
+					astro: "always",
 				},
 			],
 			"no-underscore-dangle": "off",

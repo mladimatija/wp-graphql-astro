@@ -42,3 +42,36 @@ interface Document {
 interface CSSStyleDeclaration {
 	viewTransitionName?: string;
 }
+
+// Disqus embed (src/components/templates/Single.astro)
+type DisqusConfig = (this: {
+	page: { url?: string; identifier?: string };
+}) => void;
+
+interface Window {
+	disqus_config?: DisqusConfig;
+	DISQUS?: {
+		reset: (options: { reload: boolean; config: DisqusConfig }) => void;
+	};
+}
+
+// darkmode-js ships no types; this covers the part DarkMode.tsx uses
+declare module "darkmode-js" {
+	interface DarkmodeOptions {
+		label?: string;
+		backgroundColor?: string;
+		mixColor?: string;
+		buttonColorDark?: string;
+		buttonColorLight?: string;
+		time?: string;
+		saveInCookies?: boolean;
+		autoMatchOsTheme?: boolean;
+	}
+
+	export default class Darkmode {
+		constructor(options?: DarkmodeOptions);
+		showWidget(): void;
+		toggle(): void;
+		isActivated(): boolean;
+	}
+}

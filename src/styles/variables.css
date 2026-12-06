@@ -45,10 +45,16 @@
 	/* Typography */
 
 	/* Font families */
-	--font-family-sans:
-		"Open Sans", -apple-system, blinkmacsystemfont, "Segoe UI", roboto,
-		helvetica, arial, sans-serif;
-	--font-family-serif: "Lora", georgia, "Times New Roman", serif;
+	/* --font-open-sans and --font-lora come from the `fonts` entries in
+	   astro.config.mjs (emitted by <Font /> in MainLayout) and already carry
+	   their metric-adjusted fallbacks. */
+	--font-family-sans: var(
+		--font-open-sans,
+		-apple-system,
+		"Segoe UI",
+		sans-serif
+	);
+	--font-family-serif: var(--font-lora, georgia, "Times New Roman", serif);
 	--font-family-monospace:
 		sfmono-regular, menlo, monaco, consolas, "Liberation Mono", "Courier New",
 		monospace;

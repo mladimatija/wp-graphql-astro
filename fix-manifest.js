@@ -5,7 +5,6 @@
  * for PWA functionality. It replaces the process-templates.js approach for manifest
  * with dynamic WordPress data.
  */
-import fetch from "cross-fetch";
 import * as dotenv from "dotenv";
 import fs from "fs";
 import path from "path";

@@ -1,51 +1,17 @@
 ---
 import { getSiteConfig } from "../../lib/content";
-import { settingsQuery } from "../../lib/api";
+import { settingsQuery, type PageEntry, type PostEntry } from "../../lib/api";
 import ContactForm from "../ContactForm.astro";
 import PostMeta from "../PostMeta.astro";
 import PostPagination from "../PostPagination.astro";
 
-export interface Props {
-	post: {
-		id: string;
-		postId: number;
-		title: string;
-		date: string;
-		dateGmt: string;
-		modified: string;
-		modifiedGmt: string;
-		uri: string;
-		link: string;
-		guid: string;
-		excerpt: string;
-		content: string;
-		categories: {
-			nodes: {
-				name: string;
-				uri: string;
-			}[];
-		};
-		featuredImage: {
-			node: {
-				mediaItemUrl: string;
-				altText: string;
-			};
-		};
-		previous?: {
-			id: number;
-			title: string;
-			uri: string;
-		};
-		next?: {
-			id: number;
-			title: string;
-			uri: string;
-		};
-	};
-	node: any;
+interface Props {
+	node: PostEntry | PageEntry;
 }
 
 const { node } = Astro.props;
+// Fields that only posts have (dates, excerpt, neighbours, Disqus identifiers)
+const post = node.__typename === "Post" ? node : null;
 
 // Get site configuration
 const siteConfig = await getSiteConfig();
@@ -53,55 +19,60 @@ const showFeaturedImages = siteConfig?.data.showFeaturedImages ?? true;
 
 // JSON-LD for posts (BlogPosting)
 const siteSettings = (await settingsQuery()).data;
-const articleUrl =
-	node.link ||
-	`${siteSettings.generalSettings.url.replace(/\/$/, "")}${node.uri}`;
-const stripHtmlForDesc = (html) =>
+// Public URLs. `node.link` and `generalSettings.url` point at the WordPress
+// backend, which is not where readers (or search engines) should be sent.
+const siteUrl = new URL("/", Astro.site ?? Astro.url).href;
+const articleUrl = new URL(node.uri, siteUrl).href;
+const stripHtmlForDesc = (html: string) =>
 	(html || "")
 		.replace(/<[^>]*>/g, "")
 		.trim()
 		.slice(0, 160);
 ---
 
-{node.__typename === "Post" && (
+{post && (
 	<script
 		type="application/ld+json"
 		set:html={JSON.stringify({
 			"@context": "https://schema.org",
 			"@type": "BlogPosting",
-			headline: node.title,
-			datePublished: node.dateGmt || node.date,
-			dateModified: node.modifiedGmt || node.modified,
+			headline: post.title,
+			datePublished: post.dateGmt || post.date,
+			dateModified: post.modifiedGmt || post.modified,
 			url: articleUrl,
-			description: stripHtmlForDesc(node.excerpt || node.content),
-			...(node.featuredImage?.node?.mediaItemUrl && {
+			description: stripHtmlForDesc(post.excerpt || post.content),
+			...(post.featuredImage?.node?.mediaItemUrl && {
 				image: {
 					"@type": "ImageObject",
-					url: node.featuredImage.node.mediaItemUrl,
+					url: post.featuredImage.node.mediaItemUrl,
 				},
 			}),
 			publisher: {
 				"@type": "Organization",
 				name: siteSettings.generalSettings.title,
-				url: siteSettings.generalSettings.url,
+				url: siteUrl,
 			},
 		})}
 	/>
 )}
 
-<article transition:name={`post-${node.id}`} transition:animate="fade">
+<article
+	lang={post ? siteConfig?.data.contentLang : undefined}
+	transition:name={`post-${node.id}`}
+	transition:animate="fade"
+>
 	<header class="single-post-header text-center">
 		<h1 class="header-title" transition:name={`title-${node.id}`}>
 			{node.title}
 		</h1>
-		{node.__typename === "Post" ? (
+		{post && (
 			<div class="single-post-meta-wrapper mt-2">
-				<PostMeta post={node} centered />
+				<PostMeta post={post} centered />
 			</div>
-		) : null}
+		)}
 	</header>
 
-	<main class="post-content font-serif leading-relaxed mt-6">
+	<div class="post-content font-serif leading-relaxed mt-6">
 		{node.featuredImage?.node?.mediaItemUrl && showFeaturedImages && (
 			<img
 				class="featured-image w-full max-w-full"
@@ -117,26 +88,27 @@ const stripHtmlForDesc = (html) =>
 			set:html={node.content}
 			class="post-content-body"
 		/>
-	</main>
+	</div>
 
-	{(node.previous || node.next) && (
+	{post && (post.previous || post.next) && (
 		<>
 			<hr class="post-separator my-8 border-[var(--color-border)]" />
 			<footer class="post-footer">
-				<PostPagination post={node} />
+				<PostPagination post={post} />
 			</footer>
 		</>
 	)}
 
-	{node.slug === "contact" && <ContactForm />}
+	{node.__typename === "Page" && node.slug === "contact" && <ContactForm />}
 </article>
 
 {
 	// only show the Disqus embed if env variable is found
-	import.meta.env.PUBLIC_DISQUS_EMBED_URL && node.__typename === "Post" && (
-		<disqus-widget
-			data-page-url={node.link}
-			data-post-identifier={`${node.postId} ${node.guid}`}
+	import.meta.env.PUBLIC_DISQUS_EMBED_URL && post && (
+		<section
+			id="disqus-widget"
+			data-page-url={articleUrl}
+			data-post-identifier={`${post.postId} ${post.guid}`}
 		>
 			<div id="disqus_thread" />
 			<noscript>
@@ -145,31 +117,45 @@ const stripHtmlForDesc = (html) =>
 					comments powered by Disqus.
 				</a>
 			</noscript>
-		</disqus-widget>
+		</section>
 	)
 }
 
 <script>
-	class DisqusWidget extends HTMLElement {
-		constructor() {
-			super();
+	// Disqus calls `window.disqus_config` with its own `this` when embed.js
+	// loads, so the thread's URL and identifier have to be read from the page
+	// beforehand and handed over through that global.
+	let embedRequested = false;
 
-			const message = this.dataset.message;
-			const disqus_config = function () {
-				// mimic params generated by https://wordpress.org/plugins/disqus-comment-system/
-				this.page.url = this.dataset.pageUrl;
-				this.page.identifier = this.dataset.postIdentifier;
-			};
+	function loadDisqus() {
+		const widget = document.getElementById("disqus-widget");
+		if (!widget) return;
 
-			(function () {
-				const d = document,
-					s = d.createElement("script");
-				s.src = import.meta.env.PUBLIC_DISQUS_EMBED_URL;
-				s.setAttribute("data-timestamp", (+new Date()).toString());
-				(d.head || d.body).appendChild(s);
-			})();
+		// Same values as https://wordpress.org/plugins/disqus-comment-system/, so
+		// threads created by the WordPress plugin keep matching their posts.
+		const { pageUrl, postIdentifier } = widget.dataset;
+		const config: NonNullable<Window["disqus_config"]> = function () {
+			this.page.url = pageUrl;
+			this.page.identifier = postIdentifier;
+		};
+
+		if (window.DISQUS) {
+			// embed.js is already on the page (client-side navigation): point it at
+			// the new post instead of loading it a second time.
+			window.DISQUS.reset({ reload: true, config });
+			return;
 		}
+
+		window.disqus_config = config;
+		if (embedRequested) return;
+		embedRequested = true;
+
+		const script = document.createElement("script");
+		script.src = import.meta.env.PUBLIC_DISQUS_EMBED_URL;
+		script.setAttribute("data-timestamp", Date.now().toString());
+		document.head.appendChild(script);
 	}
 
-	customElements.define("disqus-widget", DisqusWidget);
+	// Fires on the initial load and after every <ClientRouter /> navigation
+	document.addEventListener("astro:page-load", loadDisqus);
 </script>

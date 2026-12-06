@@ -109,22 +109,15 @@ What changed in `eslint.config.js`:
 Version 3.x requires Node `^22.22.3 || ^24.16.0 || >=26.3.0`, which excludes the
 Node 25 line. CI and `.nvmrc` moved to Node 26 for this reason.
 
-## Known limitation: `.astro` files are parsed but not yet linted in CI
+## `.astro` files are linted
 
-All `.astro` files now parse, and `npx eslint "src/**/*.astro"` works. The
-`lint:js` glob and `.lintstagedrc.json` still exclude `.astro`, because turning
-it on surfaces four existing errors that need source changes first:
+`lint:js` covers `src/**/*.{js,ts,tsx,astro}`, and `lint-staged` runs
+`eslint --fix` on staged `.astro` files. The plugin's processor lints
+client-side `<script>` blocks as TypeScript too.
 
-| Location                                    | Rule                                 |
-| ------------------------------------------- | ------------------------------------ |
-| `src/components/PostCard.astro:20`          | `@typescript-eslint/no-explicit-any` |
-| `src/components/templates/Single.astro:45`  | `@typescript-eslint/no-explicit-any` |
-| `src/components/templates/Single.astro:157` | `@typescript-eslint/no-unused-vars`  |
-| `src/components/templates/Single.astro:158` | `@typescript-eslint/no-unused-vars`  |
-
-The last two are in the Disqus client script: `message` and `disqus_config` are
-assigned and never read. Once these are fixed, add `astro` to the `lint:js`
-glob and an `eslint --fix` step for `*.astro` in `.lintstagedrc.json`.
+One config detail that is easy to get wrong: `import/extensions` sets
+`astro: "always"`, because an `.astro` import cannot be written without its
+extension.
 
 CSS inside `.astro` files is linted by Stylelint via `lint:css`.
 

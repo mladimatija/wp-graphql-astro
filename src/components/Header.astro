@@ -21,14 +21,19 @@ const settingsResult = settingsProp
 	? { data: settingsProp, fromFallback: false }
 	: await settingsQuery();
 const { generalSettings } = settingsResult.data;
-const isHome = Astro.url.pathname === "/" || "page" in Astro.params;
+// The homepage listing and its own pages 2..N (/page/N/). Checking for a `page`
+// param would also match paginated category and tag archives.
+const isHome = /^\/(page\/\d+\/?)?$/.test(Astro.url.pathname);
 /* On single post pages we don't show site name/blog so the post title sits directly under the logo */
 const showSiteName = !isHome && !isSinglePost;
+// Every other page renders its own <h1> (post title, archive name, ...), so the
+// logo is the page heading on the homepage listing only.
+const LogoHeading = isHome ? "h1" : "div";
 ---
 
 <header class="text-center" role="banner">
 	<Navigation settings={settingsResult.data} nav={navProp} />
-	<h1 class="flex flex-wrap justify-center">
+	<LogoHeading class="flex flex-wrap justify-center">
 		<a href="/" rel="home">
 			<img
 				class="block"
@@ -40,7 +45,7 @@ const showSiteName = !isHome && !isSinglePost;
 				transition:name="logo"
 			/>
 		</a>
-	</h1>
+	</LogoHeading>
 
 	{showSiteName && (
 		<p class="header-site-name mt-2 text-lg font-semibold text-[var(--color-text)]">

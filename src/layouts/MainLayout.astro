@@ -22,6 +22,7 @@ interface Props {
 import { SEO } from "astro-seo";
 import { stripHtml } from "string-strip-html";
 import { ClientRouter } from "astro:transitions";
+import { Font } from "astro:assets";
 
 import "../styles/styles.css";
 import Header from "../components/Header.astro";
@@ -30,6 +31,7 @@ import A11yManager from "../components/A11yManager.astro";
 import DarkMode from "../components/react/DarkMode";
 import WebVitalsMonitor from "../components/react/WebVitalsMonitor";
 import { settingsQuery, navQuery } from "../lib/api";
+import { getSiteConfig } from "../lib/content";
 
 // Prefetch site settings and nav so we can show offline/fallback banner when needed
 const settingsResult = await settingsQuery();
@@ -49,10 +51,27 @@ const {
 const cleanDescription =
 	(description && stripHtml(description).result) || generalSettings.description;
 const generatedTitle = `${title ? title + " | " : ""}${generalSettings.title}`;
-const metaImage = node?.featuredImage?.node?.mediaItemUrl || "/favicon.svg";
+
+// Social scrapers need an absolute URL to a raster image, so fall back to the
+// configured default rather than the SVG favicon, and resolve it against the
+// site URL.
+const siteConfig = await getSiteConfig();
+const metaImage = new URL(
+	node?.featuredImage?.node?.mediaItemUrl ||
+		siteConfig?.data.ogImage ||
+		"/og-image.png",
+	Astro.site ?? Astro.url,
+).href;
+const xUser = import.meta.env.PUBLIC_X_SHARE_USER;
+
+// Post images are served by WordPress, so warm up that connection. Only the
+// origin: browsers never call the GraphQL endpoint, and its path has no
+// business being in the page source.
+const apiUrl = import.meta.env.WORDPRESS_API_URL;
+const mediaOrigin = URL.canParse(apiUrl) ? new URL(apiUrl).origin : null;
 ---
 
-<html lang="en" transition:animate="none">
+<html lang={siteConfig?.data.lang ?? "en"} transition:animate="none">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -62,9 +81,18 @@ const metaImage = node?.featuredImage?.node?.mediaItemUrl || "/favicon.svg";
 		<meta name="description" content={cleanDescription} />
 
 		<!-- Preload critical assets -->
-		<link rel="preconnect" href={import.meta.env.WORDPRESS_API_URL} />
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		{mediaOrigin && <link rel="preconnect" href={mediaOrigin} />}
+
+		<!-- Self-hosted fonts (configured in astro.config.mjs). Only the upright
+		     UI face is preloaded; the rest load when first used. -->
+		<Font
+			cssVariable="--font-open-sans"
+			preload={[
+				{ style: "normal", subset: "latin" },
+				{ style: "normal", subset: "latin-ext" },
+			]}
+		/>
+		<Font cssVariable="--font-lora" />
 
 		<!-- PWA support with manifest -->
 		<link rel="manifest" href="/manifest.json" />
@@ -91,7 +119,7 @@ const metaImage = node?.featuredImage?.node?.mediaItemUrl || "/favicon.svg";
 			openGraph={{
 				basic: {
 					title: generatedTitle,
-					type: "website",
+					type: node?.__typename === "Post" ? "article" : "website",
 					image: metaImage,
 				},
 				image: {
@@ -100,7 +128,7 @@ const metaImage = node?.featuredImage?.node?.mediaItemUrl || "/favicon.svg";
 				},
 			}}
 			twitter={{
-				creator: `@${import.meta.env.PUBLIC_X_SHARE_USER}`,
+				...(xUser && { creator: `@${xUser}` }),
 				card: "summary_large_image",
 			}}
 			extend={{
@@ -129,7 +157,8 @@ const metaImage = node?.featuredImage?.node?.mediaItemUrl || "/favicon.svg";
 				"@context": "https://schema.org",
 				"@type": "WebSite",
 				name: generalSettings.title,
-				url: generalSettings.url,
+				// The public site, not `generalSettings.url` (the WordPress backend)
+				url: new URL("/", Astro.site ?? Astro.url).href,
 				description: generalSettings.description,
 			})}
 		/>
@@ -189,9 +218,18 @@ const metaImage = node?.featuredImage?.node?.mediaItemUrl || "/favicon.svg";
 		<!-- Web Vitals monitoring component (conditionally rendered) -->
 		{showWebVitals && <WebVitalsMonitor client:idle showByDefault={false} />}
 
-		<!-- Register service worker, initialize Web Vitals, and handle page transitions -->
+		<!-- Report Core Web Vitals. Bundled, so it runs once per full page load;
+		     web-vitals itself follows client-side navigations (reportSoftNavs). -->
+		<script>
+			// Statically replaced at build time, so the web-vitals chunk is not even
+			// emitted for a production site without an analytics endpoint.
+			if (import.meta.env.PUBLIC_ANALYTICS_ENDPOINT || import.meta.env.DEV) {
+				import("../lib/webVitals").then(({ initWebVitals }) => initWebVitals());
+			}
+		</script>
+
+		<!-- Register service worker and handle page transitions -->
 		<script
-			client:load
 			define:vars={{
 				isDev: import.meta.env.DEV,
 				isDebugEnabled: import.meta.env.PUBLIC_DEBUG === "true",

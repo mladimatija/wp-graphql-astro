@@ -69,6 +69,10 @@ const configCollection = defineCollection({
 		ogImage: z.string().optional(),
 		xHandle: z.string().optional(),
 		xCardType: z.string().optional(),
+		// Language of the site chrome (navigation, labels), as a BCP 47 tag
+		lang: z.string().optional().default("en"),
+		// Language WordPress posts are written in, when it differs from `lang`
+		contentLang: z.string().optional(),
 		showFeaturedImages: z.boolean().optional().default(true),
 		showFeaturedImagesOnPostCard: z.boolean().optional().default(false),
 	}),

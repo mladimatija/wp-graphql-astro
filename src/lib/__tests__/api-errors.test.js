@@ -14,8 +14,25 @@ function mockResponse(overrides = {}) {
 	};
 }
 
+/**
+ * Resolves a query that goes through the retry loop without waiting for the
+ * real backoff (1s + 2s + 4s per failing request). Needs fake timers.
+ */
+async function settle(promise) {
+	await vi.runAllTimersAsync();
+	return promise;
+}
+
 const fetchMock = vi.fn();
 let apiModule;
+
+beforeEach(() => {
+	vi.useFakeTimers();
+});
+
+afterEach(() => {
+	vi.useRealTimers();
+});
 
 describe("API error paths", () => {
 	beforeEach(async () => {
@@ -41,13 +58,13 @@ describe("API error paths", () => {
 			}),
 		);
 
-		const result = await apiModule.settingsQuery();
+		const result = await settle(apiModule.settingsQuery());
 
 		expect(result.fromFallback).toBe(true);
 		expect(result.data).toBeDefined();
 		expect(result.data.generalSettings).toBeDefined();
 		expect(result.data.generalSettings.title).toBeDefined();
-	}, 12_000);
+	});
 
 	it("settingsQuery returns fromFallback when GraphQL response has errors array", async () => {
 		fetchMock.mockResolvedValueOnce(
@@ -60,7 +77,7 @@ describe("API error paths", () => {
 			}),
 		);
 
-		const result = await apiModule.settingsQuery();
+		const result = await settle(apiModule.settingsQuery());
 
 		expect(result.fromFallback).toBe(true);
 		expect(result.data).toBeDefined();
@@ -76,13 +93,13 @@ describe("API error paths", () => {
 			}),
 		);
 
-		const result = await apiModule.navQuery();
+		const result = await settle(apiModule.navQuery());
 
 		expect(result.fromFallback).toBe(true);
 		expect(result.data).toBeDefined();
 		expect(result.data.menus).toBeDefined();
 		expect(Array.isArray(result.data.menus.nodes)).toBe(true);
-	}, 12_000);
+	});
 
 	it("getNodeByURI returns fallback post when fetch fails", async () => {
 		fetchMock.mockResolvedValue(
@@ -93,13 +110,67 @@ describe("API error paths", () => {
 			}),
 		);
 
-		const result = await apiModule.getNodeByURI("/some-post/");
+		const result = await settle(apiModule.getNodeByURI("/some-post/"));
 
 		expect(result.nodeByUri).toBeDefined();
 		expect(result.nodeByUri.__typename).toBe("Post");
 		expect(result.nodeByUri.title).toBe("Fallback Post");
 		expect(result.nodeByUri.id).toBe("post-fallback");
-	}, 12_000);
+	});
+});
+
+describe("API failures in a production build", () => {
+	beforeEach(async () => {
+		vi.stubEnv("WORDPRESS_API_URL", "https://example.com/graphql");
+		vi.stubEnv("PROD", true);
+		global.fetch = fetchMock;
+		// A GraphQL error is not retried, so these tests don't wait on backoff
+		fetchMock.mockResolvedValue(
+			mockResponse({
+				json: () =>
+					Promise.resolve({ data: null, errors: [{ message: "boom" }] }),
+			}),
+		);
+		vi.resetModules();
+		apiModule = await import("../api");
+	});
+
+	afterEach(() => {
+		fetchMock.mockReset();
+		vi.unstubAllEnvs();
+	});
+
+	it.each([
+		["settingsQuery", () => apiModule.settingsQuery()],
+		["navQuery", () => apiModule.navQuery()],
+		["getPosts", () => apiModule.getPosts()],
+		["getNodeByURI", () => apiModule.getNodeByURI("/hello/")],
+		["getTopLevelTaxonomies", () => apiModule.getTopLevelTaxonomies()],
+		["getAllUris", () => apiModule.getAllUris()],
+	])("%s throws instead of returning placeholder data", async (_name, call) => {
+		await expect(call()).rejects.toThrow(/aborting instead of building/);
+	});
+});
+
+describe("production build with ALLOW_PLACEHOLDER_CONTENT", () => {
+	afterEach(() => {
+		fetchMock.mockReset();
+		vi.unstubAllEnvs();
+	});
+
+	it("returns the fallback instead of throwing", async () => {
+		vi.stubEnv("WORDPRESS_API_URL", "");
+		vi.stubEnv("PROD", true);
+		vi.stubEnv("ALLOW_PLACEHOLDER_CONTENT", "true");
+		global.fetch = fetchMock;
+		fetchMock.mockRejectedValue(new TypeError("Failed to parse URL from "));
+		vi.resetModules();
+		apiModule = await import("../api");
+
+		const result = await settle(apiModule.settingsQuery());
+
+		expect(result.fromFallback).toBe(true);
+	});
 });
 
 describe("getAllUris integration (mocked fetch)", () => {
@@ -114,16 +185,45 @@ describe("getAllUris integration (mocked fetch)", () => {
 		if (typeof vi.unstubAllEnvs === "function") vi.unstubAllEnvs();
 	});
 
-	it("getAllUris merges terms, categories, posts, pages and trims URIs", async () => {
+	it("getAllUris merges categories, tags, posts, pages and trims URIs", async () => {
 		const fetchMock = global.fetch;
-		// Terms + categories (first executeQuery)
+		// Categories (one page, hasNextPage false)
 		fetchMock.mockResolvedValueOnce(
 			mockResponse({
 				json: () =>
 					Promise.resolve({
 						data: {
-							terms: { nodes: [{ uri: "/category/tech/" }] },
-							categories: { nodes: [{ uri: "/uncategorized/" }] },
+							categories: {
+								nodes: [{ uri: "/uncategorized/" }],
+								pageInfo: { hasNextPage: false, endCursor: null },
+							},
+						},
+					}),
+			}),
+		);
+		// Tags (two pages, to prove the cursor is followed)
+		fetchMock.mockResolvedValueOnce(
+			mockResponse({
+				json: () =>
+					Promise.resolve({
+						data: {
+							tags: {
+								nodes: [{ uri: "/tag/tech/" }],
+								pageInfo: { hasNextPage: true, endCursor: "cursor-1" },
+							},
+						},
+					}),
+			}),
+		);
+		fetchMock.mockResolvedValueOnce(
+			mockResponse({
+				json: () =>
+					Promise.resolve({
+						data: {
+							tags: {
+								nodes: [{ uri: "/tag/astro/" }],
+								pageInfo: { hasNextPage: false, endCursor: null },
+							},
 						},
 					}),
 			}),
@@ -157,14 +257,21 @@ describe("getAllUris integration (mocked fetch)", () => {
 			}),
 		);
 
-		const result = await apiModule.getAllUris();
+		const result = await settle(apiModule.getAllUris());
 
 		expect(Array.isArray(result)).toBe(true);
-		expect(result.length).toBe(4);
+		expect(result.length).toBe(5);
 		// URIs are trimmed (no leading/trailing slashes)
 		const uris = result.map((r) => r.params.uri);
-		expect(uris).toContain("category/tech");
+		expect(uris).toContain("tag/tech");
+		expect(uris).toContain("tag/astro");
 		expect(uris).toContain("uncategorized");
+
+		// The second tags request carries the cursor from the first
+		const tagsSecondPage = JSON.parse(fetchMock.mock.calls[2][1].body);
+		expect(tagsSecondPage.variables).toEqual({ after: "cursor-1" });
+		// Empty terms are excluded so no empty archive pages are built
+		expect(tagsSecondPage.query).toContain("hideEmpty: true");
 		expect(uris).toContain("hello-world");
 		expect(uris).toContain("about");
 	});
@@ -179,7 +286,7 @@ describe("getAllUris integration (mocked fetch)", () => {
 			}),
 		);
 
-		const result = await apiModule.getAllUris();
+		const result = await settle(apiModule.getAllUris());
 
 		expect(Array.isArray(result)).toBe(true);
 		expect(result.length).toBe(5);
@@ -189,5 +296,5 @@ describe("getAllUris integration (mocked fetch)", () => {
 		expect(uris).toContain("about");
 		expect(uris).toContain("contact");
 		expect(uris).toContain("category/sample");
-	}, 12_000);
+	});
 });

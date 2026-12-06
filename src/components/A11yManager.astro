@@ -10,58 +10,27 @@
 		aria-live="polite"
 		aria-relevant="additions"
 	></div>
-
-	<!-- Container for focus trap in modals -->
-	<div id="a11y-focus-trap" tabindex="-1"></div>
 </div>
 
-<!-- Pass environment variables to the client -->
 <script>
-	document.documentElement.dataset.dev = import.meta.env.DEV;
-	document.documentElement.dataset.debug =
-		import.meta.env.PUBLIC_DEBUG === "true";
-</script>
-
-<script client:load>
+	// Bundled, so it runs once per full page load. <ClientRouter /> swaps the
+	// <body> on navigation, which is why elements are looked up when they are
+	// needed instead of being cached on the instance.
 	class A11yManager {
+		private previousFocus: HTMLElement | null = null;
+
 		constructor() {
-			this.statusElement = document.getElementById("a11y-status");
-			this.focusTrap = document.getElementById("a11y-focus-trap");
-			this.previousFocus = null;
-
-			this.init();
-		}
-
-		/**
-		 * Initialize the accessibility manager
-		 */
-		init() {
-			// Listen for Escape key to close modals
+			// Escape closes the open modal, if there is one
 			document.addEventListener("keydown", (e) => {
-				if (e.key === "Escape") {
-					const modal = document.querySelector(
-						'[role="dialog"][aria-modal="true"]',
-					);
-					if (modal) {
-						// Find and trigger the close button
-						const closeButton = modal.querySelector("[data-a11y-close]");
-						if (closeButton) {
-							closeButton.click();
-						}
-					}
-				}
+				if (e.key !== "Escape") return;
+				document
+					.querySelector<HTMLElement>(
+						'[role="dialog"][aria-modal="true"] [data-a11y-close]',
+					)
+					?.click();
 			});
 
-			// Add listener for page transitions
-			document.addEventListener("astro:page-load", () => {
-				// Reset status announcer when page changes
-				this.announce("Page loaded");
-
-				// Re-run our initialization for View Transitions support
-				this.init();
-			});
-
-			// Add focus monitoring for keyboard users
+			// Focus monitoring for keyboard users
 			document.addEventListener("keydown", (e) => {
 				if (e.key === "Tab") {
 					document.body.classList.add("keyboard-user");
@@ -75,46 +44,43 @@
 
 		/**
 		 * Announce a message to screen readers
-		 * @param {string} message - The message to announce
-		 * @param {boolean} assertive - Whether to use assertive (true) or polite (false) announcement
+		 * @param message - The message to announce
+		 * @param assertive - Whether to use assertive (true) or polite (false) announcement
 		 */
-		announce(message, assertive = false) {
-			if (!this.statusElement) return;
+		announce(message: string, assertive = false) {
+			const status = document.getElementById("a11y-status");
+			if (!status) return;
 
-			if (assertive) {
-				this.statusElement.setAttribute("aria-live", "assertive");
-			} else {
-				this.statusElement.setAttribute("aria-live", "polite");
-			}
+			status.setAttribute("aria-live", assertive ? "assertive" : "polite");
 
 			// Clear previous message
-			this.statusElement.textContent = "";
+			status.textContent = "";
 
 			// Set new message (in a timeout to ensure it's seen as a change)
 			setTimeout(() => {
-				this.statusElement.textContent = message;
+				status.textContent = message;
 			}, 50);
 
 			// Reset to polite after announcement
 			if (assertive) {
 				setTimeout(() => {
-					this.statusElement.setAttribute("aria-live", "polite");
+					status.setAttribute("aria-live", "polite");
 				}, 1000);
 			}
 		}
 
 		/**
 		 * Trap focus within a modal dialog
-		 * @param {HTMLElement} element - The element to trap focus within
+		 * @param element - The element to trap focus within
 		 */
-		trapFocusIn(element) {
+		trapFocusIn(element: HTMLElement | null) {
 			if (!element) return;
 
 			// Save current focus
-			this.previousFocus = document.activeElement;
+			this.previousFocus = document.activeElement as HTMLElement | null;
 
 			// Set up the focus trap
-			const focusableElements = element.querySelectorAll(
+			const focusableElements = element.querySelectorAll<HTMLElement>(
 				'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
 			);
 
@@ -154,32 +120,25 @@
 	// Initialize and make globally available
 	window.a11yManager = new A11yManager();
 
-	// Expose methods for use in other components
-	document.addEventListener("DOMContentLoaded", () => {
-		// Simple inline logging utility for client-side code
-		const clientLog = {
-			warn: (message, element) => {
-				const isDev = document.documentElement.dataset.dev === "true";
-				const isDebugEnabled =
-					document.documentElement.dataset.debug === "true";
-				if (isDev || isDebugEnabled) {
-					console.warn("[WARN]", message, element);
-				}
-			},
-		};
+	// Development aid: warn about unlabelled controls on every page, including
+	// the ones reached through client-side navigation.
+	document.addEventListener("astro:page-load", () => {
+		if (!import.meta.env.DEV && import.meta.env.PUBLIC_DEBUG !== "true") return;
 
-		// Add a11y features to all interactive elements
 		document
 			.querySelectorAll("button:not([aria-label]):not([aria-labelledby])")
 			.forEach((button) => {
-				if (!button.textContent.trim()) {
-					clientLog.warn("Button without accessible label found", button);
+				if (!button.textContent?.trim()) {
+					console.warn(
+						"[WARN]",
+						"Button without accessible label found",
+						button,
+					);
 				}
 			});
 
-		// Enhance image accessibility
 		document.querySelectorAll("img:not([alt])").forEach((img) => {
-			clientLog.warn("Image without alt text found", img);
+			console.warn("[WARN]", "Image without alt text found", img);
 		});
 	});
 </script>
