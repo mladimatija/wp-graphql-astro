@@ -40,6 +40,12 @@ const formatter = new Intl.DateTimeFormat("en-US", {
 	day: "numeric",
 });
 const formattedDate = formatter.format(new Date(post.date));
+
+// WPGraphQL returns `dateGmt` without a zone ("2019-10-17T13:52:14"), which
+// browsers would read as the visitor's local time. Mark it as UTC.
+const isoDate = /(Z|[+-]\d{2}:?\d{2})$/.test(post.dateGmt)
+	? post.dateGmt
+	: `${post.dateGmt}Z`;
 ---
 
 {post && (
@@ -51,7 +57,7 @@ const formattedDate = formatter.format(new Date(post.date));
 			size={"1x"}
 			className="post-meta-icon h-4 w-4 shrink-0"
 		/>
-		<time datetime={post.dateGmt} class="post-date published">
+		<time datetime={isoDate} class="post-date published">
 			{formattedDate}
 		</time>
 		<span aria-hidden="true">-</span>
@@ -63,19 +69,27 @@ const formattedDate = formatter.format(new Date(post.date));
 	// Progressive enhancement: re-format dates using the visitor's locale.
 	// The server emits an en-US long form; clients with a different preference
 	// see their own locale.
-	document.querySelectorAll<HTMLTimeElement>("time.post-date").forEach((el) => {
-		const iso = el.getAttribute("datetime");
-		if (!iso) return;
-		const d = new Date(iso);
-		if (Number.isNaN(d.getTime())) return;
-		try {
-			el.textContent = new Intl.DateTimeFormat(undefined, {
-				year: "numeric",
-				month: "long",
-				day: "numeric",
-			}).format(d);
-		} catch {
-			// Stick with the server-rendered en-US value.
-		}
-	});
+	function localizeDates() {
+		document
+			.querySelectorAll<HTMLTimeElement>("time.post-date")
+			.forEach((el) => {
+				const iso = el.getAttribute("datetime");
+				if (!iso) return;
+				const d = new Date(iso);
+				if (Number.isNaN(d.getTime())) return;
+				try {
+					el.textContent = new Intl.DateTimeFormat(undefined, {
+						year: "numeric",
+						month: "long",
+						day: "numeric",
+					}).format(d);
+				} catch {
+					// Stick with the server-rendered en-US value.
+				}
+			});
+	}
+
+	// This script is bundled and runs once, so re-run on every page the client
+	// router shows, not only the first one.
+	document.addEventListener("astro:page-load", localizeDates);
 </script>
