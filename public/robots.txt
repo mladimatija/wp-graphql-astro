@@ -4,5 +4,6 @@ Allow: /
 # Don't index transient endpoints
 Disallow: /api/
 Disallow: /success
+Disallow: /offline
 
 Sitemap: https://matijaculjak.com/sitemap-index.xml

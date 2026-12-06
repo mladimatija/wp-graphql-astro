@@ -23,7 +23,7 @@ import { createHash } from "node:crypto";
 const distDir = path.resolve(process.argv[2] ?? "dist");
 
 /** Standalone documents that do not use the site layout. */
-const LAYOUT_EXEMPT = new Set(["offline.html"]);
+const LAYOUT_EXEMPT = new Set(["offline/index.html"]);
 
 if (!fs.existsSync(distDir)) {
 	console.error(

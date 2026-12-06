@@ -1,23 +1,13 @@
 /**
  * Application constants
  * Centralized place for default values and configuration.
- * Static values are defined in constants.json (single source of truth).
  */
 
-import constantsData from "./constants.json";
-
-/** Re-export static constants from JSON (single source of truth) */
-export const DEFAULT_APP_NAME = constantsData.DEFAULT_APP_NAME;
-export const DEFAULT_APP_SHORT_NAME = constantsData.DEFAULT_APP_SHORT_NAME;
-export const DEFAULT_APP_DESCRIPTION = constantsData.DEFAULT_APP_DESCRIPTION;
-export const DEFAULT_THEME_COLOR = constantsData.DEFAULT_THEME_COLOR;
-export const DEFAULT_BG_COLOR = constantsData.DEFAULT_BG_COLOR;
-export const DEFAULT_ICONS = constantsData.DEFAULT_ICONS as Array<{
-	src: string;
-	sizes: string;
-	type: string;
-	purpose: string;
-}>;
+export const DEFAULT_APP_NAME = "WP GraphQL Astro";
+export const DEFAULT_APP_DESCRIPTION =
+	"A modern headless WordPress implementation using Astro and GraphQL";
+export const DEFAULT_THEME_COLOR = "#29aae1";
+export const DEFAULT_BG_COLOR = "#ffffff";
 
 /**
  * Logging utility for the application (Astro/Vite context)

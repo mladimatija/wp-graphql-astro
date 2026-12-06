@@ -4,6 +4,7 @@ import { settingsQuery, type PageEntry, type PostEntry } from "../../lib/api";
 import ContactForm from "../ContactForm.astro";
 import PostMeta from "../PostMeta.astro";
 import PostPagination from "../PostPagination.astro";
+import PostTags from "../PostTags.astro";
 
 interface Props {
 	node: PostEntry | PageEntry;
@@ -90,6 +91,8 @@ const stripHtmlForDesc = (html: string) =>
 		/>
 	</div>
 
+	{post && <PostTags tags={post.tags?.nodes} />}
+
 	{post && (post.previous || post.next) && (
 		<>
 			<hr class="post-separator my-8 border-[var(--color-border)]" />
@@ -156,6 +159,33 @@ const stripHtmlForDesc = (html: string) =>
 		document.head.appendChild(script);
 	}
 
+	// Disqus pulls in a lot of third-party script, and most readers never reach
+	// the comments, so wait until the section is about to scroll into view.
+	let observer: IntersectionObserver | undefined;
+
+	function loadDisqusWhenNear() {
+		observer?.disconnect();
+		const widget = document.getElementById("disqus-widget");
+		if (!widget) return;
+
+		if (!("IntersectionObserver" in window)) {
+			loadDisqus();
+			return;
+		}
+
+		observer = new IntersectionObserver(
+			(entries) => {
+				if (entries.some((entry) => entry.isIntersecting)) {
+					observer?.disconnect();
+					loadDisqus();
+				}
+			},
+			// Start a screen early so the thread is there when the reader arrives
+			{ rootMargin: "100% 0px" },
+		);
+		observer.observe(widget);
+	}
+
 	// Fires on the initial load and after every <ClientRouter /> navigation
-	document.addEventListener("astro:page-load", loadDisqus);
+	document.addEventListener("astro:page-load", loadDisqusWhenNear);
 </script>

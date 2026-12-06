@@ -9,20 +9,19 @@ A headless WordPress site built with [Astro](https://astro.build/) and GraphQL. 
 
 ## What's Inside
 
-- Static site generation with Astro
+- Static site generation with Astro; no client-side framework is shipped
 - WordPress as a headless CMS via GraphQL
-- Dark mode (respects system preferences)
-- SEO metadata control
-- Dynamic routing for WordPress content
-- Image optimization and lazy loading
+- Dynamic routing for WordPress posts, pages, categories and tags
+- Categories and tags on every post, linking to paginated archives
+- Dark mode with a toggle (follows the system preference until you choose)
+- SEO metadata, JSON-LD, and a generated social preview image per post
 - View Transitions for smooth page changes
-- PWA support with offline mode
-- TypeScript for type safety
+- PWA support: installable, visited pages readable offline
+- Self-hosted fonts
 - Content Collections for local/hybrid content
 - Accessibility utilities
-- React components where needed
-- Web Vitals performance monitoring
-- Test suite powered by Vitest
+- Web Vitals reporting and a development panel
+- Type checking, linting, tests and a smoke test of the built site in CI
 
 ## Requirements
 
@@ -85,27 +84,35 @@ npm run preview
 src/
 ├── components/        # UI components
 │   ├── __tests__/     # Component tests
-│   ├── client/        # Client-side only components
 │   ├── content-collections/ # Components for local content
-│   ├── react/         # React components
-│   ├── templates/     # Content type templates
+│   └── templates/     # Content type templates (Single, Archive)
 ├── content/           # Content collections
 │   ├── authors/       # Author information
 │   ├── components/    # Reusable content components
-│   ├── config/        # Site configuration files
+│   ├── config/        # Site configuration (seo.md)
 │   └── pages/         # Local markdown pages
-├── layouts/           # Main layout wrappers
-├── lib/               # Utilities and API functions
-│   └── __tests__/     # API and utility tests
+├── layouts/           # Main layout wrapper
+├── lib/               # API client, pagination, social images, Web Vitals
+│   └── __tests__/
 ├── pages/             # Astro pages and routes
-│   ├── api/           # API endpoints
-│   ├── local/         # Local content routes
-│   └── page/          # Pagination handling
+│   ├── [...uri].astro           # Every WordPress post, page, category and tag
+│   ├── [...uri]/page/[page].astro # Pages 2..N of category and tag archives
+│   ├── page/[page].astro        # Pages 2..N of the homepage listing
+│   ├── og/[...slug].jpg.ts      # Social preview image per post
+│   ├── manifest.json.ts         # Web app manifest
+│   ├── service-worker.js.ts     # Serves src/service-worker.js
+│   ├── offline.astro            # Offline fallback page
+│   ├── api/                     # Server endpoints (revalidate)
+│   └── local/                   # Local content routes
+├── service-worker.js  # Service worker source
 └── styles/            # Shared design tokens and global styles
     ├── variables.css       # Source of truth for CSS custom properties
     ├── view-transitions.css # View Transitions API
     └── styles.css          # Tailwind entrypoint + global/CMS styles
 ```
+
+`npm run build` is just `astro build`: the manifest, service worker, offline page
+and social images are ordinary prerendered routes, not post-build scripts.
 
 ## Routing and Templates
 
@@ -120,9 +127,13 @@ The `[...uri].astro` component handles WordPress route paths with static pre-ren
 
 To add support for custom post types:
 
-1. Add a GraphQL fragment for your post type in `api.ts`
+1. Add a GraphQL fragment for your post type in `api.ts`, and its type to the `WordPressNode` union
 2. Create a template component in the `templates` directory
-3. Add a case to the switch statement in `[...uri].astro`
+3. Render it for the new `__typename` in `[...uri].astro`
+
+### Categories and tags
+
+Each post links its categories in the meta line (date, reading time) and lists its tags at the end; both link to the archive pages. `Uncategorized` is left out. Only terms that have posts get an archive.
 
 ## Configuration
 
@@ -190,6 +201,7 @@ Local content lives in Content Collections:
 - `pages` - Local markdown pages
 - `authors` - Author info
 - `components` - Reusable content bits
+- `config` - Site settings (`seo.md`)
 
 ## Styling
 
@@ -201,13 +213,23 @@ Styling uses Tailwind CSS v4 together with shared CSS custom properties:
 
 Rule of thumb:
 
-- Prefer Tailwind utility classes in Astro/React templates for template-owned elements
+- Prefer Tailwind utility classes in Astro templates for template-owned elements
 - Keep shared tokens in `variables.css`
 - Use plain CSS in `styles.css` only when utilities are not a good fit, such as:
   - content rendered through `set:html`
   - pseudo-elements
   - keyframes and animations
   - global runtime selectors (e.g, dark mode)
+
+### Dark mode
+
+The theme is a `data-theme` attribute on `<html>` (`light` or `dark`). The dark palette is the set of custom properties overridden under `[data-theme="dark"]` in `styles.css`, and Tailwind's `dark:` variant follows the same attribute.
+
+An inline script in `MainLayout.astro` sets the attribute before first paint — the visitor's saved choice, otherwise the system preference — and `ThemeToggle.astro` is the switch that changes and saves it.
+
+### Fonts
+
+Open Sans and Lora are configured under `fonts` in `astro.config.mjs`. Astro downloads them at build time and serves them from the site, so pages make no request to Google Fonts.
 
 ## Deployment
 
@@ -296,46 +318,19 @@ production (see [Sending Data to Analytics](#sending-data-to-analytics)).
 
 The monitor shows color-coded ratings (good, needs improvement, poor) and adapts to your current theme.
 
-## Constants
+## Constants and Logging
 
-Default app name, theme colors, PWA icons, and similar values are defined once in **`src/lib/constants.json`** (single source of truth). They are re-exported by:
-
-- **`src/lib/constants.ts`** – for Astro, API routes, and Vite (uses `import.meta.env` for the `log` utility)
-- **`src/lib/constants.js`** – for Node scripts like `process-templates.js` and `generate-service-worker.js` (uses `process.env` for `log`)
-
-To change a default value, edit `constants.json` only.
-
-## Logging
-
-Centralized logging across the app:
-
-- **Server/API** – `log` utility from `src/lib/constants.ts`
-- **Client-Side** - `clientLog` in Astro components
-- **Service Worker** - `swLog` for service worker context
-
-Logs show in dev by default, hidden in production unless you set `PUBLIC_DEBUG=true`. Errors always show regardless of environment.
-
-### Usage Examples
+`src/lib/constants.ts` holds the default app name, description and theme colours (used when WordPress cannot be reached in development) and the `log` utility:
 
 ```typescript
-// Server/API context
 import { log } from "../lib/constants";
 log.debug("Detailed information for debugging");
 log.info("General information about operation");
 log.warn("Warning that might need attention");
 log.error("Critical error that requires action");
-
-// Client-side context (in .astro files)
-const clientLog = {
-	debug: (msg) => isDev && console.log("[CLIENT DEBUG]", msg),
-	info: (msg) => isDev && console.log("[CLIENT INFO]", msg),
-	error: (msg, err) => console.error("[CLIENT ERROR]", msg, err || ""),
-};
-
-// Service worker context
-swLog.info("Service worker information");
-swLog.error(`Service worker error: ${errorObject}`);
 ```
+
+Logs show in dev by default and are hidden in production unless you set `PUBLIC_DEBUG=true`. Errors always show.
 
 ### Sending Data to Analytics
 
@@ -351,102 +346,55 @@ Customize the payload in `src/lib/webVitals.ts` if needed. Data gets sent via `n
 
 ## PWA Configuration
 
-The site supports Progressive Web App (PWA) capabilities with a dynamic manifest.json generator.
+Three prerendered routes make the site installable and readable offline:
 
-### PWA Manifest Generation
+- **`/manifest.json`** (`src/pages/manifest.json.ts`) — name and description come from the WordPress site settings through the same API client as the rest of the build; colours come from `constants.ts`; the icons are the PNGs in `public/`.
+- **`/service-worker.js`** (`src/pages/service-worker.js.ts`) — serves `src/service-worker.js` with a cache prefix taken from the site's hostname and a version taken from the build time, so every deploy starts with fresh caches and the worker deletes the old ones.
+- **`/offline/`** (`src/pages/offline.astro`) — a self-contained page shown when a page that is not cached is requested offline. It lists the pages that are.
 
-This project uses a build-time manifest generation approach for its Progressive Web App features:
+The service worker has three rules:
 
-1. The manifest.json is generated during the build process using data from WordPress (specifically looking for logo images)
-2. The `fix-manifest.js` script fetches site data from WordPress GraphQL API
-3. The generated manifest is placed in both `public/` and `dist/` directories
-4. The service worker includes dynamically generated cache names based on site identity
+| Request                     | Strategy                                                             |
+| --------------------------- | -------------------------------------------------------------------- |
+| Pages                       | Network first; the cached copy, then the offline page, if that fails |
+| `/_astro/*` (hashed assets) | Cache first                                                          |
+| Other same-origin GETs      | Stale-while-revalidate                                               |
 
-#### WordPress Integration
-
-The manifest generator fetches data from WordPress during the build process:
-
-```graphql
-{
-	generalSettings {
-		title # Used for manifest name
-		description # Used for manifest description
-		language # Used for manifest language
-	}
-	mediaItems(where: { search: "logo" }) {
-		# Used for PWA icons
-		nodes {
-			mediaItemUrl
-			mimeType
-			mediaDetails {
-				width
-				height
-			}
-		}
-	}
-}
-```
-
-#### Fallback Mechanism
-
-If WordPress data is unavailable during build time, the system falls back to default values:
-
-```javascript
-const DEFAULT_APP_NAME = "WP GraphQL Astro";
-const DEFAULT_APP_SHORT_NAME = "WP Astro";
-const DEFAULT_APP_DESCRIPTION =
-	"A modern headless WordPress implementation using Astro and GraphQL";
-const DEFAULT_THEME_COLOR = "#29aae1";
-const DEFAULT_BG_COLOR = "#ffffff";
-```
-
-#### Dynamic Service Worker
-
-The service worker is also generated during build time with dynamic cache names derived from:
-
-1. PUBLIC_SITE_NAME environment variable (if available)
-2. Hostname from PUBLIC_SITE_URL (if available)
-3. WordPress site title (fetched from the API)
-4. Default fallback value
-
-This prevents cache collisions between different sites and includes a date-based version number for cache invalidation. You can manually generate the service worker by running:
-
-```bash
-npm run generate-sw
-```
-
-#### Build Scripts
-
-Two main scripts handle PWA generation during build:
-
-- **fix-manifest.js**: Generates the manifest.json with WordPress data
-- **generate-service-worker.js**: Creates the service worker with dynamic cache names
-
-Both scripts are automatically run during the build process.
+Requests to other origins, non-GET requests and `/api/*` are not intercepted. The worker is registered in production builds only.
 
 ### PWA Assets
 
-Required PWA assets are located in the `/public` directory:
+In `/public`:
 
-- `favicon.svg` - Vector icon used for app icons
-- `logo.png` - 192x192 PNG icon
-- `offline.html` - Offline fallback page
+- `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` - app icons, generated from `logo.svg`
+- `favicon.svg`, `logo.svg` - vector icon and logo
+- `og-image.png` - default social preview image
+
+## Social Preview Images
+
+Every post gets a 1200×630 JPEG at `/og/<slug>.jpg`, used as its `og:image` and `twitter:image`. It is generated at build time by `src/lib/socialImage.ts`: the post's featured image (WordPress's "large" size), darkened, with the title, site name and date set over it. Posts without a featured image get the same card on a plain background.
+
+Text is laid out with [satori](https://github.com/vercel/satori) and rasterised with sharp, using the Open Sans files from `@fontsource/open-sans`, so the result does not depend on the fonts installed on the build machine. If a featured image cannot be downloaded, the card is rendered without it rather than failing the build.
+
+Pages that are not posts use their featured image, or the `ogImage` setting.
+
+## Comments
+
+Set `PUBLIC_DISQUS_EMBED_URL` to show Disqus under posts. The embed is loaded only when the comment section is about to scroll into view, and threads use the same identifier as the WordPress Disqus plugin (`<postId> <guid>`), so existing threads keep matching.
 
 ## API Routes
 
 The application includes API routes:
 
 - `/api/revalidate` - Webhook endpoint for content updates. Set `REVALIDATE_TOKEN` and send it in the `x-revalidate-token` header with a POST body `{ "paths": ["/path"] }`; the endpoint is rate-limited per IP. If you set `NETLIFY_BUILD_HOOK_URL` (your Netlify build hook URL), a successful request will trigger a deploy; otherwise it only acknowledges the request and you rely on full rebuilds via git/CI.
-- `/api/manifest.json` - Route that redirects to the static manifest.json file
 
-## Forms (Contact & Newsletter)
+## Forms
 
-Both the **contact form** and the **newsletter signup** use [Netlify Forms](https://docs.netlify.com/forms/setup/). Submissions are handled by Netlify; there are no custom API routes (`/api/contact` or `/api/newsletter`) in this project.
+The **contact form** uses [Netlify Forms](https://docs.netlify.com/forms/setup/). Submissions are handled by Netlify; there is no custom API route for it.
 
-| Form       | Component                                                   | Action     | Netlify form name |
-| ---------- | ----------------------------------------------------------- | ---------- | ----------------- |
-| Contact    | `src/components/ContactForm.astro`                          | `/success` | `contact-form`    |
-| Newsletter | `src/components/content-collections/NewsletterSignup.astro` | `/success` | `newsletter-form` |
+| Form    | Component                          | Action     | Netlify form name |
+| ------- | ---------------------------------- | ---------- | ----------------- |
+| Contact | `src/components/ContactForm.astro` | `/success` | `contact-form`    |
 
 The contact form includes optional spam protection:
 

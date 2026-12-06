@@ -1,11 +1,20 @@
+---
+// Shown by the service worker when a page is requested offline and is not in
+// its cache. Deliberately standalone: inline CSS and script, no layout, so it
+// needs nothing else from the network or the cache to render.
+import { settingsQuery } from "../lib/api";
+
+const siteTitle = (await settingsQuery()).data.generalSettings.title;
+---
+
 <!doctype html>
 <html lang="en">
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>You're Offline | ${APP_NAME}</title>
+		<title>You're Offline | {siteTitle}</title>
 		<link rel="shortcut icon" href="/favicon.svg" type="image/svg+xml" />
-		<style>
+		<style is:inline>
 			:root {
 				--color-primary: #29aae1;
 				--color-text: #333;
@@ -13,9 +22,9 @@
 				--color-background: #fff;
 				--color-border: #eaeaea;
 				--font-sans:
-					"Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-					Helvetica, Arial, sans-serif;
-				--font-serif: "Lora", Georgia, "Times New Roman", serif;
+					"Open Sans", -apple-system, blinkmacsystemfont, "Segoe UI", roboto,
+					helvetica, arial, sans-serif;
+				--font-serif: "Lora", georgia, "Times New Roman", serif;
 			}
 
 			@media (prefers-color-scheme: dark) {
@@ -179,7 +188,9 @@
 	<body>
 		<div class="container">
 			<header>
-				<a href="/"><img src="/logo.svg" alt="${APP_NAME}" class="logo" /></a>
+				<a href="/">
+					<img src="/logo.svg" alt="{siteTitle}" class="logo" />
+				</a>
 			</header>
 
 			<main>
@@ -208,7 +219,9 @@
 					may be unavailable until you reconnect.
 				</p>
 
-				<a href="/" class="button">Try Again</a>
+				<a href="/" class="button">
+					Try Again
+				</a>
 
 				<div class="cached-pages">
 					<h2>Available Offline</h2>
@@ -220,11 +233,11 @@
 			</main>
 
 			<footer>
-				<p>&copy; ${APP_NAME}. All rights reserved.</p>
+				<p>&copy; {siteTitle}. All rights reserved.</p>
 			</footer>
 		</div>
 
-		<script>
+		<script is:inline>
 			// Fetch and display cached pages when offline
 			document.addEventListener("DOMContentLoaded", async () => {
 				// Check if we're in development mode
@@ -235,10 +248,10 @@
 				const pagesList = document.getElementById("cached-pages-list");
 
 				try {
-					// Try to get the list of cached pages from the content cache
+					// The service worker keeps visited pages in the "<prefix>-pages-<version>" cache
 					const cacheNames = await caches.keys();
 					const contentCache = cacheNames.find((name) =>
-						name.includes("content"),
+						name.includes("-pages-"),
 					);
 
 					if (contentCache) {

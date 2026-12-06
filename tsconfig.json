@@ -1,9 +1,5 @@
 {
 	"extends": "astro/tsconfigs/strict",
 	"include": [".astro/types.d.ts", "**/*"],
-	"exclude": ["dist", "coverage", "public", "node_modules", ".netlify"],
-	"compilerOptions": {
-		"jsx": "react-jsx",
-		"jsxImportSource": "react"
-	}
+	"exclude": ["dist", "coverage", "public", "node_modules", ".netlify"]
 }

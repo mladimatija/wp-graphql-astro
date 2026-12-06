@@ -13,7 +13,6 @@ interface Props {
 		title?: string;
 		name?: string;
 		uri?: string;
-		link?: string;
 		featuredImage?: { node?: { mediaItemUrl?: string } };
 		categories?: { nodes?: { name: string; uri: string }[] };
 	} | null;
@@ -28,10 +27,15 @@ import "../styles/styles.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import A11yManager from "../components/A11yManager.astro";
-import DarkMode from "../components/react/DarkMode";
-import WebVitalsMonitor from "../components/react/WebVitalsMonitor";
+import ThemeToggle from "../components/ThemeToggle.astro";
+import WebVitalsMonitor from "../components/WebVitalsMonitor.astro";
 import { settingsQuery, navQuery } from "../lib/api";
 import { getSiteConfig } from "../lib/content";
+import {
+	SOCIAL_IMAGE_HEIGHT,
+	SOCIAL_IMAGE_WIDTH,
+	socialImagePath,
+} from "../lib/socialImageMeta";
 
 // Prefetch site settings and nav so we can show offline/fallback banner when needed
 const settingsResult = await settingsQuery();
@@ -56,8 +60,13 @@ const generatedTitle = `${title ? title + " | " : ""}${generalSettings.title}`;
 // configured default rather than the SVG favicon, and resolve it against the
 // site URL.
 const siteConfig = await getSiteConfig();
+// Posts get a generated card (src/pages/og/); other pages use their featured
+// image or the configured default.
+const postUri = node?.__typename === "Post" ? node.uri : undefined;
+const isPost = Boolean(postUri);
 const metaImage = new URL(
-	node?.featuredImage?.node?.mediaItemUrl ||
+	(postUri && socialImagePath(postUri)) ||
+		node?.featuredImage?.node?.mediaItemUrl ||
 		siteConfig?.data.ogImage ||
 		"/og-image.png",
 	Astro.site ?? Astro.url,
@@ -125,6 +134,11 @@ const mediaOrigin = URL.canParse(apiUrl) ? new URL(apiUrl).origin : null;
 				image: {
 					url: metaImage,
 					alt: generatedTitle,
+					...(isPost && {
+						width: SOCIAL_IMAGE_WIDTH,
+						height: SOCIAL_IMAGE_HEIGHT,
+						type: "image/jpeg",
+					}),
 				},
 			}}
 			twitter={{
@@ -135,7 +149,7 @@ const mediaOrigin = URL.canParse(apiUrl) ? new URL(apiUrl).origin : null;
 				// extending the default link tags
 				link: [
 					{ rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-					{ rel: "apple-touch-icon", href: "/logo.svg", type: "image/svg+xml" },
+					{ rel: "apple-touch-icon", href: "/icon-192.png" },
 					{ rel: "sitemap", href: "/sitemap-index.xml" },
 				],
 				// extending the default meta tags
@@ -164,6 +178,38 @@ const mediaOrigin = URL.canParse(apiUrl) ? new URL(apiUrl).origin : null;
 		/>
 		<!-- Astro Client Router for transitions -->
 		<ClientRouter />
+
+		<!-- Theme: applied before first paint, so a dark page never flashes light.
+		     Inline on purpose; a bundled module would run after rendering. -->
+		<script is:inline>
+			(() => {
+				const stored = () => {
+					try {
+						const theme = localStorage.getItem("theme");
+						if (theme === "dark" || theme === "light") return theme;
+						// Preference saved by darkmode-js before it was replaced
+						const legacy = localStorage.getItem("darkmode");
+						if (legacy !== null) return legacy === "true" ? "dark" : "light";
+					} catch {
+						// Storage can be unavailable (private mode, blocked cookies)
+					}
+					return null;
+				};
+				const preferred = () =>
+					stored() ??
+					(matchMedia("(prefers-color-scheme: dark)").matches
+						? "dark"
+						: "light");
+
+				document.documentElement.dataset.theme = preferred();
+
+				// The client router replaces <html>'s attributes with the next page's,
+				// so set the theme on the incoming document before it is swapped in.
+				document.addEventListener("astro:before-swap", (event) => {
+					event.newDocument.documentElement.dataset.theme = preferred();
+				});
+			})();
+		</script>
 
 		<!-- Add support for Astro:assets image optimization -->
 		<slot name="head" />
@@ -212,11 +258,10 @@ const mediaOrigin = URL.canParse(apiUrl) ? new URL(apiUrl).origin : null;
 		</main>
 		{showFooter && <Footer node={node} />}
 
-		<!-- Dark mode component properly bundled with npm package -->
-		<DarkMode client:idle />
+		<ThemeToggle />
 
 		<!-- Web Vitals monitoring component (conditionally rendered) -->
-		{showWebVitals && <WebVitalsMonitor client:idle showByDefault={false} />}
+		{showWebVitals && <WebVitalsMonitor />}
 
 		<!-- Report Core Web Vitals. Bundled, so it runs once per full page load;
 		     web-vitals itself follows client-side navigations (reportSoftNavs). -->
@@ -228,151 +273,52 @@ const mediaOrigin = URL.canParse(apiUrl) ? new URL(apiUrl).origin : null;
 			}
 		</script>
 
-		<!-- Register service worker and handle page transitions -->
-		<script
-			define:vars={{
-				isDev: import.meta.env.DEV,
-				isDebugEnabled: import.meta.env.PUBLIC_DEBUG === "true",
-			}}
-		>
-			// Define client-side logging utility
-			const clientLog = {
-				info: (message) => {
-					// Only log in development or when debugging is enabled
-					if (isDev || isDebugEnabled) {
-						console.info("[INFO]", message);
-					}
-				},
-				error: (message) => {
-					// Always log errors
-					console.error("[ERROR]", message);
-				},
-			};
+		<!-- Register service worker and handle page transitions. Bundled, so the
+		     listeners are added once however many pages the client router shows. -->
+		<script>
+			const pageLoader = () => document.getElementById("page-loader");
 
-			// Show loading spinner on page navigation
+			// Show the loading spinner while the next page is fetched, and hide it
+			// once the page is in place (or the navigation failed and nothing swapped)
 			document.addEventListener("astro:before-preparation", () => {
-				document.getElementById("page-loader").classList.add("active");
+				pageLoader()?.classList.add("active");
 			});
-
-			// Hide loading spinner when page is ready
 			document.addEventListener("astro:page-load", () => {
-				document.getElementById("page-loader").classList.remove("active");
-
-				// Fix for dark mode layer issue on page load
-				setTimeout(() => {
-					if (window.resetDarkMode) {
-						window.resetDarkMode();
-					}
-				}, 200);
+				pageLoader()?.classList.remove("active");
 			});
-
-			// Also hide spinner if navigation is canceled or fails
 			document.addEventListener("astro:after-swap", () => {
-				document.getElementById("page-loader").classList.remove("active");
-
-				// Also fix dark mode after page transitions
-				setTimeout(() => {
-					if (window.resetDarkMode) {
-						window.resetDarkMode();
-					}
-				}, 200);
+				pageLoader()?.classList.remove("active");
 			});
 
-			// Register service worker for PWA functionality
-			if ("serviceWorker" in navigator) {
+			// Register the service worker in production only: in dev it would cache
+			// Vite's modules and serve stale code.
+			if (import.meta.env.PROD && "serviceWorker" in navigator) {
 				window.addEventListener("load", () => {
 					navigator.serviceWorker
 						.register("/service-worker.js")
 						.then((registration) => {
-							// Only log in DEV or DEBUG mode
-							clientLog.info("SW registered successfully");
-
-							// Listen for updates
 							registration.addEventListener("updatefound", () => {
 								const newWorker = registration.installing;
 
-								// Notify user when new content is available
-								newWorker.addEventListener("statechange", () => {
+								// Tell the visitor when a new version has taken over
+								newWorker?.addEventListener("statechange", () => {
 									if (
 										newWorker.state === "activated" &&
 										navigator.serviceWorker.controller
 									) {
-										// New service worker activated - new content is available
-										if (window.a11yManager) {
-											window.a11yManager.announce(
-												"New content is available. Refresh the page to update.",
-												true,
-											);
-										}
+										window.a11yManager?.announce(
+											"New content is available. Refresh the page to update.",
+											true,
+										);
 									}
 								});
 							});
 						})
 						.catch((error) => {
-							// Always log errors
-							clientLog.error(`SW registration failed: ${error}`);
+							console.error("[ERROR]", `SW registration failed: ${error}`);
 						});
 				});
 			}
-
-			// Fix dark mode layer on initial page load
-			window.addEventListener("load", () => {
-				// Force fix any dark mode layer issues on initial page load
-				setTimeout(() => {
-					if (window.resetDarkMode) {
-						window.resetDarkMode();
-					} else {
-						// Fallback if resetDarkMode is not available yet
-						const isDarkModeActive = document.body.classList.contains(
-							"darkmode--activated",
-						);
-						// Use conditional logging based on environment
-						clientLog.info(
-							`Fallback darkmode fix, isDarkModeActive: ${isDarkModeActive}`,
-						);
-
-						// Handle both possible class names
-						const darkmodeLayer = document.querySelector(".darkmode-layer");
-						const darkmodeBackground = document.querySelector(
-							".darkmode-background",
-						);
-
-						if (!isDarkModeActive) {
-							// If dark mode is OFF
-							const hideStyle =
-								"opacity: 0 !important; pointer-events: none !important; mix-blend-mode: normal !important;";
-
-							if (darkmodeLayer) {
-								darkmodeLayer.setAttribute("style", hideStyle);
-							}
-
-							if (darkmodeBackground) {
-								darkmodeBackground.setAttribute("style", hideStyle);
-							}
-						} else {
-							// If dark mode is ON, reset styles to allow the library's toggle to work
-							if (darkmodeLayer) {
-								darkmodeLayer.removeAttribute("style");
-							}
-
-							if (darkmodeBackground) {
-								darkmodeBackground.removeAttribute("style");
-							}
-						}
-
-						// Log the elements found for debugging (only in dev/debug mode)
-						if (isDev || isDebugEnabled) {
-							console.group("Darkmode elements (fallback)");
-							console.dir({
-								layer: darkmodeLayer,
-								background: darkmodeBackground,
-								isDarkModeActive,
-							});
-							console.groupEnd();
-						}
-					}
-				}, 300);
-			});
 		</script>
 	</body>
 </html>

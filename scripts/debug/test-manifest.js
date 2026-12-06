@@ -2,8 +2,9 @@
 // Run from the repo root: `node scripts/debug/test-manifest.js`
 import https from "https";
 import http from "http";
-import * as dotenv from "dotenv";
-dotenv.config();
+
+// Node reads .env itself; no dotenv needed
+process.loadEnvFile();
 
 // Simple logging utility for node scripts
 const log = {

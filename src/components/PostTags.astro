@@ -1,0 +1,28 @@
+---
+// The tags of a post, each linking to its archive page.
+interface Props {
+	tags?: { name: string; uri: string }[];
+}
+
+const { tags = [] } = Astro.props;
+---
+
+{tags.length > 0 && (
+	<ul
+		class="post-tags mt-8 flex list-none flex-wrap justify-center gap-2 p-0 font-sans text-sm"
+		aria-label="Tags"
+	>
+		{tags.map((tag) => (
+			<li>
+				<a
+					href={tag.uri}
+					rel="tag"
+					class="post-tag inline-block rounded-full border border-[var(--color-border)] px-3 py-1 text-[var(--color-text-muted)] no-underline transition-colors duration-300 hover:border-[var(--color-link)] hover:text-[var(--color-link)]"
+				>
+					<span aria-hidden="true">#</span>
+					{tag.name}
+				</a>
+			</li>
+		))}
+	</ul>
+)}
