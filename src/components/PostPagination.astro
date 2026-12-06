@@ -22,39 +22,33 @@ const paginationLinkClass =
 		articles I wrote:
 	</p>
 
-	<div
-		class="post-pagination-container flex w-full flex-col gap-4 sm:flex-row sm:justify-between sm:gap-8"
-	>
-		{
-			post.previous ? (
-				<div class="post-pagination-prev min-w-0 flex-1 text-left sm:flex-none sm:max-w-[45%]">
-					<span aria-hidden="true">«</span>{" "}
-					<a href={post.previous.uri} rel="prev" class={paginationLinkClass}>
-						{post.previous.title}
-					</a>
-				</div>
-			) : (
-				<div
-					class="post-pagination-prev flex-1 sm:flex-none"
-					aria-hidden="true"
-				/>
-			)
-		}
+	<div class="post-pagination-container flex w-full flex-col gap-4 sm:flex-row sm:justify-between sm:gap-8">
+		{post.previous ? (
+			<div class="post-pagination-prev min-w-0 flex-1 text-left sm:flex-none sm:max-w-[45%]">
+				<span aria-hidden="true">«</span>{" "}
+				<a href={post.previous.uri} rel="prev" class={paginationLinkClass}>
+					{post.previous.title}
+				</a>
+			</div>
+		) : (
+			<div
+				class="post-pagination-prev flex-1 sm:flex-none"
+				aria-hidden="true"
+			/>
+		)}
 
-		{
-			post.next ? (
-				<div class="post-pagination-next min-w-0 flex-1 text-right sm:flex-none sm:max-w-[45%]">
-					<a href={post.next.uri} rel="next" class={paginationLinkClass}>
-						{post.next.title}
-					</a>{" "}
-					<span aria-hidden="true">»</span>
-				</div>
-			) : (
-				<div
-					class="post-pagination-next flex-1 sm:flex-none"
-					aria-hidden="true"
-				/>
-			)
-		}
+		{post.next ? (
+			<div class="post-pagination-next min-w-0 flex-1 text-right sm:flex-none sm:max-w-[45%]">
+				<a href={post.next.uri} rel="next" class={paginationLinkClass}>
+					{post.next.title}
+				</a>{" "}
+				<span aria-hidden="true">»</span>
+			</div>
+		) : (
+			<div
+				class="post-pagination-next flex-1 sm:flex-none"
+				aria-hidden="true"
+			/>
+		)}
 	</div>
 </div>

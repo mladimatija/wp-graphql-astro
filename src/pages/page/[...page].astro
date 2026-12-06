@@ -27,11 +27,9 @@ let { page } = Astro.props;
 
 <MainLayout>
 	<div class="space-y-8">
-		{
-			page.data.map((post, i) => (
-				<PostCard post={post.node} priority={i === 0} />
-			))
-		}
+		{page.data.map((post, i) => (
+			<PostCard post={post.node} priority={i === 0} />
+		))}
 	</div>
 	<Pagination page={page as Page} />
 </MainLayout>

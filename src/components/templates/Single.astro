@@ -63,60 +63,54 @@ const stripHtmlForDesc = (html) =>
 		.slice(0, 160);
 ---
 
-{
-	node.__typename === "Post" && (
-		<script
-			type="application/ld+json"
-			set:html={JSON.stringify({
-				"@context": "https://schema.org",
-				"@type": "BlogPosting",
-				headline: node.title,
-				datePublished: node.dateGmt || node.date,
-				dateModified: node.modifiedGmt || node.modified,
-				url: articleUrl,
-				description: stripHtmlForDesc(node.excerpt || node.content),
-				...(node.featuredImage?.node?.mediaItemUrl && {
-					image: {
-						"@type": "ImageObject",
-						url: node.featuredImage.node.mediaItemUrl,
-					},
-				}),
-				publisher: {
-					"@type": "Organization",
-					name: siteSettings.generalSettings.title,
-					url: siteSettings.generalSettings.url,
+{node.__typename === "Post" && (
+	<script
+		type="application/ld+json"
+		set:html={JSON.stringify({
+			"@context": "https://schema.org",
+			"@type": "BlogPosting",
+			headline: node.title,
+			datePublished: node.dateGmt || node.date,
+			dateModified: node.modifiedGmt || node.modified,
+			url: articleUrl,
+			description: stripHtmlForDesc(node.excerpt || node.content),
+			...(node.featuredImage?.node?.mediaItemUrl && {
+				image: {
+					"@type": "ImageObject",
+					url: node.featuredImage.node.mediaItemUrl,
 				},
-			})}
-		/>
-	)
-}
+			}),
+			publisher: {
+				"@type": "Organization",
+				name: siteSettings.generalSettings.title,
+				url: siteSettings.generalSettings.url,
+			},
+		})}
+	/>
+)}
 
 <article transition:name={`post-${node.id}`} transition:animate="fade">
 	<header class="single-post-header text-center">
 		<h1 class="header-title" transition:name={`title-${node.id}`}>
 			{node.title}
 		</h1>
-		{
-			node.__typename === "Post" ? (
-				<div class="single-post-meta-wrapper mt-2">
-					<PostMeta post={node} centered />
-				</div>
-			) : null
-		}
+		{node.__typename === "Post" ? (
+			<div class="single-post-meta-wrapper mt-2">
+				<PostMeta post={node} centered />
+			</div>
+		) : null}
 	</header>
 
 	<main class="post-content font-serif leading-relaxed mt-6">
-		{
-			node.featuredImage?.node?.mediaItemUrl && showFeaturedImages && (
-				<img
-					class="featured-image w-full max-w-full"
-					src={node.featuredImage.node.mediaItemUrl}
-					alt={node.featuredImage.node.altText || node.title}
-					fetchpriority="high"
-					transition:name={`image-${node.id}`}
-				/>
-			)
-		}
+		{node.featuredImage?.node?.mediaItemUrl && showFeaturedImages && (
+			<img
+				class="featured-image w-full max-w-full"
+				src={node.featuredImage.node.mediaItemUrl}
+				alt={node.featuredImage.node.altText || node.title}
+				fetchpriority="high"
+				transition:name={`image-${node.id}`}
+			/>
+		)}
 
 		<div
 			transition:animate="fade"
@@ -125,16 +119,14 @@ const stripHtmlForDesc = (html) =>
 		/>
 	</main>
 
-	{
-		(node.previous || node.next) && (
-			<>
-				<hr class="post-separator my-8 border-[var(--color-border)]" />
-				<footer class="post-footer">
-					<PostPagination post={node} />
-				</footer>
-			</>
-		)
-	}
+	{(node.previous || node.next) && (
+		<>
+			<hr class="post-separator my-8 border-[var(--color-border)]" />
+			<footer class="post-footer">
+				<PostPagination post={node} />
+			</footer>
+		</>
+	)}
 
 	{node.slug === "contact" && <ContactForm />}
 </article>

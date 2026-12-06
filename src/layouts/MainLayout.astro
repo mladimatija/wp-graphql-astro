@@ -133,7 +133,6 @@ const metaImage = node?.featuredImage?.node?.mediaItemUrl || "/favicon.svg";
 				description: generalSettings.description,
 			})}
 		/>
-
 		<!-- Astro Client Router for transitions -->
 		<ClientRouter />
 
@@ -142,9 +141,7 @@ const metaImage = node?.featuredImage?.node?.mediaItemUrl || "/favicon.svg";
 		<!-- `astro-seo`'s <SEO /> above emits its own <title>; do not add a second one. -->
 	</head>
 
-	<body
-		class="min-h-screen p-[var(--size-30px,1.875rem)] text-[var(--color-text)]"
-	>
+	<body class="min-h-screen p-[var(--size-30px,1.875rem)] text-[var(--color-text)]">
 		<!-- Accessibility: Skip to content link -->
 		<a
 			href="#content"
@@ -156,17 +153,15 @@ const metaImage = node?.featuredImage?.node?.mediaItemUrl || "/favicon.svg";
 		<!-- Include the accessibility manager -->
 		<A11yManager />
 
-		{
-			showFallbackBanner && (
-				<div
-					class="sticky top-0 z-[99] bg-[#29aae1] px-4 py-2 text-center text-sm text-white"
-					role="status"
-					aria-live="polite"
-				>
-					Showing cached content; some data may be outdated.
-				</div>
-			)
-		}
+		{showFallbackBanner && (
+			<div
+				class="sticky top-0 z-[99] bg-[#29aae1] px-4 py-2 text-center text-sm text-white"
+				role="status"
+				aria-live="polite"
+			>
+				Showing cached content; some data may be outdated.
+			</div>
+		)}
 
 		<!-- Loading spinner -->
 		<div class="loading-spinner" id="page-loader">

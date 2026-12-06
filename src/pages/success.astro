@@ -16,10 +16,8 @@ const data = await getPosts(3);
 
 	<p class="text-center font-bold">Up next - read some of the stuff I wrote:</p>
 	<div class="mt-8 space-y-8">
-		{
-			data.posts.edges.map((post, i) => (
-				<PostCard post={post.node} priority={i === 0} />
-			))
-		}
+		{data.posts.edges.map((post, i) => (
+			<PostCard post={post.node} priority={i === 0} />
+		))}
 	</div>
 </MainLayout>
