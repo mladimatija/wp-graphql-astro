@@ -1,51 +1,17 @@
 ---
 import { getSiteConfig } from "../../lib/content";
-import { settingsQuery } from "../../lib/api";
+import { settingsQuery, type PageEntry, type PostEntry } from "../../lib/api";
 import ContactForm from "../ContactForm.astro";
 import PostMeta from "../PostMeta.astro";
 import PostPagination from "../PostPagination.astro";
 
-export interface Props {
-	post: {
-		id: string;
-		postId: number;
-		title: string;
-		date: string;
-		dateGmt: string;
-		modified: string;
-		modifiedGmt: string;
-		uri: string;
-		link: string;
-		guid: string;
-		excerpt: string;
-		content: string;
-		categories: {
-			nodes: {
-				name: string;
-				uri: string;
-			}[];
-		};
-		featuredImage: {
-			node: {
-				mediaItemUrl: string;
-				altText: string;
-			};
-		};
-		previous?: {
-			id: number;
-			title: string;
-			uri: string;
-		};
-		next?: {
-			id: number;
-			title: string;
-			uri: string;
-		};
-	};
-	node: any;
+interface Props {
+	node: PostEntry | PageEntry;
 }
 
 const { node } = Astro.props;
+// Fields that only posts have (dates, excerpt, neighbours, Disqus identifiers)
+const post = node.__typename === "Post" ? node : null;
 
 // Get site configuration
 const siteConfig = await getSiteConfig();
@@ -57,28 +23,28 @@ const siteSettings = (await settingsQuery()).data;
 // backend, which is not where readers (or search engines) should be sent.
 const siteUrl = new URL("/", Astro.site ?? Astro.url).href;
 const articleUrl = new URL(node.uri, siteUrl).href;
-const stripHtmlForDesc = (html) =>
+const stripHtmlForDesc = (html: string) =>
 	(html || "")
 		.replace(/<[^>]*>/g, "")
 		.trim()
 		.slice(0, 160);
 ---
 
-{node.__typename === "Post" && (
+{post && (
 	<script
 		type="application/ld+json"
 		set:html={JSON.stringify({
 			"@context": "https://schema.org",
 			"@type": "BlogPosting",
-			headline: node.title,
-			datePublished: node.dateGmt || node.date,
-			dateModified: node.modifiedGmt || node.modified,
+			headline: post.title,
+			datePublished: post.dateGmt || post.date,
+			dateModified: post.modifiedGmt || post.modified,
 			url: articleUrl,
-			description: stripHtmlForDesc(node.excerpt || node.content),
-			...(node.featuredImage?.node?.mediaItemUrl && {
+			description: stripHtmlForDesc(post.excerpt || post.content),
+			...(post.featuredImage?.node?.mediaItemUrl && {
 				image: {
 					"@type": "ImageObject",
-					url: node.featuredImage.node.mediaItemUrl,
+					url: post.featuredImage.node.mediaItemUrl,
 				},
 			}),
 			publisher: {
@@ -91,7 +57,7 @@ const stripHtmlForDesc = (html) =>
 )}
 
 <article
-	lang={node.__typename === "Post" ? siteConfig?.data.contentLang : undefined}
+	lang={post ? siteConfig?.data.contentLang : undefined}
 	transition:name={`post-${node.id}`}
 	transition:animate="fade"
 >
@@ -99,11 +65,11 @@ const stripHtmlForDesc = (html) =>
 		<h1 class="header-title" transition:name={`title-${node.id}`}>
 			{node.title}
 		</h1>
-		{node.__typename === "Post" ? (
+		{post && (
 			<div class="single-post-meta-wrapper mt-2">
-				<PostMeta post={node} centered />
+				<PostMeta post={post} centered />
 			</div>
-		) : null}
+		)}
 	</header>
 
 	<div class="post-content font-serif leading-relaxed mt-6">
@@ -124,25 +90,25 @@ const stripHtmlForDesc = (html) =>
 		/>
 	</div>
 
-	{(node.previous || node.next) && (
+	{post && (post.previous || post.next) && (
 		<>
 			<hr class="post-separator my-8 border-[var(--color-border)]" />
 			<footer class="post-footer">
-				<PostPagination post={node} />
+				<PostPagination post={post} />
 			</footer>
 		</>
 	)}
 
-	{node.slug === "contact" && <ContactForm />}
+	{node.__typename === "Page" && node.slug === "contact" && <ContactForm />}
 </article>
 
 {
 	// only show the Disqus embed if env variable is found
-	import.meta.env.PUBLIC_DISQUS_EMBED_URL && node.__typename === "Post" && (
+	import.meta.env.PUBLIC_DISQUS_EMBED_URL && post && (
 		<section
 			id="disqus-widget"
 			data-page-url={articleUrl}
-			data-post-identifier={`${node.postId} ${node.guid}`}
+			data-post-identifier={`${post.postId} ${post.guid}`}
 		>
 			<div id="disqus_thread" />
 			<noscript>

@@ -16,36 +16,21 @@ export async function getStaticPaths() {
 
 // Astro dynamic routing pattern
 const uri = `/${Astro.params.uri}/`;
-const data = await getNodeByURI(uri);
-const node = data.nodeByUri;
+const { nodeByUri: node } = await getNodeByURI(uri);
 
-// If a URI from `getAllUris` no longer resolves (deleted between path enumeration
-// and page render), fall through to Astro's standard 404 rather than emitting an
-// HTML meta-refresh redirect (which is all `Astro.redirect` produces in SSG mode).
-if (!node) {
-	Astro.response.status = 404;
-}
-
-// Determine which template to use based on the content type
-function resolveContentTemplate(node) {
-	switch (node?.__typename) {
-		case "Category":
-		case "Tag":
-			return Archive;
-		case "Post":
-		case "Page":
-		default:
-			return Single;
-	}
-}
-
-const Template = resolveContentTemplate(node);
+// Posts and pages have a title, categories and tags a name
+const title = node && ("title" in node ? node.title : node.name);
+const description = node?.__typename === "Post" ? node.excerpt : undefined;
 ---
 
-<MainLayout
-	title={node?.title || node?.name}
-	description={node?.excerpt}
-	node={node}
->
-	{node ? <Template node={node} /> : <p>Content not found.</p>}
+<MainLayout title={title ?? undefined} description={description} node={node}>
+	{!node ? (
+		// A URI from `getAllUris` that no longer resolves (deleted between path
+		// enumeration and page render)
+		<p>Content not found.</p>
+	) : node.__typename === "Category" || node.__typename === "Tag" ? (
+		<Archive node={node} />
+	) : (
+		<Single node={node} />
+	)}
 </MainLayout>

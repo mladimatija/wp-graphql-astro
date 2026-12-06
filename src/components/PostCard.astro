@@ -1,24 +1,11 @@
 ---
 import { stripHtml } from "string-strip-html";
-import { Image } from "astro:assets";
 import PostMeta from "./PostMeta.astro";
 import { getSiteConfig } from "../lib/content";
+import type { PostNode } from "../lib/api";
 
-// Define types for component props
 interface Props {
-	post: {
-		title: string;
-		uri: string;
-		content: string;
-		featuredImage?: {
-			node?: {
-				mediaItemUrl: string;
-				altText: string;
-			};
-		};
-		// Other post properties used by PostMeta component
-		[key: string]: any;
-	};
+	post: PostNode;
 	/** Set for the first card in a list (above-the-fold) so the image gets fetchpriority="high" */
 	priority?: boolean;
 }
@@ -36,8 +23,9 @@ const excerpt =
 	plainContent.length > 150
 		? plainContent.slice(0, 150).trimEnd()
 		: plainContent;
-const hasFeaturedImage =
-	post.featuredImage?.node?.mediaItemUrl && showFeaturedImagesOnPostCard;
+const featuredImage = showFeaturedImagesOnPostCard
+	? post.featuredImage?.node
+	: undefined;
 ---
 
 <article
@@ -46,13 +34,13 @@ const hasFeaturedImage =
 	transition:name={`post-${post.id}`}
 >
 	<header>
-		{hasFeaturedImage && (
+		{featuredImage?.mediaItemUrl && (
 			<div class="mb-4 overflow-hidden rounded-lg">
 				<a href={post.uri} aria-label={`View ${post.title}`}>
 					<img
 						class="block h-auto w-full transition-transform duration-300 ease-in-out hover:scale-105"
-						src={post.featuredImage.node.mediaItemUrl}
-						alt={post.featuredImage.node.altText || post.title}
+						src={featuredImage.mediaItemUrl}
+						alt={featuredImage.altText || post.title}
 						width="300"
 						height="200"
 						loading={priority ? "eager" : "lazy"}

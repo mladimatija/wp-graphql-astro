@@ -219,7 +219,6 @@ const mediaOrigin = new URL(import.meta.env.WORDPRESS_API_URL).origin;
 
 		<!-- Register service worker and handle page transitions -->
 		<script
-			client:load
 			define:vars={{
 				isDev: import.meta.env.DEV,
 				isDebugEnabled: import.meta.env.PUBLIC_DEBUG === "true",

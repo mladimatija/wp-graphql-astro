@@ -28,7 +28,8 @@
 		"test:coverage": "vitest run --coverage",
 		"fix-manifest": "node fix-manifest.js",
 		"generate-sw": "node src/scripts/generate-service-worker.js",
-		"prepare": "husky"
+		"prepare": "husky",
+		"typecheck": "astro check"
 	},
 	"dependencies": {
 		"@astrojs/netlify": "^8.2.14",
@@ -66,6 +67,7 @@
 		}
 	},
 	"devDependencies": {
+		"@astrojs/check": "^0.9.12",
 		"@commitlint/cli": "^21.3.0",
 		"@commitlint/config-conventional": "^21.3.0",
 		"@eslint/js": "^10.0.1",
@@ -86,6 +88,7 @@
 		"string-strip-html": "^13.7.8",
 		"stylelint": "^18.2.0",
 		"stylelint-config-standard": "^41.1.0",
+		"typescript": "^6.0.3",
 		"typescript-eslint": "^8.74.0",
 		"vitest": "^5.1.2"
 	}

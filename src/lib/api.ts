@@ -36,7 +36,7 @@ interface CategoryNode {
 	uri: string;
 }
 
-interface PostNode {
+export interface PostNode {
 	id: string;
 	postId?: number;
 	title: string;
@@ -114,13 +114,17 @@ interface PageInfo {
 	endCursor?: string;
 }
 
+export type PostEntry = { __typename: "Post" } & PostNode;
+export type PageEntry = { __typename: "Page" } & PageNode;
+export type TermEntry =
+	| ({ __typename: "Category" } & CategoryPageNode)
+	| ({ __typename: "Tag" } & TagNode);
+
+/** Anything `nodeByUri` can resolve to */
+export type WordPressNode = PostEntry | PageEntry | TermEntry;
+
 interface NodeByUriResponse {
-	nodeByUri:
-		| ({ __typename: "Post" } & PostNode)
-		| ({ __typename: "Page" } & PageNode)
-		| ({ __typename: "Category" } & CategoryPageNode)
-		| ({ __typename: "Tag" } & TagNode)
-		| null;
+	nodeByUri: WordPressNode | null;
 }
 
 /** One page of a cursor-paginated connection */

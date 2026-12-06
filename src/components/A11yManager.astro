@@ -12,14 +12,6 @@
 	></div>
 </div>
 
-<!-- Pass environment variables to the client -->
-<script>
-	document.documentElement.dataset.dev = String(import.meta.env.DEV);
-	document.documentElement.dataset.debug = String(
-		import.meta.env.PUBLIC_DEBUG === "true",
-	);
-</script>
-
 <script>
 	// Bundled, so it runs once per full page load. <ClientRouter /> swaps the
 	// <body> on navigation, which is why elements are looked up when they are
