@@ -4,6 +4,7 @@ import { settingsQuery, type PageEntry, type PostEntry } from "../../lib/api";
 import ContactForm from "../ContactForm.astro";
 import PostMeta from "../PostMeta.astro";
 import PostPagination from "../PostPagination.astro";
+import PostTags from "../PostTags.astro";
 
 interface Props {
 	node: PostEntry | PageEntry;
@@ -89,6 +90,8 @@ const stripHtmlForDesc = (html: string) =>
 			class="post-content-body"
 		/>
 	</div>
+
+	{post && <PostTags tags={post.tags?.nodes} />}
 
 	{post && (post.previous || post.next) && (
 		<>

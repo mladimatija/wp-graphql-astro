@@ -31,10 +31,12 @@ interface MediaNode {
 	altText: string;
 }
 
-interface CategoryNode {
+/** A category or tag as linked from a post: its name and archive URI */
+interface TermLinkNode {
 	name: string;
 	uri: string;
 }
+type CategoryNode = TermLinkNode;
 
 export interface PostNode {
 	id: string;
@@ -50,6 +52,9 @@ export interface PostNode {
 	content: string;
 	categories?: {
 		nodes: CategoryNode[];
+	};
+	tags?: {
+		nodes: TermLinkNode[];
 	};
 	featuredImage?: {
 		node: MediaNode;
@@ -544,6 +549,12 @@ const POST_FIELDS = `fragment PostFields on Post {
     excerpt
     content
     categories {
+      nodes {
+        name
+        uri
+      }
+    }
+    tags {
       nodes {
         name
         uri
