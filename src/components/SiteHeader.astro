@@ -1,5 +1,6 @@
 ---
 /** Site name and the WordPress primary menu; the links are always visible. */
+import Logo from "./Logo.astro";
 import { navQuery, type MenusResponse } from "../lib/api";
 
 interface Props {
@@ -43,7 +44,10 @@ const links = menuItems.map((item) => ({
 			rel="home"
 			aria-current={path === "/" ? "page" : undefined}
 		>
-			<img src="/logo.svg" alt="" width="36" height="36" />
+			{/* Inline and persisted, so it never leaves the screen on navigation */}
+			<span class="brand-mark" transition:persist="logo">
+				<Logo size={36} />
+			</span>
 			<span>{siteName}</span>
 		</a>
 		<nav aria-label="Primary">
