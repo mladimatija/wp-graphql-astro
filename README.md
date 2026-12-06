@@ -227,9 +227,15 @@ Works on other platforms too:
 ## Development Workflow
 
 - Development: `npm run dev`
-- Format code: `npm run format`
+- Format code: `npm run format` (check only: `npm run format:check`)
 - Lint code: `npm run lint`
+- Type-check: `npm run typecheck`
 - Build: `npm run build`
+- Smoke-test the build: `npm run check:dist`
+
+`check:dist` walks `dist/` after a build and fails on broken internal links or
+images, pages without exactly one `<h1>` and `<main>`, the same page built under
+two URLs, and sitemap entries with no page behind them. CI runs all of the above.
 
 Linting runs ESLint 10 and Stylelint. See [ESLINT.md](ESLINT.md) for the
 ESLint 10 migration notes and the `eslint-plugin-astro` 3.x setup. `.astro`
@@ -252,8 +258,13 @@ npm run test:coverage
 
 Key test files:
 
-- `/src/components/__tests__/` - Component tests
-- `/src/lib/__tests__/` - API and utility tests
+- `/src/components/__tests__/` - `.astro` components rendered through Astro's container API
+- `/src/lib/__tests__/` - the GraphQL client (against a mocked `fetch`) and pagination helpers
+- `/src/pages/api/__tests__/` - the revalidate endpoint
+
+Vitest uses Astro's own Vite config (`getViteConfig`), so a test can import an
+`.astro` file or an `astro:*` module directly. Tests should import the code they
+cover; a test that re-implements the logic inside the test file proves nothing.
 
 ## Web Vitals Monitoring
 
@@ -276,6 +287,10 @@ import MainLayout from "../layouts/MainLayout.astro";
 ```
 
 Metrics show up in a toggleable floating panel. It's on by default in dev mode.
+
+The panel is a development aid. Reporting to an analytics endpoint is separate:
+set `PUBLIC_ANALYTICS_ENDPOINT` and the layout sends every metric there in
+production (see [Sending Data to Analytics](#sending-data-to-analytics)).
 
 The monitor shows color-coded ratings (good, needs improvement, poor) and adapts to your current theme.
 

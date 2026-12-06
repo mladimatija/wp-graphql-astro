@@ -9,9 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Open Sans and Lora are self-hosted through Astro's fonts API instead of a render-blocking CSS `@import` from Google Fonts
+- `Pagination.astro` takes `basePath`, `currentPage` and `lastPage`; URLs come from `src/lib/pagination.ts` and end with a trailing slash
+- The homepage listing fetches one page of posts per route instead of every post in a single request
+- The test suite runs in under a second (was 29s of real retry backoff)
+- `tsconfig.json` extends `astro/tsconfigs/strict` and drops the legacy `node` module resolution
+- `public/manifest.json`, `public/service-worker.js`, `public/offline.html` and `src/content/config/seo.md` are generated and no longer tracked; `predev` generates the manifest and service worker
 - Node 25 → 26 in CI and `.nvmrc`; `engines.node` is now `^24.16.0 || >=26.3.0`. Node 25 is end-of-life and excluded by the engine ranges of `stylelint` 18, `jsdom` 31, `cssnano` 10, `vitest` 5 and `eslint-plugin-astro` 3
 - `eslint-plugin-astro` 1 → 3. `eslint.config.js` now spreads the plugin's `recommended` config instead of wiring the parser by hand, and drops the deprecated `astro/valid-compile` rule. `astro-eslint-parser` is no longer a direct dependency
-- `vitest` 4 → 5, `@testing-library/jest-dom` 7 → 8 (imported from `@testing-library/jest-dom/vitest`), `jsdom` 30 → 31; `vitest.config.js` uses `import.meta.dirname` instead of `__dirname`
+- `vitest` 4 → 5, now running on Astro's own Vite config in a Node environment, so tests can import `.astro` components
 - `stylelint` 17 → 18 and `stylelint-config-standard` 40 → 41, with `at-rule-prelude-no-invalid` ignoring Tailwind's `@apply` and `selector-no-deprecated` ignoring the `content` view-transition name
 - `prettier-plugin-astro` 0.14 → 1.1; 16 `.astro` files and one README snippet reformatted (expressions now hug their braces). Rendered HTML is byte-identical
 - `cssnano` 8 → 10. Its default browser target moved from `defaults` to Baseline Widely Available, so production CSS now uses 8-digit hex colours and `:is()` selector lists
@@ -21,10 +27,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- `.astro` files can be parsed by ESLint again. `eslint.config.js` pointed at `astroPlugin.parser`, an export that does not exist, so every `.astro` file fell through to the TypeScript parser
+- Tag archives: only 10 of 62 non-empty tags were built, because `terms` was queried without `first`. Every URI and taxonomy query now walks the cursor, and empty terms are skipped
+- Category archive pagination showed a different total on every page ("Page 1 of 7", then "Page 2 of 6") and no pagination at all on the last page. Category and tag archives now use offset pagination through `getPostsByTerm`, like the homepage
+- Duplicate pages: `/category/<slug>/page/N` and `/<slug>/page/N` were both built for every category, and `/page/` duplicated `/`. One route, `[...uri]/page/[page]`, now builds archive pages from each term's WordPress URI
+- A WordPress outage during a build no longer publishes placeholder content ("Example Post 1"). API failures abort production builds; the sample-data fallbacks apply in development only
+- Web Vitals were never reported in production — `initWebVitals()` ran only when the dev-only panel was opened. The layout now starts reporting when `PUBLIC_ANALYTICS_ENDPOINT` is set
+- Old service-worker caches were never deleted: cleanup matched the template's placeholder prefix rather than the generated one
+- `A11yManager` doubled its event listeners on every client-side navigation
+- Disqus never received its thread configuration, so threads keyed by the WordPress plugin's identifier did not match their posts; `embed.js` was also re-appended on every navigation
+- Structured data (WebSite, BlogPosting, breadcrumbs) and the preconnect hint pointed at the WordPress backend host instead of the public site
+- Social previews used a relative SVG (`/favicon.svg`) as `og:image`. The `ogImage` setting is now honoured, with a 1200×630 `public/og-image.png` default, and all image URLs are absolute
+- Post pages rendered two `<main>` elements and two `<h1>`; the logo is now the `<h1>` on the homepage listing only
+- The homepage intro appeared on paginated category and tag pages
+- `/api/revalidate` only rate-limited requests that had already passed the token check. Every request now counts, the token comparison is constant-time, and malformed bodies return 400
+- Post dates were localised on the first page only, and `<time datetime>` lacked a time zone
+- Contact form labels were hidden from screen readers as well as from view
+- The dark-mode toggle was hidden on a dark OS and a saved light preference was overridden on every load
+- `.astro` files are parsed and linted by ESLint; `eslint.config.js` pointed at a parser export that does not exist
+- The offline page loaded `/logo.png`, which does not exist
 
 ### Removed
 
+- Eight test files that asserted on classes defined inside the test itself, or on mocks of the module under test
+- `jsdom`, `@testing-library/react`, `@testing-library/jest-dom`, `cross-fetch`, `autoprefixer` and `postcss-cli` — unused
+- The `category/[slug]/page/[page]`, `tag/[slug]/page/[page]` and `[slug]/page/[page]` routes, replaced by `[...uri]/page/[page]`
+- `getPostsByCategory`, replaced by `getPostsByTerm`
 - Dependabot `ignore` rules for `eslint-plugin-astro` and `astro-eslint-parser`
 - The `sharp` override — `astro` and `ipx` now both require a patched `sharp` on their own
 - Both `image-size` entries from the `audit:ci` allowlist, which is now empty — `@netlify/dev-utils` no longer depends on `image-size`
@@ -33,9 +60,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `npm audit` reports 0 vulnerabilities, down from 45. Most were cleared by the upgrades themselves; the rest by three `overrides` for transitive dependencies of `@astrojs/netlify` that have no patched release in the range it asks for: `tar` `^8.1.3`, and `minimatch` `^11.0.10` / `glob` `^14.0.7` scoped to `@netlify/zip-it-and-ship-it` and `readdir-glob`
 
-### Known limitations
+### Added
 
-- `.astro` files are still not linted in CI. They parse now, but the `lint:js` glob excludes them until four existing errors are fixed — see `ESLINT.md`
+- `lang` and `contentLang` settings in `src/content/config/seo.md`. Posts are marked with the language they are written in (`hr`) while the site chrome stays `en`
+- `npm run typecheck` (`astro check` on Astro's strict preset, zero errors) and `npm run format:check`
+- `npm run check:dist` — a smoke test over the built site for broken internal links and images, pages without exactly one `<h1>` and `<main>`, duplicate routes, and sitemap entries with no page
+- CI runs the format check, the type check and the dist smoke test
+- Tests that exercise real code: the GraphQL client against a mocked fetch, the pagination helpers, and `Pagination.astro` / `Header.astro` rendered through Astro's container API
+- `@vitest/coverage-v8`, so `npm run test:coverage` works
 
 ## [1.5.0] - 2026-08-10
 
