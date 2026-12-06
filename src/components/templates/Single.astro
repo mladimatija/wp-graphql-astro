@@ -57,11 +57,7 @@ const stripHtmlForDesc = (html: string) =>
 	/>
 )}
 
-<article
-	lang={post ? siteConfig?.data.contentLang : undefined}
-	transition:name={`post-${node.id}`}
-	transition:animate="fade"
->
+<article lang={post ? siteConfig?.data.contentLang : undefined}>
 	<header class="single-post-header text-center">
 		<h1 class="header-title" transition:name={`title-${node.id}`}>
 			{node.title}
@@ -84,11 +80,7 @@ const stripHtmlForDesc = (html: string) =>
 			/>
 		)}
 
-		<div
-			transition:animate="fade"
-			set:html={node.content}
-			class="post-content-body"
-		/>
+		<div set:html={node.content} class="post-content-body" />
 	</div>
 
 	{post && <PostTags tags={post.tags?.nodes} />}
