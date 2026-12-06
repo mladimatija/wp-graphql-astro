@@ -36,6 +36,12 @@ jobs:
       - name: Run linters
         run: npm run lint
 
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Type-check
+        run: npm run typecheck
+
       - name: Run tests
         run: npm test
 
@@ -65,6 +71,9 @@ jobs:
           WP_APP_USERNAME: ${{ secrets.WP_APP_USERNAME }}
           WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
           PUBLIC_SITE_URL: ${{ secrets.PUBLIC_SITE_URL }}
+
+      - name: Smoke-test the built site
+        run: npm run check:dist
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v7

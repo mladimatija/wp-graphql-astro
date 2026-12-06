@@ -29,7 +29,9 @@
 		"fix-manifest": "node fix-manifest.js",
 		"generate-sw": "node src/scripts/generate-service-worker.js",
 		"prepare": "husky",
-		"typecheck": "astro check"
+		"typecheck": "astro check",
+		"check:dist": "node scripts/check-dist.js",
+		"format:check": "prettier --check ."
 	},
 	"dependencies": {
 		"@astrojs/netlify": "^8.2.14",
