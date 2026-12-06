@@ -228,8 +228,8 @@ Works on other platforms too:
 - Build: `npm run build`
 
 Linting runs ESLint 10 and Stylelint. See [ESLINT.md](ESLINT.md) for the
-ESLint 10 migration notes, the dependencies that are deliberately pinned, and
-why `.astro` files are not currently linted by ESLint.
+ESLint 10 migration notes, the `eslint-plugin-astro` 3.x setup, and what is
+left before `.astro` files can be linted by ESLint in CI.
 
 ## Testing
 
@@ -268,9 +268,7 @@ Enable monitoring with the `showWebVitals` prop:
 import MainLayout from "../layouts/MainLayout.astro";
 ---
 
-<MainLayout showWebVitals={true}>
-	<!-- Page content -->
-</MainLayout>
+<MainLayout showWebVitals={true}><!-- Page content --></MainLayout>
 ```
 
 Metrics show up in a toggleable floating panel. It's on by default in dev mode.

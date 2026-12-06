@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Node 25 → 26 in CI and `.nvmrc`; `engines.node` is now `^24.16.0 || >=26.3.0`. Node 25 is end-of-life and excluded by the engine ranges of `stylelint` 18, `jsdom` 31, `cssnano` 10, `vitest` 5 and `eslint-plugin-astro` 3
+- `eslint-plugin-astro` 1 → 3. `eslint.config.js` now spreads the plugin's `recommended` config instead of wiring the parser by hand, and drops the deprecated `astro/valid-compile` rule. `astro-eslint-parser` is no longer a direct dependency
+- `vitest` 4 → 5, `@testing-library/jest-dom` 7 → 8 (imported from `@testing-library/jest-dom/vitest`), `jsdom` 30 → 31; `vitest.config.js` uses `import.meta.dirname` instead of `__dirname`
+- `stylelint` 17 → 18 and `stylelint-config-standard` 40 → 41, with `at-rule-prelude-no-invalid` ignoring Tailwind's `@apply` and `selector-no-deprecated` ignoring the `content` view-transition name
+- `prettier-plugin-astro` 0.14 → 1.1; 16 `.astro` files and one README snippet reformatted (expressions now hug their braces). Rendered HTML is byte-identical
+- `cssnano` 8 → 10. Its default browser target moved from `defaults` to Baseline Widely Available, so production CSS now uses 8-digit hex colours and `:is()` selector lists
+- `@astrojs/react` 6 → 7, `dotenv` 17 → 18, `postcss-import` 16 → 17, `postcss-cli` 11 → 12
+- `astro` 7.2.0 → 7.4.14 and the `vite` override `^8.0.13` → `^8.4.0`; `vite.css.devSourcemap` (deprecated in Vite 8.4) replaced by `vite.dev.sourcemap.css`
+- Dependency bumps: `@astrojs/netlify` 8.2.0 → 8.2.14, `@astrojs/sitemap` 3.7.3 → 3.7.7, `react` / `react-dom` 19.2.8 → 19.3.1, `tailwindcss` and `@tailwindcss/vite` 4.3.3 → 4.3.5, `web-vitals` 6.1.0 → 6.2.3, `astro-seo` 1.1.0 → 1.2.0, `eslint` 10.8.1 → 10.16.0, `typescript-eslint` 8.66.0 → 8.74.0, `prettier` 3.9.6 → 3.10.2, `lint-staged` 17.3.0 → 17.6.3, `string-strip-html` 13.5.3 → 13.7.8, plus commitlint, postcss, postcss-preset-env, postcss-html, autoprefixer, globals and `@types/react*` bumps
+
+### Fixed
+
+- `.astro` files can be parsed by ESLint again. `eslint.config.js` pointed at `astroPlugin.parser`, an export that does not exist, so every `.astro` file fell through to the TypeScript parser
+
+### Removed
+
+- Dependabot `ignore` rules for `eslint-plugin-astro` and `astro-eslint-parser`
+- The `sharp` override — `astro` and `ipx` now both require a patched `sharp` on their own
+- Both `image-size` entries from the `audit:ci` allowlist, which is now empty — `@netlify/dev-utils` no longer depends on `image-size`
+
+### Security
+
+- `npm audit` reports 0 vulnerabilities, down from 45. Most were cleared by the upgrades themselves; the rest by three `overrides` for transitive dependencies of `@astrojs/netlify` that have no patched release in the range it asks for: `tar` `^8.1.3`, and `minimatch` `^11.0.10` / `glob` `^14.0.7` scoped to `@netlify/zip-it-and-ship-it` and `readdir-glob`
+
+### Known limitations
+
+- `.astro` files are still not linted in CI. They parse now, but the `lint:js` glob excludes them until four existing errors are fixed — see `ESLINT.md`
+
 ## [1.5.0] - 2026-08-10
 
 Two framework majors (Astro 7, ESLint 10), a Web Vitals correctness fix for
