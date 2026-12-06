@@ -22,10 +22,6 @@ export default defineConfig({
 		build: {
 			chunkSizeWarningLimit: 1000,
 		},
-		ssr: {
-			// Avoid ssr externalization to ensure compatibility
-			noExternal: ["react-icons"],
-		},
 		// Optimize CSS
 		dev: {
 			sourcemap: {
