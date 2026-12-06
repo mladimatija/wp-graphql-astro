@@ -19,7 +19,7 @@ the trail diary as a series with a route map.
 - `/about/` and `/contact/` laid out in the repo. Their text and photo still come from the WordPress pages
 - `/cldt/`, the trail diary as a series: every post in the `cldt` category in walking order, grouped into the trail's three sections, with days and kilometre marks read from the post titles
 - A route map of the trail across Croatia on the series page, and on each stage post a progress bar and a thumbnail map marking that stage. The geometry is `src/data/cldt-route.json`, generated from the cldt-map repository by `scripts/build-cldt-route.mjs`
-- `SiteHeader.astro` and `SiteFooter.astro`: a header with the navigation always visible and the current section marked, and a footer with profile links and the theme switch
+- `SiteHeader.astro` and `SiteFooter.astro`: a header that stays at the top while scrolling, with the navigation always visible and the current section marked, and a footer with profile links and the theme switch
 - `PostList.astro`, the post list used by the writing archive, category and tag pages and the success page, with an "HR" label on posts written in Croatian
 - `layout.css` and `pages.css`, plain-CSS stylesheets for the shared chrome and for page content, and `reset.css`, a reset and base defaults in two cascade layers
 - A "Making It Your Own" section in the README listing the files that hold the author's own content

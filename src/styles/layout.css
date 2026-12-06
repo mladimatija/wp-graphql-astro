@@ -9,6 +9,15 @@
 
 	/* One timing for every hover effect on the site */
 	--hover-transition: var(--transition-duration-fast) ease;
+
+	/* Keeps in-page targets clear of the sticky header (two rows on phones) */
+	scroll-padding-block-start: 7.5rem;
+}
+
+@media (width >= 40rem) {
+	:root {
+		scroll-padding-block-start: 5.5rem;
+	}
 }
 
 /* Set by <ThemeScript />; without script the page follows the system */
@@ -30,9 +39,6 @@
 
 /* Shown when WordPress could not be reached and stale data is on screen */
 .fallback-banner {
-	position: sticky;
-	inset-block-start: 0;
-	z-index: var(--z-index-sticky);
 	padding: 0.5rem 1rem;
 	background: var(--color-text);
 	color: var(--color-background);
@@ -64,7 +70,11 @@
 
 /* The links wrap under the name on narrow screens; no menu button */
 .site-header {
+	position: sticky;
+	inset-block-start: 0;
+	z-index: var(--z-index-sticky);
 	border-block-end: 1px solid var(--color-border);
+	background: var(--color-background);
 	font-family: var(--font-family-sans);
 	line-height: 1.55;
 }
