@@ -1,0 +1,67 @@
+---
+// Light/dark switch. The theme itself is a `data-theme` attribute on <html>,
+// set before first paint by the inline script in MainLayout; the colours are
+// CSS custom properties overridden under `[data-theme="dark"]` in styles.css.
+---
+
+<button
+	type="button"
+	class="theme-toggle"
+	role="switch"
+	aria-checked="false"
+	aria-label="Dark mode"
+	data-theme-toggle
+>
+	<span aria-hidden="true">🌓</span>
+</button>
+
+<script>
+	const root = document.documentElement;
+	const isDark = () => root.dataset.theme === "dark";
+
+	/** Mirror the current theme onto the switch (a new element on every page) */
+	function syncToggle() {
+		document
+			.querySelector("[data-theme-toggle]")
+			?.setAttribute("aria-checked", String(isDark()));
+	}
+
+	function setTheme(theme: "dark" | "light", remember: boolean) {
+		root.dataset.theme = theme;
+		if (remember) {
+			try {
+				localStorage.setItem("theme", theme);
+			} catch {
+				// Storage unavailable: the choice lasts for this page only
+			}
+		}
+		syncToggle();
+	}
+
+	function hasSavedChoice() {
+		try {
+			return (
+				localStorage.getItem("theme") !== null ||
+				localStorage.getItem("darkmode") !== null
+			);
+		} catch {
+			return false;
+		}
+	}
+
+	// Delegated, because the button is replaced on every client-side navigation
+	document.addEventListener("click", (event) => {
+		if (!(event.target as Element).closest("[data-theme-toggle]")) return;
+		setTheme(isDark() ? "light" : "dark", true);
+		window.a11yManager?.announce(
+			isDark() ? "Dark mode enabled" : "Light mode enabled",
+		);
+	});
+
+	// Follow the OS while the visitor has not made a choice of their own
+	matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+		if (!hasSavedChoice()) setTheme(e.matches ? "dark" : "light", false);
+	});
+
+	document.addEventListener("astro:page-load", syncToggle);
+</script>

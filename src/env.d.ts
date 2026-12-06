@@ -49,29 +49,12 @@ type DisqusConfig = (this: {
 }) => void;
 
 interface Window {
+	// Set by src/components/A11yManager.astro
+	a11yManager?: {
+		announce: (message: string, assertive?: boolean) => void;
+	};
 	disqus_config?: DisqusConfig;
 	DISQUS?: {
 		reset: (options: { reload: boolean; config: DisqusConfig }) => void;
 	};
-}
-
-// darkmode-js ships no types; this covers the part DarkMode.tsx uses
-declare module "darkmode-js" {
-	interface DarkmodeOptions {
-		label?: string;
-		backgroundColor?: string;
-		mixColor?: string;
-		buttonColorDark?: string;
-		buttonColorLight?: string;
-		time?: string;
-		saveInCookies?: boolean;
-		autoMatchOsTheme?: boolean;
-	}
-
-	export default class Darkmode {
-		constructor(options?: DarkmodeOptions);
-		showWidget(): void;
-		toggle(): void;
-		isActivated(): boolean;
-	}
 }

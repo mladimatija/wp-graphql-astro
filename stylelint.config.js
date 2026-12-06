@@ -21,6 +21,7 @@ export default {
 					"theme",
 					"source",
 					"import",
+					"custom-variant",
 				],
 			},
 		],
