@@ -137,6 +137,8 @@ siteUrl: "https://wp-graphql-astro.netlify.app"
 ogImage: "/og-image.png"
 xHandle: "@wpgraphql"
 xCardType: "summary_large_image"
+lang: "en"
+contentLang: "hr"
 showFeaturedImages: true
 showFeaturedImagesOnPostCard: true
 ---
@@ -144,17 +146,19 @@ showFeaturedImagesOnPostCard: true
 
 ### Available Configuration Options
 
-| Option                         | Type    | Description                                                                          |
-| ------------------------------ | ------- | ------------------------------------------------------------------------------------ |
-| `defaultTitle`                 | string  | Default page title                                                                   |
-| `titleTemplate`                | string  | Format for page titles                                                               |
-| `description`                  | string  | Default meta description                                                             |
-| `siteUrl`                      | string  | Base URL of the website                                                              |
-| `ogImage`                      | string  | Social preview image for pages without a featured image (a raster file in `public/`) |
-| `xHandle`                      | string  | X handle for cards                                                                   |
-| `xCardType`                    | string  | X card format                                                                        |
-| `showFeaturedImages`           | boolean | Show featured images on single posts/pages                                           |
-| `showFeaturedImagesOnPostCard` | boolean | Show featured images on post listings                                                |
+| Option                         | Type    | Description                                                                                                |
+| ------------------------------ | ------- | ---------------------------------------------------------------------------------------------------------- |
+| `defaultTitle`                 | string  | Default page title                                                                                         |
+| `titleTemplate`                | string  | Format for page titles                                                                                     |
+| `description`                  | string  | Default meta description                                                                                   |
+| `siteUrl`                      | string  | Base URL of the website                                                                                    |
+| `ogImage`                      | string  | Social preview image for pages without a featured image (a raster file in `public/`)                       |
+| `xHandle`                      | string  | X handle for cards                                                                                         |
+| `xCardType`                    | string  | X card format                                                                                              |
+| `lang`                         | string  | Language of the site chrome, set on `<html lang>` (default `en`)                                           |
+| `contentLang`                  | string  | Language posts are written in, when it differs from `lang`; set on each post (WordPress pages keep `lang`) |
+| `showFeaturedImages`           | boolean | Show featured images on single posts/pages                                                                 |
+| `showFeaturedImagesOnPostCard` | boolean | Show featured images on post listings                                                                      |
 
 ## Pagination
 

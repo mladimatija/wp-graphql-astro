@@ -64,7 +64,7 @@ const metaImage = new URL(
 const xUser = import.meta.env.PUBLIC_X_SHARE_USER;
 ---
 
-<html lang="en" transition:animate="none">
+<html lang={siteConfig?.data.lang ?? "en"} transition:animate="none">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
