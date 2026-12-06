@@ -8,11 +8,10 @@
 		"node": "^24.16.0 || >=26.3.0"
 	},
 	"scripts": {
-		"predev": "npm run build:branding && npm run generate-sw",
+		"predev": "npm run generate-sw",
 		"dev": "astro dev",
 		"start": "http-server ./dist",
-		"build": "npm run build:branding && astro build && node src/scripts/generate-service-worker.js",
-		"prepreview": "npm run build:branding",
+		"build": "astro build && node src/scripts/generate-service-worker.js",
 		"preview": "astro preview",
 		"astro": "astro",
 		"format": "prettier --write .",
@@ -22,7 +21,6 @@
 		"audit:ci": "node scripts/audit-ci.js",
 		"clean": "rm -rf dist",
 		"prebuild": "npm run clean",
-		"build:branding": "node src/scripts/process-templates.js",
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"test:coverage": "vitest run --coverage",

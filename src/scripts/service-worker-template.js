@@ -73,7 +73,7 @@ const PRECACHE_ASSETS = [
 	"/logo.svg",
 	"/manifest.json",
 	"/404.webp",
-	"/offline.html",
+	"/offline/",
 ];
 
 // PWA files that should have special handling
@@ -373,7 +373,7 @@ self.addEventListener("fetch", (event) => {
 					// If not in cache, return the offline page
 					swLog.info("No cached version found, returning offline page");
 					try {
-						const offlinePage = await caches.match("/offline.html");
+						const offlinePage = await caches.match("/offline/");
 						if (offlinePage) {
 							return offlinePage;
 						}

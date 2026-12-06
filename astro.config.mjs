@@ -12,7 +12,8 @@ export default defineConfig({
 	output: "static", // Changed from server to static for build-time rendering
 	integrations: [
 		sitemap({
-			filter: (page) => !page.includes("/success") && !page.includes("/404"),
+			filter: (page) =>
+				!["/success", "/404", "/offline"].some((path) => page.includes(path)),
 		}),
 	],
 	vite: {

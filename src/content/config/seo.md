@@ -1,7 +1,7 @@
 ---
-defaultTitle: "${APP_NAME}"
-titleTemplate: "%s | ${APP_NAME}"
-description: "${APP_DESCRIPTION}"
+defaultTitle: "WP GraphQL Astro"
+titleTemplate: "%s | WP GraphQL Astro"
+description: "A modern headless WordPress implementation using Astro and GraphQL"
 siteUrl: "https://example.org"
 ogImage: "/og-image.png"
 xHandle: "@example"

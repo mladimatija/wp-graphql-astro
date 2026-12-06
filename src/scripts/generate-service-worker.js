@@ -9,9 +9,11 @@ import path from "path";
 import { fileURLToPath } from "url";
 import * as dotenv from "dotenv";
 
-// Import logging utility
-// eslint-disable-next-line import/extensions
-import { log } from "../lib/constants.js";
+const log = {
+	info: (message) =>
+		process.env.DEBUG === "true" && console.info("[INFO]", message),
+	error: (message) => console.error("[ERROR]", message),
+};
 
 // Load environment variables
 dotenv.config();
