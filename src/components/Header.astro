@@ -21,7 +21,9 @@ const settingsResult = settingsProp
 	? { data: settingsProp, fromFallback: false }
 	: await settingsQuery();
 const { generalSettings } = settingsResult.data;
-const isHome = Astro.url.pathname === "/" || "page" in Astro.params;
+// The homepage listing and its own pages 2..N (/page/N/). Checking for a `page`
+// param would also match paginated category and tag archives.
+const isHome = /^\/(page\/\d+\/?)?$/.test(Astro.url.pathname);
 /* On single post pages we don't show site name/blog so the post title sits directly under the logo */
 const showSiteName = !isHome && !isSinglePost;
 ---
