@@ -17,7 +17,7 @@
 		"astro": "astro",
 		"format": "prettier --write .",
 		"lint:css": "stylelint \"src/**/*.{astro,css}\"",
-		"lint:js": "eslint \"src/**/*.{js,ts}\" \"*.js\" \"scripts/**/*.{js,ts}\"",
+		"lint:js": "eslint \"src/**/*.{js,ts,tsx,astro}\" \"*.js\" \"scripts/**/*.{js,ts}\"",
 		"lint": "npm run lint:css && npm run lint:js",
 		"audit:ci": "node scripts/audit-ci.js",
 		"clean": "rm -rf dist",

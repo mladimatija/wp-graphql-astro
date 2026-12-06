@@ -232,8 +232,8 @@ Works on other platforms too:
 - Build: `npm run build`
 
 Linting runs ESLint 10 and Stylelint. See [ESLINT.md](ESLINT.md) for the
-ESLint 10 migration notes, the `eslint-plugin-astro` 3.x setup, and what is
-left before `.astro` files can be linted by ESLint in CI.
+ESLint 10 migration notes and the `eslint-plugin-astro` 3.x setup. `.astro`
+files are linted along with JS and TS.
 
 ## Testing
 
