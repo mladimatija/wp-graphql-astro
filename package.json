@@ -8,7 +8,7 @@
 		"node": "^24.16.0 || >=26.3.0"
 	},
 	"scripts": {
-		"predev": "npm run build:branding",
+		"predev": "npm run build:branding && npm run fix-manifest && npm run generate-sw",
 		"dev": "astro dev",
 		"start": "http-server ./dist",
 		"build": "npm run build:branding && astro build && node fix-manifest.js && node src/scripts/generate-service-worker.js",
