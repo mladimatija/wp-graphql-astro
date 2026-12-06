@@ -1,6 +1,7 @@
 ---
 import type { SettingsResponse, MenusResponse } from "../lib/api";
 import Navigation from "../components/Navigation.astro";
+import Logo from "./Logo.astro";
 import { settingsQuery } from "../lib/api";
 
 interface Props {
@@ -34,16 +35,13 @@ const LogoHeading = isHome ? "h1" : "div";
 <header class="text-center" role="banner">
 	<Navigation settings={settingsResult.data} nav={navProp} />
 	<LogoHeading class="flex flex-wrap justify-center">
-		<a href="/" rel="home">
-			<img
-				class="block"
-				src="/logo.svg"
-				alt={`${generalSettings.title} logo`}
-				width="192"
-				height="192"
-				fetchpriority="high"
-				transition:name="logo"
-			/>
+		<a href="/" rel="home" aria-label={generalSettings.title}>
+			{/* Inline and persisted: the logo is part of the HTML, and the client
+			    router keeps this node instead of rebuilding it, so it never
+			    leaves the screen during a navigation. */}
+			<span class="block" transition:persist="logo">
+				<Logo size={192} />
+			</span>
 		</a>
 	</LogoHeading>
 
