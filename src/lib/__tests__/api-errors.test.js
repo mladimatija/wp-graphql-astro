@@ -114,16 +114,45 @@ describe("getAllUris integration (mocked fetch)", () => {
 		if (typeof vi.unstubAllEnvs === "function") vi.unstubAllEnvs();
 	});
 
-	it("getAllUris merges terms, categories, posts, pages and trims URIs", async () => {
+	it("getAllUris merges categories, tags, posts, pages and trims URIs", async () => {
 		const fetchMock = global.fetch;
-		// Terms + categories (first executeQuery)
+		// Categories (one page, hasNextPage false)
 		fetchMock.mockResolvedValueOnce(
 			mockResponse({
 				json: () =>
 					Promise.resolve({
 						data: {
-							terms: { nodes: [{ uri: "/category/tech/" }] },
-							categories: { nodes: [{ uri: "/uncategorized/" }] },
+							categories: {
+								nodes: [{ uri: "/uncategorized/" }],
+								pageInfo: { hasNextPage: false, endCursor: null },
+							},
+						},
+					}),
+			}),
+		);
+		// Tags (two pages, to prove the cursor is followed)
+		fetchMock.mockResolvedValueOnce(
+			mockResponse({
+				json: () =>
+					Promise.resolve({
+						data: {
+							tags: {
+								nodes: [{ uri: "/tag/tech/" }],
+								pageInfo: { hasNextPage: true, endCursor: "cursor-1" },
+							},
+						},
+					}),
+			}),
+		);
+		fetchMock.mockResolvedValueOnce(
+			mockResponse({
+				json: () =>
+					Promise.resolve({
+						data: {
+							tags: {
+								nodes: [{ uri: "/tag/astro/" }],
+								pageInfo: { hasNextPage: false, endCursor: null },
+							},
 						},
 					}),
 			}),
@@ -160,11 +189,18 @@ describe("getAllUris integration (mocked fetch)", () => {
 		const result = await apiModule.getAllUris();
 
 		expect(Array.isArray(result)).toBe(true);
-		expect(result.length).toBe(4);
+		expect(result.length).toBe(5);
 		// URIs are trimmed (no leading/trailing slashes)
 		const uris = result.map((r) => r.params.uri);
-		expect(uris).toContain("category/tech");
+		expect(uris).toContain("tag/tech");
+		expect(uris).toContain("tag/astro");
 		expect(uris).toContain("uncategorized");
+
+		// The second tags request carries the cursor from the first
+		const tagsSecondPage = JSON.parse(fetchMock.mock.calls[2][1].body);
+		expect(tagsSecondPage.variables).toEqual({ after: "cursor-1" });
+		// Empty terms are excluded so no empty archive pages are built
+		expect(tagsSecondPage.query).toContain("hideEmpty: true");
 		expect(uris).toContain("hello-world");
 		expect(uris).toContain("about");
 	});

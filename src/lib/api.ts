@@ -133,15 +133,9 @@ interface NodeByUriResponse {
 		| null;
 }
 
-/** Terms + categories only (used for first part of getAllUris) */
-interface TermsCategoriesUrisResponse {
-	terms: { nodes: { uri: string }[] };
-	categories: { nodes: { uri: string }[] };
-}
-
-/** One page of posts/pages with cursor info */
-interface UriPageResponse {
-	nodes: { uri: string }[];
+/** One page of a cursor-paginated connection */
+interface ConnectionPage<N> {
+	nodes: N[];
 	pageInfo: { hasNextPage: boolean; endCursor: string | null };
 }
 
@@ -926,25 +920,69 @@ export interface TaxonomyEntry {
 	count?: number | null;
 }
 
-const TAXONOMY_SLUGS_CACHE_KEY = "taxonomy-slugs";
+/**
+ * WPGraphQL caps `first` at 100 per request and defaults to 10 when it is
+ * omitted, so every "fetch everything" query has to walk the cursor.
+ */
+const CONNECTION_PAGE_SIZE = 100;
+
+/** Only terms that have at least one post, so no empty archive pages are built */
+const NON_EMPTY_TERMS = "where: { hideEmpty: true }";
+
+/**
+ * Fetch every node of a root connection (posts, pages, tags, categories) by
+ * following `pageInfo.endCursor` until `hasNextPage` is false.
+ */
+async function fetchAllNodes<N>(
+	field: "posts" | "pages" | "tags" | "categories",
+	selection: string,
+	cacheKeyPrefix: string,
+	args: string = "",
+): Promise<N[]> {
+	const query = `query FetchAll_${field}($after: String) {
+      ${field}(first: ${CONNECTION_PAGE_SIZE}, after: $after${args ? `, ${args}` : ""}) {
+        nodes { ${selection} }
+        pageInfo { hasNextPage endCursor }
+      }
+    }`;
+	const nodes: N[] = [];
+	let after: string | null = null;
+	do {
+		const data: Record<string, ConnectionPage<N>> = await executeQuery(
+			query,
+			{ after },
+			`${cacheKeyPrefix}-${after ?? "initial"}`,
+		);
+		const page = data[field];
+		nodes.push(...page.nodes);
+		after = page.pageInfo.hasNextPage ? page.pageInfo.endCursor : null;
+	} while (after !== null);
+	return nodes;
+}
+
+type TermSlugNode = { slug: string; count: number | null };
 
 export async function getTopLevelTaxonomies(): Promise<TaxonomyEntry[]> {
 	try {
-		const query = `query GetTopLevelTaxonomies {
-      categories(first: 1000) { nodes { slug count } }
-      tags(first: 1000) { nodes { slug count } }
-    }`;
-		const data = await executeQuery<{
-			categories: { nodes: { slug: string; count: number | null }[] };
-			tags: { nodes: { slug: string; count: number | null }[] };
-		}>(query, {}, TAXONOMY_SLUGS_CACHE_KEY);
+		const categories = await fetchAllNodes<TermSlugNode>(
+			"categories",
+			"slug count",
+			"taxonomy-slugs-categories",
+			NON_EMPTY_TERMS,
+		);
+		const tags = await fetchAllNodes<TermSlugNode>(
+			"tags",
+			"slug count",
+			"taxonomy-slugs-tags",
+			NON_EMPTY_TERMS,
+		);
 
-		const fromCategories: TaxonomyEntry[] = data.categories.nodes.map((c) => ({
+		const fromCategories: TaxonomyEntry[] = categories.map((c) => ({
 			slug: c.slug,
 			typename: "Category" as const,
 			count: c.count,
 		}));
-		const fromTags: TaxonomyEntry[] = data.tags.nodes.map((t) => ({
+		const fromTags: TaxonomyEntry[] = tags.map((t) => ({
 			slug: t.slug,
 			typename: "Tag" as const,
 			count: t.count,
@@ -956,7 +994,6 @@ export async function getTopLevelTaxonomies(): Promise<TaxonomyEntry[]> {
 	}
 }
 
-const ALL_URIS_PAGE_SIZE = 100;
 const ALL_URIS_MERGED_CACHE_KEY = "all-uris-merged";
 
 function uriNodeToParams(node: { uri: string }): UriParams {
@@ -967,7 +1004,8 @@ function uriNodeToParams(node: { uri: string }): UriParams {
 
 /**
  * Get all URIs from WordPress for static path generation.
- * Uses cursor-based pagination for posts and pages so sites with >1000 items are fully covered.
+ * Every connection is cursor-paginated, so sites with more than 100 posts,
+ * pages, tags or categories are fully covered.
  */
 export async function getAllUris(): Promise<UriParams[]> {
 	try {
@@ -980,62 +1018,33 @@ export async function getAllUris(): Promise<UriParams[]> {
 			}
 		}
 
-		const termsCategoriesQuery = `query GetTermsCategoriesUris {
-      terms { nodes { uri } }
-      categories { nodes { uri } }
-    }`;
-		const termsCategories = await executeQuery<TermsCategoriesUrisResponse>(
-			termsCategoriesQuery,
-			{},
-			"all-uris-terms-categories",
-			false,
+		type UriNode = { uri: string };
+		const categoryNodes = await fetchAllNodes<UriNode>(
+			"categories",
+			"uri",
+			"all-uris-categories",
+			NON_EMPTY_TERMS,
+		);
+		const tagNodes = await fetchAllNodes<UriNode>(
+			"tags",
+			"uri",
+			"all-uris-tags",
+			NON_EMPTY_TERMS,
+		);
+		const postNodes = await fetchAllNodes<UriNode>(
+			"posts",
+			"uri",
+			"all-uris-posts",
+		);
+		const pageNodes = await fetchAllNodes<UriNode>(
+			"pages",
+			"uri",
+			"all-uris-pages",
 		);
 
-		const postsPageQuery = `query GetPostsUrisPage($after: String) {
-      posts(first: ${ALL_URIS_PAGE_SIZE}, after: $after) {
-        nodes { uri }
-        pageInfo { hasNextPage endCursor }
-      }
-    }`;
-		const postNodes: { uri: string }[] = [];
-		let postsAfter: string | null = null;
-		do {
-			const postsData = await executeQuery<{ posts: UriPageResponse }>(
-				postsPageQuery,
-				{ after: postsAfter },
-				`all-uris-posts-${postsAfter ?? "initial"}`,
-				false,
-			);
-			postNodes.push(...postsData.posts.nodes);
-			postsAfter = postsData.posts.pageInfo.hasNextPage
-				? postsData.posts.pageInfo.endCursor
-				: null;
-		} while (postsAfter !== null);
-
-		const pagesPageQuery = `query GetPagesUrisPage($after: String) {
-      pages(first: ${ALL_URIS_PAGE_SIZE}, after: $after) {
-        nodes { uri }
-        pageInfo { hasNextPage endCursor }
-      }
-    }`;
-		const pageNodes: { uri: string }[] = [];
-		let pagesAfter: string | null = null;
-		do {
-			const pagesData = await executeQuery<{ pages: UriPageResponse }>(
-				pagesPageQuery,
-				{ after: pagesAfter },
-				`all-uris-pages-${pagesAfter ?? "initial"}`,
-				false,
-			);
-			pageNodes.push(...pagesData.pages.nodes);
-			pagesAfter = pagesData.pages.pageInfo.hasNextPage
-				? pagesData.pages.pageInfo.endCursor
-				: null;
-		} while (pagesAfter !== null);
-
-		const allNodes: { uri: string }[] = [
-			...termsCategories.terms.nodes,
-			...termsCategories.categories.nodes,
+		const allNodes: UriNode[] = [
+			...categoryNodes,
+			...tagNodes,
 			...postNodes,
 			...pageNodes,
 		];
