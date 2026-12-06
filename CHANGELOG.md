@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-06
+
+Sixteen bug fixes found in a full audit of the site, most of them visible to
+visitors or search engines, plus type checking, tests that exercise real code,
+and every dependency on its latest version (Node 26, Vitest 5, Stylelint 18).
+
+### Added
+
+- `lang` and `contentLang` settings in `src/content/config/seo.md`. Posts are marked with the language they are written in (`hr`) while the site chrome stays `en`
+- `npm run typecheck` (`astro check` on Astro's strict preset, zero errors) and `npm run format:check`
+- `npm run check:dist` — a smoke test over the built site for broken internal links and images, pages without exactly one `<h1>` and `<main>`, duplicate routes, and sitemap entries with no page
+- CI runs the format check, the type check and the dist smoke test
+- Tests that exercise real code: the GraphQL client against a mocked fetch, the pagination helpers, and `Pagination.astro` / `Header.astro` rendered through Astro's container API
+- `@vitest/coverage-v8`, so `npm run test:coverage` works
+
 ### Changed
 
 - Open Sans and Lora are self-hosted through Astro's fonts API instead of a render-blocking CSS `@import` from Google Fonts
@@ -59,15 +74,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 
 - `npm audit` reports 0 vulnerabilities, down from 45. Most were cleared by the upgrades themselves; the rest by three `overrides` for transitive dependencies of `@astrojs/netlify` that have no patched release in the range it asks for: `tar` `^8.1.3`, and `minimatch` `^11.0.10` / `glob` `^14.0.7` scoped to `@netlify/zip-it-and-ship-it` and `readdir-glob`
-
-### Added
-
-- `lang` and `contentLang` settings in `src/content/config/seo.md`. Posts are marked with the language they are written in (`hr`) while the site chrome stays `en`
-- `npm run typecheck` (`astro check` on Astro's strict preset, zero errors) and `npm run format:check`
-- `npm run check:dist` — a smoke test over the built site for broken internal links and images, pages without exactly one `<h1>` and `<main>`, duplicate routes, and sitemap entries with no page
-- CI runs the format check, the type check and the dist smoke test
-- Tests that exercise real code: the GraphQL client against a mocked fetch, the pagination helpers, and `Pagination.astro` / `Header.astro` rendered through Astro's container API
-- `@vitest/coverage-v8`, so `npm run test:coverage` works
 
 ## [1.5.0] - 2026-08-10
 
@@ -292,7 +298,8 @@ client-side routing, and a rebuilt CI security gate.
 - Updated CSS color syntax to modern format
 - Switched logo from PNG to SVG
 
-[unreleased]: https://github.com/mladimatija/wp-graphql-astro/compare/v1.5.0...HEAD
+[unreleased]: https://github.com/mladimatija/wp-graphql-astro/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/mladimatija/wp-graphql-astro/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/mladimatija/wp-graphql-astro/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/mladimatija/wp-graphql-astro/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/mladimatija/wp-graphql-astro/compare/v1.2.0...v1.3.0
