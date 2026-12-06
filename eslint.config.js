@@ -89,6 +89,13 @@ export default [
 			},
 		},
 	},
+	{
+		name: "service-worker",
+		files: ["src/service-worker.js"],
+		languageOptions: {
+			globals: globals.serviceworker,
+		},
+	},
 	// Astro files: eslint-plugin-astro's recommended config registers the
 	// plugin, the parser and the processor for client-side scripts
 	...astroPlugin.configs.recommended,

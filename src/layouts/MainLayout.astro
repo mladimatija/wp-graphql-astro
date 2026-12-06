@@ -275,8 +275,9 @@ const mediaOrigin = URL.canParse(apiUrl) ? new URL(apiUrl).origin : null;
 				pageLoader()?.classList.remove("active");
 			});
 
-			// Register service worker for PWA functionality
-			if ("serviceWorker" in navigator) {
+			// Register the service worker in production only: in dev it would cache
+			// Vite's modules and serve stale code.
+			if (import.meta.env.PROD && "serviceWorker" in navigator) {
 				window.addEventListener("load", () => {
 					navigator.serviceWorker
 						.register("/service-worker.js")

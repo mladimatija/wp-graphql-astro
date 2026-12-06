@@ -1,8 +1,15 @@
-import "dotenv/config";
 import { defineConfig, fontProviders } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import netlify from "@astrojs/netlify";
 import tailwindcss from "@tailwindcss/vite";
+
+// Astro loads .env for the app, but not for this file. Node can read it itself;
+// in CI and on Netlify there is no .env and the real environment is used.
+try {
+	process.loadEnvFile();
+} catch {
+	// No .env file
+}
 
 // https://astro.build/config
 // Fallback for CI when PUBLIC_SITE_URL is not set (e.g. forks, PRs)
