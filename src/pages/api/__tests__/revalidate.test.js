@@ -123,6 +123,67 @@ describe("Revalidate API", () => {
 		expect(data.results[0].path).toBe("/contact");
 	});
 
+	it("POST returns 400 when the body is not JSON", async () => {
+		const request = new Request("http://localhost/api/revalidate", {
+			method: "POST",
+			headers: { "x-revalidate-token": TOKEN },
+			body: "not json",
+		});
+		const response = await POST({ request });
+
+		expect(response.status).toBe(400);
+	});
+
+	it("POST ignores paths that are not strings", async () => {
+		const request = new Request("http://localhost/api/revalidate", {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				"x-revalidate-token": TOKEN,
+			},
+			body: JSON.stringify({ paths: [42, null, "about"] }),
+		});
+		const response = await POST({ request });
+
+		expect(response.status).toBe(200);
+		const data = await response.json();
+		expect(data.results).toEqual([{ path: "/about", success: true }]);
+	});
+
+	it("POST rate-limits failed token attempts, not only successful calls", async () => {
+		const attempt = () =>
+			POST({
+				request: new Request("http://localhost/api/revalidate", {
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json",
+						"x-revalidate-token": "wrong-guess",
+						"x-nf-client-connection-ip": "203.0.113.7",
+					},
+					body: JSON.stringify({ paths: ["/"] }),
+				}),
+			});
+
+		for (let i = 0; i < 10; i++) {
+			expect((await attempt()).status).toBe(401);
+		}
+		expect((await attempt()).status).toBe(429);
+
+		// Another client is unaffected
+		const other = await POST({
+			request: new Request("http://localhost/api/revalidate", {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+					"x-revalidate-token": TOKEN,
+					"x-nf-client-connection-ip": "203.0.113.8",
+				},
+				body: JSON.stringify({ paths: ["/"] }),
+			}),
+		});
+		expect(other.status).toBe(200);
+	});
+
 	it("GET returns 405 with usage message", async () => {
 		const response = await GET();
 
