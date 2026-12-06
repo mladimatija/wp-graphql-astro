@@ -200,99 +200,68 @@ export default function DarkMode(): React.ReactElement | null {
 		// Start observing the body element for class changes
 		bodyObserver.observe(document.body, { attributes: true });
 
-		// If system prefers dark, activate dark mode automatically
-		if (systemPrefersDark) {
-			// First let's check if it's not already activated
-			if (!document.body.classList.contains("darkmode--activated")) {
-				darkmode.toggle();
-			}
+		// The library itself starts in dark mode when the OS prefers it and the
+		// visitor has not chosen otherwise (autoMatchOsTheme), and restores a saved
+		// choice. The toggle is always shown, so someone on a dark OS can still
+		// pick the light theme and have that choice respected on the next page.
+		darkmode.showWidget();
 
-			// Hide the toggle button if system prefers dark
-			setTimeout(() => {
-				const darkmodeToggle = document.querySelector(
-					".darkmode-toggle",
-				) as HTMLElement | null;
-				if (darkmodeToggle) {
-					darkmodeToggle.style.display = "none";
-				}
-			}, 100);
-		} else {
-			// Only show widget if system is not already in dark mode
-			darkmode.showWidget();
+		// Apply the fix immediately in case the page loads with dark mode inactive
+		fixDarkModeLayer();
 
-			// Apply the fix immediately in case the page loads with dark mode inactive
-			fixDarkModeLayer();
-
-			// Find the darkmode toggle button and enhance it for accessibility
-			setTimeout(() => {
-				const darkmodeToggle = document.querySelector(
-					".darkmode-toggle",
-				) as HTMLElement | null;
-				if (darkmodeToggle) {
-					// Add proper accessibility attributes
-					darkmodeToggle.setAttribute("role", "switch");
-					darkmodeToggle.setAttribute(
-						"aria-checked",
-						document.body.classList.contains("darkmode--activated")
-							? "true"
-							: "false",
-					);
-					darkmodeToggle.setAttribute("aria-label", "Toggle dark mode");
-					darkmodeToggle.setAttribute("tabindex", "0");
-
-					// Add keyboard support
-					darkmodeToggle.addEventListener("keydown", (e: KeyboardEvent) => {
-						if (e.key === "Enter" || e.key === " ") {
-							e.preventDefault();
-							darkmodeToggle.click();
-
-							// Update ARIA state and fix dark mode layer
-							setTimeout(() => {
-								const isDarkMode = document.body.classList.contains(
-									"darkmode--activated",
-								);
-								darkmodeToggle.setAttribute(
-									"aria-checked",
-									isDarkMode ? "true" : "false",
-								);
-								fixDarkModeLayer();
-
-								// Announce to screen readers using A11yManager
-								if (window.a11yManager) {
-									window.a11yManager.announce(
-										isDarkMode ? "Dark mode enabled" : "Light mode enabled",
-									);
-								}
-							}, 50);
-						}
-					});
-				}
-			}, 100);
-		}
-
-		// Listen for changes to system preferences
-		const handlePreferenceChange = (e: MediaQueryListEvent) => {
-			setPrefersColorScheme(e.matches ? "dark" : "light");
+		// Find the darkmode toggle button and enhance it for accessibility
+		setTimeout(() => {
 			const darkmodeToggle = document.querySelector(
 				".darkmode-toggle",
 			) as HTMLElement | null;
+			if (darkmodeToggle) {
+				// Add proper accessibility attributes
+				darkmodeToggle.setAttribute("role", "switch");
+				darkmodeToggle.setAttribute(
+					"aria-checked",
+					document.body.classList.contains("darkmode--activated")
+						? "true"
+						: "false",
+				);
+				darkmodeToggle.setAttribute("aria-label", "Toggle dark mode");
+				darkmodeToggle.setAttribute("tabindex", "0");
 
-			if (e.matches) {
-				// System switched to dark mode - hide toggle and ensure dark mode is activated
-				if (!document.body.classList.contains("darkmode--activated")) {
-					darkmode.toggle();
-				}
-				if (darkmodeToggle) {
-					darkmodeToggle.style.display = "none";
-				}
-			} else {
-				// System switched to light mode - show toggle
-				if (darkmodeToggle) {
-					darkmodeToggle.style.display = "";
-				}
-				// Fix dark mode layer when system preference changes to light
-				fixDarkModeLayer();
+				// Add keyboard support
+				darkmodeToggle.addEventListener("keydown", (e: KeyboardEvent) => {
+					if (e.key === "Enter" || e.key === " ") {
+						e.preventDefault();
+						darkmodeToggle.click();
+
+						// Update ARIA state and fix dark mode layer
+						setTimeout(() => {
+							const isDarkMode = document.body.classList.contains(
+								"darkmode--activated",
+							);
+							darkmodeToggle.setAttribute(
+								"aria-checked",
+								isDarkMode ? "true" : "false",
+							);
+							fixDarkModeLayer();
+
+							// Announce to screen readers using A11yManager
+							if (window.a11yManager) {
+								window.a11yManager.announce(
+									isDarkMode ? "Dark mode enabled" : "Light mode enabled",
+								);
+							}
+						}, 50);
+					}
+				});
 			}
+		}, 100);
+
+		// Follow the OS when its preference changes while the page is open
+		const handlePreferenceChange = (e: MediaQueryListEvent) => {
+			setPrefersColorScheme(e.matches ? "dark" : "light");
+			if (e.matches !== darkmode.isActivated()) {
+				darkmode.toggle();
+			}
+			fixDarkModeLayer();
 		};
 
 		prefersColorSchemeQuery.addEventListener("change", handlePreferenceChange);
