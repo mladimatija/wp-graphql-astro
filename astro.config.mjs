@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { defineConfig } from "astro/config";
+import { defineConfig, fontProviders } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import react from "@astrojs/react";
 import netlify from "@astrojs/netlify";
@@ -29,6 +29,30 @@ export default defineConfig({
 			},
 		},
 	},
+	// Downloaded at build time and served from this site, so pages need no
+	// render-blocking request to Google Fonts. Both are variable fonts, so one
+	// file per style and subset covers the whole weight range. `latin-ext` is
+	// needed for Croatian (č, ć, đ, š, ž).
+	fonts: [
+		{
+			provider: fontProviders.google(),
+			name: "Open Sans",
+			cssVariable: "--font-open-sans",
+			weights: ["300 700"],
+			styles: ["normal", "italic"],
+			subsets: ["latin", "latin-ext"],
+			fallbacks: ["-apple-system", "Segoe UI", "Roboto", "Arial", "sans-serif"],
+		},
+		{
+			provider: fontProviders.google(),
+			name: "Lora",
+			cssVariable: "--font-lora",
+			weights: ["400 700"],
+			styles: ["normal", "italic"],
+			subsets: ["latin", "latin-ext"],
+			fallbacks: ["Georgia", "Times New Roman", "serif"],
+		},
+	],
 	image: {
 		domains: [],
 		remotePatterns: [{ protocol: "https" }],

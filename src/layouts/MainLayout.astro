@@ -22,6 +22,7 @@ interface Props {
 import { SEO } from "astro-seo";
 import { stripHtml } from "string-strip-html";
 import { ClientRouter } from "astro:transitions";
+import { Font } from "astro:assets";
 
 import "../styles/styles.css";
 import Header from "../components/Header.astro";
@@ -80,8 +81,17 @@ const mediaOrigin = new URL(import.meta.env.WORDPRESS_API_URL).origin;
 
 		<!-- Preload critical assets -->
 		<link rel="preconnect" href={mediaOrigin} />
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+		<!-- Self-hosted fonts (configured in astro.config.mjs). Only the upright
+		     UI face is preloaded; the rest load when first used. -->
+		<Font
+			cssVariable="--font-open-sans"
+			preload={[
+				{ style: "normal", subset: "latin" },
+				{ style: "normal", subset: "latin-ext" },
+			]}
+		/>
+		<Font cssVariable="--font-lora" />
 
 		<!-- PWA support with manifest -->
 		<link rel="manifest" href="/manifest.json" />
