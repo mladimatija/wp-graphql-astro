@@ -3,10 +3,7 @@ title: About Us (Local)
 description: About our team and mission from local content
 publishDate: 2024-03-04
 updatedDate: 2024-03-04
-heroImage: /images/about-hero.webp
 ---
-
-# About
 
 This is a hybrid content page managed locally through Astro Content Collections rather than WordPress. This approach allows for:
 
