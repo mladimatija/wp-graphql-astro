@@ -134,7 +134,7 @@ defaultTitle: "WP GraphQL Astro"
 titleTemplate: "%s | WP GraphQL Astro"
 description: "A modern headless WordPress implementation using Astro and GraphQL"
 siteUrl: "https://wp-graphql-astro.netlify.app"
-ogImage: "/images/og-image.jpg"
+ogImage: "/og-image.png"
 xHandle: "@wpgraphql"
 xCardType: "summary_large_image"
 showFeaturedImages: true
@@ -144,17 +144,17 @@ showFeaturedImagesOnPostCard: true
 
 ### Available Configuration Options
 
-| Option                         | Type    | Description                                |
-| ------------------------------ | ------- | ------------------------------------------ |
-| `defaultTitle`                 | string  | Default page title                         |
-| `titleTemplate`                | string  | Format for page titles                     |
-| `description`                  | string  | Default meta description                   |
-| `siteUrl`                      | string  | Base URL of the website                    |
-| `ogImage`                      | string  | Default Open Graph image                   |
-| `xHandle`                      | string  | X handle for cards                         |
-| `xCardType`                    | string  | X card format                              |
-| `showFeaturedImages`           | boolean | Show featured images on single posts/pages |
-| `showFeaturedImagesOnPostCard` | boolean | Show featured images on post listings      |
+| Option                         | Type    | Description                                                                          |
+| ------------------------------ | ------- | ------------------------------------------------------------------------------------ |
+| `defaultTitle`                 | string  | Default page title                                                                   |
+| `titleTemplate`                | string  | Format for page titles                                                               |
+| `description`                  | string  | Default meta description                                                             |
+| `siteUrl`                      | string  | Base URL of the website                                                              |
+| `ogImage`                      | string  | Social preview image for pages without a featured image (a raster file in `public/`) |
+| `xHandle`                      | string  | X handle for cards                                                                   |
+| `xCardType`                    | string  | X card format                                                                        |
+| `showFeaturedImages`           | boolean | Show featured images on single posts/pages                                           |
+| `showFeaturedImagesOnPostCard` | boolean | Show featured images on post listings                                                |
 
 ## Pagination
 

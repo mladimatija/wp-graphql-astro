@@ -3,7 +3,7 @@ defaultTitle: "WP GraphQL Astro"
 titleTemplate: "%s | WP GraphQL Astro"
 description: "A modern headless WordPress implementation using Astro and GraphQL"
 siteUrl: "https://example.org"
-ogImage: "/images/og-image.jpg"
+ogImage: "/og-image.png"
 xHandle: "@example"
 xCardType: "summary_large_image"
 showFeaturedImages: true

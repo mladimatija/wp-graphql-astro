@@ -30,6 +30,7 @@ import A11yManager from "../components/A11yManager.astro";
 import DarkMode from "../components/react/DarkMode";
 import WebVitalsMonitor from "../components/react/WebVitalsMonitor";
 import { settingsQuery, navQuery } from "../lib/api";
+import { getSiteConfig } from "../lib/content";
 
 // Prefetch site settings and nav so we can show offline/fallback banner when needed
 const settingsResult = await settingsQuery();
@@ -49,7 +50,18 @@ const {
 const cleanDescription =
 	(description && stripHtml(description).result) || generalSettings.description;
 const generatedTitle = `${title ? title + " | " : ""}${generalSettings.title}`;
-const metaImage = node?.featuredImage?.node?.mediaItemUrl || "/favicon.svg";
+
+// Social scrapers need an absolute URL to a raster image, so fall back to the
+// configured default rather than the SVG favicon, and resolve it against the
+// site URL.
+const siteConfig = await getSiteConfig();
+const metaImage = new URL(
+	node?.featuredImage?.node?.mediaItemUrl ||
+		siteConfig?.data.ogImage ||
+		"/og-image.png",
+	Astro.site ?? Astro.url,
+).href;
+const xUser = import.meta.env.PUBLIC_X_SHARE_USER;
 ---
 
 <html lang="en" transition:animate="none">
@@ -91,7 +103,7 @@ const metaImage = node?.featuredImage?.node?.mediaItemUrl || "/favicon.svg";
 			openGraph={{
 				basic: {
 					title: generatedTitle,
-					type: "website",
+					type: node?.__typename === "Post" ? "article" : "website",
 					image: metaImage,
 				},
 				image: {
@@ -100,7 +112,7 @@ const metaImage = node?.featuredImage?.node?.mediaItemUrl || "/favicon.svg";
 				},
 			}}
 			twitter={{
-				creator: `@${import.meta.env.PUBLIC_X_SHARE_USER}`,
+				...(xUser && { creator: `@${xUser}` }),
 				card: "summary_large_image",
 			}}
 			extend={{
