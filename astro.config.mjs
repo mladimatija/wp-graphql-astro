@@ -27,8 +27,10 @@ export default defineConfig({
 			noExternal: ["react-icons"],
 		},
 		// Optimize CSS
-		css: {
-			devSourcemap: true,
+		dev: {
+			sourcemap: {
+				css: true,
+			},
 		},
 	},
 	image: {

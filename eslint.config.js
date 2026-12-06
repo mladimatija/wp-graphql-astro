@@ -89,13 +89,12 @@ export default [
 			},
 		},
 	},
-	// Astro files: use eslint-plugin-astro parser and rules
+	// Astro files: eslint-plugin-astro's recommended config registers the
+	// plugin, the parser and the processor for client-side scripts
+	...astroPlugin.configs.recommended,
 	{
 		name: "astro",
 		files: ["**/*.astro"],
-		plugins: {
-			astro: astroPlugin,
-		},
 		languageOptions: {
 			globals: {
 				// Add custom globals that might be missing from predefined lists
@@ -129,12 +128,6 @@ export default [
 					return acc;
 				}, {}),
 			},
-			parser: astroPlugin.parser,
-			parserOptions: {
-				parser: "@typescript-eslint/parser",
-				extraFileExtensions: [".astro"],
-				sourceType: "module",
-			},
 		},
 		rules: {
 			// These rules are specific to .astro files
@@ -142,11 +135,6 @@ export default [
 			"@typescript-eslint/no-unused-vars": "off",
 			"no-undef": "off", // Astro has various globals that ESLint doesn't know about
 			"import/no-unresolved": "off", // Astro imports are handled differently
-
-			// Ensure astro-specific rules are enabled
-			"astro/no-conflict-set-directives": "error",
-			"astro/no-unused-define-vars-in-style": "error",
-			"astro/valid-compile": "error",
 		},
 	},
 ];
