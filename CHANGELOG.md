@@ -7,6 +7,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-06
+
+Categories and tags on posts, a generated social preview image for every post
+and lazily loaded comments, on top of a cleanup that removes React, the three
+post-build scripts and eleven dependencies.
+
+### Added
+
+- Categories in every post's meta line and tags at the end of each post, both linking to their archive pages. Nothing in the UI linked to an archive before
+- A 1200×630 social preview image per post at `/og/<slug>.jpg`: the featured image (WordPress's "large" size) with the title, site name and date over it, or the same card on a plain background. Posts previously advertised the multi-megabyte original as `og:image`
+- PNG app icons (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`), generated from the logo and listed in the manifest
+- `ThemeToggle.astro`, a `<button role="switch">` for dark mode
+- Tests for the social image renderer and for `PostMeta.astro` / `PostTags.astro`
+
+### Changed
+
+- Disqus loads only when the comment section is about to scroll into view, instead of on every post view
+- Dark mode is a `data-theme` attribute on `<html>`, set before first paint by an inline script and re-applied on client-side navigation. A preference saved by `darkmode-js` is still honoured, and Tailwind's `dark:` variant follows the toggle
+- The web manifest, service worker and offline page are prerendered Astro routes (`manifest.json.ts`, `service-worker.js.ts`, `offline.astro`); `npm run build` is now just `astro build`
+- The service worker is about 110 lines instead of 535: pages are network-first with a cached or offline fallback, hashed `/_astro/` files are cache-first, other same-origin GETs are stale-while-revalidate. Non-GET requests are no longer intercepted, each build gets its own cache version, and the worker is registered in production only
+- The offline page lives at `/offline/` and takes its title from the WordPress settings
+- The Web Vitals development panel is an Astro component and sits in the bottom-left corner, clear of the theme toggle
+- The post field list is one GraphQL fragment shared by `getPosts`, `getPostsByTerm` and `getNodeByURI`
+- The clock icon in the post meta line is an inline SVG
+- `astro.config.mjs` reads `.env` with Node's `process.loadEnvFile()`
+- `src/content/config/seo.md` is a committed config file rather than generated output
+
+### Removed
+
+- React: `@astrojs/react`, `react`, `react-dom`, `@types/react`, `@types/react-dom`. The site ships no framework runtime
+- `darkmode-js` and its 316-line wrapper component
+- The four `@fortawesome/*` packages, used for a single icon
+- `fix-manifest.js`, `src/scripts/generate-service-worker.js`, `src/scripts/process-templates.js`, `src/templates/`, and `src/lib/constants.js` / `constants.json`
+- `dotenv`
+- The `/api/manifest.json` redirect function and the `build:branding`, `fix-manifest`, `generate-sw`, `predev` and `prepreview` scripts
+- Push-notification handlers and the manifest redirect map from the service worker; nothing used them
+- Screenshot entries in the manifest, which pointed at unrelated images with made-up sizes
+
 ## [1.6.0] - 2026-12-06
 
 Sixteen bug fixes found in a full audit of the site, most of them visible to
@@ -298,7 +336,8 @@ client-side routing, and a rebuilt CI security gate.
 - Updated CSS color syntax to modern format
 - Switched logo from PNG to SVG
 
-[unreleased]: https://github.com/mladimatija/wp-graphql-astro/compare/v1.6.0...HEAD
+[unreleased]: https://github.com/mladimatija/wp-graphql-astro/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/mladimatija/wp-graphql-astro/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/mladimatija/wp-graphql-astro/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/mladimatija/wp-graphql-astro/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/mladimatija/wp-graphql-astro/compare/v1.3.0...v1.4.0
