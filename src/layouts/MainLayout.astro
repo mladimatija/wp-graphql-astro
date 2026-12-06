@@ -201,7 +201,17 @@ const xUser = import.meta.env.PUBLIC_X_SHARE_USER;
 		<!-- Web Vitals monitoring component (conditionally rendered) -->
 		{showWebVitals && <WebVitalsMonitor client:idle showByDefault={false} />}
 
-		<!-- Register service worker, initialize Web Vitals, and handle page transitions -->
+		<!-- Report Core Web Vitals. Bundled, so it runs once per full page load;
+		     web-vitals itself follows client-side navigations (reportSoftNavs). -->
+		<script>
+			// Statically replaced at build time, so the web-vitals chunk is not even
+			// emitted for a production site without an analytics endpoint.
+			if (import.meta.env.PUBLIC_ANALYTICS_ENDPOINT || import.meta.env.DEV) {
+				import("../lib/webVitals").then(({ initWebVitals }) => initWebVitals());
+			}
+		</script>
+
+		<!-- Register service worker and handle page transitions -->
 		<script
 			client:load
 			define:vars={{
