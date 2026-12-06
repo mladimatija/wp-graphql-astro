@@ -1,10 +1,4 @@
-/**
- * View Transitions API Support
- *
- * These styles support the View Transitions API and ensure that the pseudo-classes
- * :view-transition-group, :view-transition-old, and :view-transition-new
- * are properly recognized and styled.
- */
+/* View Transitions API styles */
 
 /* Base transition styles */
 ::view-transition-group(*) {

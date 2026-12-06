@@ -1,5 +1,5 @@
 /**
- * Pagination helpers shared by the homepage and the category/tag archives.
+ * Pagination helpers shared by the writing archive and the category/tag archives.
  */
 
 /** Number of pages needed for `totalItems`; never less than 1. */

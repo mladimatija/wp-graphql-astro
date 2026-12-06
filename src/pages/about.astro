@@ -1,0 +1,67 @@
+---
+/** Text and photo from the WordPress page at /about/; layout from this repo. */
+import MainLayout from "../layouts/MainLayout.astro";
+import WordPressProse from "../components/WordPressProse.astro";
+import { getNodeByURI } from "../lib/api";
+
+const { nodeByUri: node } = await getNodeByURI("/about/");
+const page = node?.__typename === "Page" ? node : null;
+const title = page?.title ?? "About me";
+---
+
+<MainLayout
+	title={title}
+	description="Matija Culjak is a senior frontend engineer based in Tokyo. Who he is, what he works on and where to find him."
+>
+	<section class="intro page-head">
+		<h1>{title}</h1>
+	</section>
+
+	<section class="block" aria-labelledby="short-heading">
+		<h2 class="block-label" id="short-heading">
+			In short
+		</h2>
+		<dl class="facts facts-text">
+			<div>
+				<dt>Role</dt>
+				<dd>Senior frontend engineer</dd>
+			</div>
+			<div>
+				<dt>Based in</dt>
+				<dd>Tokyo, Japan</dd>
+			</div>
+			<div>
+				<dt>Off screen</dt>
+				<dd>Trail running, cycling, the gym</dd>
+			</div>
+		</dl>
+	</section>
+
+	<section class="block" aria-labelledby="long-heading">
+		<h2 class="block-label" id="long-heading">
+			At length
+		</h2>
+		{page ? <WordPressProse html={page.content} /> : <p>Content not found.</p>}
+	</section>
+
+	<section class="block" aria-labelledby="elsewhere-heading">
+		<h2 class="block-label" id="elsewhere-heading">
+			Elsewhere
+		</h2>
+		<ul class="link-list">
+			<li>
+				<a href="https://github.com/mladimatija" rel="me">
+					GitHub
+				</a>
+			</li>
+			<li>
+				<a href="https://www.linkedin.com/in/matijaculjak" rel="me">
+					LinkedIn
+				</a>
+			</li>
+			<li>
+				<a href="/contact/">Send me a message</a>
+			</li>
+		</ul>
+	</section>
+</MainLayout>

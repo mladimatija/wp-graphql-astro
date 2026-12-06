@@ -1,0 +1,27 @@
+---
+/** The trail as a line with one stage marked. Decorative. */
+import { trailPercent } from "../lib/cldt";
+import { sectionAt } from "../lib/cldtRoute";
+
+interface Props {
+	/** Kilometre marks where the stage starts and ends */
+	km: [number, number];
+	/** Also tint the part already walked before this stage */
+	showWalked?: boolean;
+}
+
+const { km, showWalked = false } = Astro.props;
+const from = trailPercent(km[0]);
+const to = trailPercent(km[1]);
+const section = sectionAt(km[0]).name.toLowerCase();
+---
+
+<span
+	class:list={[
+		"trail-bar",
+		`section-${section}`,
+		{ "trail-bar-walked": showWalked },
+	]}
+	style={`--from: ${from.toFixed(2)}%; --to: ${to.toFixed(2)}%`}
+	aria-hidden="true"
+></span>

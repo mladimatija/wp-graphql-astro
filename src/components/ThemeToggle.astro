@@ -1,7 +1,6 @@
 ---
-// Light/dark switch. The theme itself is a `data-theme` attribute on <html>,
-// set before first paint by the inline script in MainLayout; the colours are
-// CSS custom properties overridden under `[data-theme="dark"]` in styles.css.
+// Light/dark switch. Changes and saves `data-theme`, which <ThemeScript /> sets
+// on load.
 ---
 
 <button
@@ -9,10 +8,15 @@
 	class="theme-toggle"
 	role="switch"
 	aria-checked="false"
-	aria-label="Dark mode"
 	data-theme-toggle
 >
-	<span aria-hidden="true">🌓</span>
+	Dark mode
+	<span class="state-off" aria-hidden="true">
+		: off
+	</span>
+	<span class="state-on" aria-hidden="true">
+		: on
+	</span>
 </button>
 
 <script>

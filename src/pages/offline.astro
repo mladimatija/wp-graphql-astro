@@ -16,11 +16,11 @@ const siteTitle = (await settingsQuery()).data.generalSettings.title;
 		<link rel="shortcut icon" href="/favicon.svg" type="image/svg+xml" />
 		<style is:inline>
 			:root {
-				--color-primary: #29aae1;
-				--color-text: #333;
-				--color-text-light: #666;
-				--color-background: #fff;
-				--color-border: #eaeaea;
+				--color-primary: #0f6e99;
+				--color-text: #192226;
+				--color-text-light: #5b666b;
+				--color-background: #fbfaf7;
+				--color-border: #dcd9d2;
 				--font-sans:
 					"Open Sans", -apple-system, blinkmacsystemfont, "Segoe UI", roboto,
 					helvetica, arial, sans-serif;
@@ -29,11 +29,11 @@ const siteTitle = (await settingsQuery()).data.generalSettings.title;
 
 			@media (prefers-color-scheme: dark) {
 				:root {
-					--color-primary: #4a76c4;
-					--color-text: #e5e5e5;
-					--color-text-light: #a0a0a0;
-					--color-background: #121212;
-					--color-border: #333;
+					--color-primary: #5cc3ee;
+					--color-text: #e6e9ea;
+					--color-text-light: #9aa5aa;
+					--color-background: #12181b;
+					--color-border: #2a3439;
 				}
 			}
 
@@ -111,7 +111,7 @@ const siteTitle = (await settingsQuery()).data.generalSettings.title;
 			.button {
 				display: inline-block;
 				background-color: var(--color-primary);
-				color: #fff;
+				color: var(--color-background);
 				padding: 0.75rem 1.5rem;
 				border-radius: 4px;
 				text-decoration: none;
@@ -238,9 +238,7 @@ const siteTitle = (await settingsQuery()).data.generalSettings.title;
 		</div>
 
 		<script is:inline>
-			// Fetch and display cached pages when offline
 			document.addEventListener("DOMContentLoaded", async () => {
-				// Check if we're in development mode
 				const isDev =
 					window.location.hostname === "localhost" ||
 					window.location.hostname === "127.0.0.1";
@@ -261,7 +259,6 @@ const siteTitle = (await settingsQuery()).data.generalSettings.title;
 						if (requests.length > 0) {
 							pagesList.innerHTML = "";
 
-							// Display cached URLs
 							requests
 								.filter(
 									(request) =>
@@ -271,11 +268,9 @@ const siteTitle = (await settingsQuery()).data.generalSettings.title;
 									const url = new URL(request.url);
 									let displayPath = url.pathname;
 
-									// Clean up the path for display
 									if (displayPath === "/") {
 										displayPath = "Home Page";
 									} else {
-										// Remove trailing slashes and make more readable
 										displayPath = displayPath
 											.replace(/\/$/, "")
 											.replace(/^\//, "");
@@ -300,14 +295,12 @@ const siteTitle = (await settingsQuery()).data.generalSettings.title;
 						pagesList.innerHTML = "<p>No cached content found.</p>";
 					}
 				} catch (error) {
-					// Only log errors in development mode
 					if (isDev) {
 						console.error("[ERROR] Error fetching cached pages:", error);
 					}
 					pagesList.innerHTML = "<p>Unable to load cached pages.</p>";
 				}
 
-				// Listen for online status changes
 				window.addEventListener("online", () => {
 					const button = document.querySelector(".button");
 					button.textContent = "Reload Page";

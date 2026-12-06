@@ -1,0 +1,185 @@
+/* Shared by every page: colour scheme, header, footer, theme switch. */
+@import "./variables.css";
+
+:root {
+	color-scheme: light dark;
+
+	--site-gutter: clamp(1.25rem, 5vw, 2.5rem);
+	--site-width: 60rem;
+
+	/* One timing for every hover effect on the site */
+	--hover-transition: var(--transition-duration-fast) ease;
+}
+
+/* Set by <ThemeScript />; without script the page follows the system */
+:root[data-theme="dark"] {
+	color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+	color-scheme: light;
+}
+
+.site-wrap {
+	box-sizing: border-box;
+	inline-size: 100%;
+	max-inline-size: var(--site-width);
+	margin-inline: auto;
+	padding-inline: var(--site-gutter);
+}
+
+/* Shown when WordPress could not be reached and stale data is on screen */
+.fallback-banner {
+	position: sticky;
+	inset-block-start: 0;
+	z-index: var(--z-index-sticky);
+	padding: 0.5rem 1rem;
+	background: var(--color-text);
+	color: var(--color-background);
+	font-size: var(--font-size-sm);
+	text-align: center;
+}
+
+.skip-link {
+	position: absolute;
+	inset-block-start: -4rem;
+	inset-inline-start: var(--site-gutter);
+	z-index: var(--z-index-fixed);
+	padding: 0.5rem 0.75rem;
+	background: var(--color-text);
+	color: var(--color-background);
+}
+
+.skip-link:focus {
+	inset-block-start: 0.5rem;
+	color: var(--color-background);
+}
+
+.site-header :focus-visible,
+.site-footer :focus-visible {
+	outline: 2px solid var(--color-focus);
+	outline-offset: 3px;
+	border-radius: 2px;
+}
+
+/* The links wrap under the name on narrow screens; no menu button */
+.site-header {
+	border-block-end: 1px solid var(--color-border);
+	font-family: var(--font-family-sans);
+	line-height: 1.55;
+}
+
+.site-header-inner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem 2rem;
+	padding-block: 1rem;
+}
+
+.site-header .brand {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.75rem;
+	color: var(--color-text);
+	font-weight: bold;
+	text-decoration: none;
+}
+
+.site-header .brand img {
+	display: block;
+	border-radius: 50%;
+
+	/* Keeps the black disc's edge visible on the dark background */
+	box-shadow: 0 0 0 1px var(--color-border);
+}
+
+.site-nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.site-nav a {
+	display: inline-block;
+	padding-block: 0.5rem;
+	color: var(--color-text);
+	text-decoration: none;
+	box-shadow: inset 0 -2px 0 transparent;
+	transition:
+		color var(--hover-transition),
+		box-shadow var(--hover-transition);
+}
+
+.site-nav a:hover,
+.site-nav a[aria-current] {
+	color: var(--color-link);
+	box-shadow: inset 0 -2px 0 currentcolor;
+}
+
+/* Footer */
+.site-footer {
+	margin-block-start: 3rem;
+	border-block-start: 1px solid var(--color-border);
+	color: var(--color-text-muted);
+	font-family: var(--font-family-sans);
+	font-size: var(--font-size-sm);
+	line-height: 1.55;
+}
+
+.site-footer-inner,
+.site-footer .footer-links {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 1.5rem;
+}
+
+.site-footer-inner {
+	justify-content: space-between;
+	padding-block: 1.5rem;
+}
+
+.site-footer p,
+.site-footer .footer-links {
+	margin: 0;
+	padding: 0;
+	color: inherit;
+	list-style: none;
+}
+
+.site-footer a,
+.site-footer .theme-toggle {
+	color: var(--color-link);
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+	transition: text-decoration-thickness var(--hover-transition);
+}
+
+.site-footer a:hover,
+.site-footer .theme-toggle:hover {
+	text-decoration-thickness: 2px;
+}
+
+.site-footer .theme-toggle {
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	cursor: pointer;
+}
+
+/* The switch spells out its state; show the half that applies */
+.theme-toggle .state-on,
+[data-theme="dark"] .theme-toggle .state-off {
+	display: none;
+}
+
+[data-theme="dark"] .theme-toggle .state-on {
+	display: inline;
+}

@@ -9,7 +9,7 @@ interface Props {
 	currentPage?: number;
 }
 
-import PostCard from "../PostCard.astro";
+import PostList from "../PostList.astro";
 import Pagination from "../Pagination.astro";
 import { getPostsByTerm, settingsQuery } from "../../lib/api";
 import { pageCount } from "../../lib/pagination";
@@ -27,16 +27,21 @@ const { posts } = await getPostsByTerm(
 const lastPage = pageCount(posts.pageInfo.total, postsPerPage);
 ---
 
-<div class="text-center">
-	<h1 class="mb-4">
-		{node.__typename}: {node.name}
-	</h1>
-</div>
+<section class="intro page-head">
+	<p class="eyebrow">{node.__typename}</p>
+	<h1>{node.name}</h1>
+</section>
 
-<div class="space-y-8">
-	{posts.edges.map((post, i) => (
-		<PostCard post={post.node} priority={i === 0} />
-	))}
-</div>
-
-<Pagination basePath={node.uri} currentPage={currentPage} lastPage={lastPage} />
+<section class="block" aria-labelledby="posts-heading">
+	<h2 class="block-label" id="posts-heading">
+		{posts.pageInfo.total} {posts.pageInfo.total === 1 ? "post" : "posts"}
+	</h2>
+	<div>
+		<PostList posts={posts.edges.map((edge) => edge.node)} />
+		<Pagination
+			basePath={node.uri}
+			currentPage={currentPage}
+			lastPage={lastPage}
+		/>
+	</div>
+</section>

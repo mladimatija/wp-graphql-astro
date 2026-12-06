@@ -7,7 +7,6 @@ ogImage: "/og-image.png"
 xHandle: "@example"
 xCardType: "summary_large_image"
 lang: "en"
-contentLang: "hr"
 showFeaturedImages: true
 showFeaturedImagesOnPostCard: false
 ---

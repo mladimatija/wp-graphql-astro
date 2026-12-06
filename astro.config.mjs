@@ -1,7 +1,6 @@
 import { defineConfig, fontProviders } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import netlify from "@astrojs/netlify";
-import tailwindcss from "@tailwindcss/vite";
 
 // Astro loads .env for the app, but not for this file. Node can read it itself;
 // in CI and on Netlify there is no .env and the real environment is used.
@@ -24,11 +23,9 @@ export default defineConfig({
 		}),
 	],
 	vite: {
-		plugins: [tailwindcss()],
 		build: {
 			chunkSizeWarningLimit: 1000,
 		},
-		// Optimize CSS
 		dev: {
 			sourcemap: {
 				css: true,
@@ -67,6 +64,7 @@ export default defineConfig({
 		},
 	},
 
-	// Add Netlify adapter for all environments
-	adapter: netlify(),
+	// Images are resized at build time (sharp) rather than by Netlify's image
+	// CDN, so the output is plain files that work on any host and offline.
+	adapter: netlify({ imageCDN: false }),
 });

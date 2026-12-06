@@ -101,7 +101,6 @@ export const POST: APIRoute = async ({ request }) => {
 			);
 		}
 
-		// Get the post/page path that needs revalidation
 		const candidates = Array.isArray(body?.paths)
 			? body.paths
 			: body?.path

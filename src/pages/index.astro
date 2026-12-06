@@ -1,26 +1,109 @@
 ---
-import PostCard from "../components/PostCard.astro";
+import { stripHtml } from "string-strip-html";
 import MainLayout from "../layouts/MainLayout.astro";
-import Pagination from "../components/Pagination.astro";
-import { getPosts, settingsQuery } from "../lib/api";
-import { pageCount } from "../lib/pagination";
+import ProjectList from "../components/ProjectList.astro";
+import TrailRuler from "../components/TrailRuler.astro";
+import { getPosts } from "../lib/api";
+import { projects, HOMEPAGE_PROJECT_COUNT } from "../lib/projects";
+import { guessPostLang } from "../lib/lang";
 
-// Use the same page size as /page/2/ etc. so the homepage and the rest of the
-// paginated archive line up.
-const { allSettings } = (await settingsQuery()).data;
-const postsPerPage = allSettings.readingSettingsPostsPerPage || 10;
-const data = await getPosts(postsPerPage);
+const { posts } = await getPosts(6);
+
+const featuredProjects = projects.slice(0, HOMEPAGE_PROJECT_COUNT);
+
+const latestPosts = posts.edges.map(({ node }) => ({
+	title: node.title,
+	uri: node.uri,
+	// WPGraphQL dates are "2019-11-04T10:12:00": the day is all the list needs
+	day: node.date.slice(0, 10),
+	lang: guessPostLang(`${node.title} ${stripHtml(node.content || "").result}`),
+}));
 ---
 
-<MainLayout>
-	<div class="space-y-8">
-		{data.posts.edges.map((post, i) => (
-			<PostCard post={post.node} priority={i === 0} />
-		))}
-	</div>
-	<Pagination
-		basePath="/"
-		currentPage={1}
-		lastPage={pageCount(data.posts.pageInfo.total, postsPerPage)}
-	/>
+<MainLayout description="Matija Culjak is a senior frontend engineer in Tokyo who builds small tools for trails, maps and sports watches.">
+	<section class="intro">
+		<h1>
+			Senior frontend engineer in Tokyo. I build small, honest tools for the
+			outdoors.
+		</h1>
+		<p>
+			I'm Matija. At work that means TypeScript, React, the build tooling
+			underneath them, and making sure pages still work in five years. Away from
+			it I'm on a trail, a bike or in the gym, and most of what I build starts
+			there: a map for a trail I walked, an export Strava doesn't offer, a watch
+			that talks to a treadmill.
+		</p>
+	</section>
+
+	<section class="block" aria-labelledby="projects-heading">
+		<h2 class="block-label" id="projects-heading">
+			Projects
+		</h2>
+		<div>
+			<ProjectList projects={featuredProjects} />
+			<p class="more">
+				<a href="/projects/">All projects</a>
+			</p>
+		</div>
+	</section>
+
+	<section class="block trail" aria-labelledby="trail-heading">
+		<h2 class="block-label" id="trail-heading">
+			The trail
+		</h2>
+		<div>
+			<dl class="facts">
+				<div>
+					<dt>Distance</dt>
+					<dd>2,194 km</dd>
+				</div>
+				<div>
+					<dt>Days</dt>
+					<dd>95</dd>
+				</div>
+				<div>
+					<dt>Year</dt>
+					<dd>2019</dd>
+				</div>
+			</dl>
+			<p>
+				In 2019 I walked the Croatian Long Distance Trail from Ilok to Prevlaka.
+				I kept a diary along the way, in Croatian, and later built the map I
+				wished I'd had with me.
+			</p>
+			<TrailRuler />
+			<p class="links">
+				<a href="/cldt/">Read the diary, stage by stage</a>
+				<a href="https://map.cldt.hr">Open the map</a>
+			</p>
+		</div>
+	</section>
+
+	<section class="block" aria-labelledby="writing-heading">
+		<h2 class="block-label" id="writing-heading">
+			Writing
+		</h2>
+		<div>
+			<ul class="posts">
+				{latestPosts.map((post) => (
+					<li>
+						<time datetime={post.day}>{post.day}</time>
+						<div>
+							<a href={post.uri} lang={post.lang} hreflang={post.lang}>
+								{post.title}
+							</a>
+							{post.lang === "hr" && (
+								<abbr class="lang-tag" title="Written in Croatian">
+									HR
+								</abbr>
+							)}
+						</div>
+					</li>
+				))}
+			</ul>
+			<p class="more">
+				<a href="/writing/">All writing</a>
+			</p>
+		</div>
+	</section>
 </MainLayout>

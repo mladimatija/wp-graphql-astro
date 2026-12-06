@@ -67,9 +67,8 @@ drop-in. Migrating it requires:
   `Failed to get Array length on NapiResolveOptions.alias`.
 - Renaming the rule prefix throughout `eslint.config.js` (`import/*` ->
   `import-x/*`).
-- Renaming two inline directives:
-  - `src/scripts/process-templates.js:17`
-  - `src/scripts/generate-service-worker.js:14`
+- Renaming the one inline directive, `import/extensions` in
+  `src/pages/service-worker.js.ts`.
 
 Worth doing eventually, but it is a separate migration and was not a
 prerequisite for ESLint 10.
@@ -132,7 +131,7 @@ CSS inside `.astro` files is linted by Stylelint via `lint:css`.
 Compliance was verified before migrating:
 
 - **Node**: requires `^20.19.0 || ^22.13.0 || >=24`. `package.json` declares
-  `>=24` and CI runs 25.x. Satisfied.
+  `^24.16.0 || >=26.3.0` and CI runs 26.x. Satisfied.
 - **eslintrc removed**: no `.eslintrc*` files exist; already on flat config.
 - **`eslint-env` comments now error**: none present in the codebase.
 - **Three rules added to `eslint:recommended`** — `no-unassigned-vars`,

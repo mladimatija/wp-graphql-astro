@@ -2,44 +2,125 @@
 // Development panel showing the page's Core Web Vitals. Rendered only when
 // MainLayout's `showWebVitals` is set (on by default in dev). Reporting to an
 // analytics endpoint is separate and is started by MainLayout.
-const muted =
-	"text-[var(--color-text-muted)] dark:text-[var(--color-gray-500)]";
 ---
 
-<div
-	class="fixed bottom-5 left-5 z-[9999] box-border bg-[var(--color-white)] text-left font-sans text-[var(--color-text)] dark:bg-[var(--color-surface-dark)] dark:text-[var(--color-white)]"
-	data-web-vitals
->
+<div class="web-vitals" data-web-vitals>
 	<button
 		type="button"
-		class="cursor-pointer rounded border border-[var(--color-border)] px-3 py-2 text-sm shadow-[0_2px_5px_var(--color-shadow-soft)] dark:border-[var(--color-surface-dark-muted)]"
+		class="wv-open"
 		aria-label="Show Web Vitals metrics"
 		data-wv-open
 	>
 		📊 Web Vitals
 	</button>
 
-	<div
-		class="w-80 overflow-hidden rounded-lg shadow-[0_4px_12px_var(--color-shadow-strong)]"
-		data-wv-panel
-		hidden
-	>
-		<div class="flex items-center justify-between border-b border-[var(--color-gray-200)] bg-[var(--color-surface-muted)] px-4 py-3 dark:border-[var(--color-surface-dark-border)] dark:bg-[var(--color-surface-dark-muted)]">
-			<h2 class={`m-0 text-base font-semibold ${muted}`}>Core Web Vitals</h2>
-			<button
-				type="button"
-				class={`cursor-pointer border-none bg-transparent p-0 font-sans text-base ${muted}`}
-				aria-label="Close Web Vitals panel"
-				data-wv-close
-			>
+	<div class="wv-panel" data-wv-panel hidden>
+		<div class="wv-head">
+			<h2>Core Web Vitals</h2>
+			<button type="button" aria-label="Close Web Vitals panel" data-wv-close>
 				✕
 			</button>
 		</div>
-		<div class="flex flex-col gap-4 p-4" data-wv-metrics>
-			<p class={`m-0 py-5 text-center ${muted}`}>Loading metrics...</p>
+		<div class="wv-metrics" data-wv-metrics>
+			<p class="wv-note">Loading metrics...</p>
 		</div>
 	</div>
 </div>
+
+<!-- Global because the script creates the metric rows, which a scoped style would miss -->
+<style is:global>
+	.web-vitals {
+		--wv-surface: color-mix(
+			in srgb,
+			var(--color-text) 6%,
+			var(--color-background)
+		);
+
+		position: fixed;
+		inset-block-end: 1.25rem;
+		inset-inline-start: 1.25rem;
+		z-index: 9999;
+		background: var(--color-background);
+		color: var(--color-text);
+		font-family: var(--font-family-sans);
+		font-size: var(--font-size-sm);
+		text-align: start;
+
+		button {
+			cursor: pointer;
+		}
+
+		.wv-open {
+			padding: 0.5rem 0.75rem;
+			border: 1px solid var(--color-border);
+			border-radius: 4px;
+			box-shadow: 0 2px 5px var(--color-shadow-soft);
+		}
+
+		.wv-panel {
+			inline-size: 20rem;
+			overflow: hidden;
+			border: 1px solid var(--color-border);
+			border-radius: 8px;
+			box-shadow: 0 4px 12px var(--color-shadow-strong);
+		}
+
+		.wv-head {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			padding: 0.75rem 1rem;
+			border-block-end: 1px solid var(--color-border);
+			background: var(--wv-surface);
+			color: var(--color-text-muted);
+
+			h2 {
+				font-size: var(--font-size-md);
+				font-weight: 600;
+			}
+		}
+
+		.wv-metrics {
+			display: grid;
+			gap: 1rem;
+			padding: 1rem;
+		}
+
+		.wv-note {
+			padding-block: 1.25rem;
+			color: var(--color-text-muted);
+			text-align: center;
+		}
+
+		.wv-metric {
+			display: grid;
+			gap: 0.25rem;
+
+			> div {
+				display: flex;
+				justify-content: space-between;
+				gap: 1rem;
+			}
+		}
+
+		.wv-values {
+			font-weight: 600;
+		}
+
+		.wv-about {
+			font-size: var(--font-size-xs);
+			opacity: 0.7;
+		}
+
+		/* Width and colour are set per metric by the script */
+		.wv-bar {
+			display: block;
+			block-size: 0.25rem;
+			margin-block-start: 0.25rem;
+			border-radius: 2px;
+		}
+	}
+</style>
 
 <script>
 	import type { WebVitalsMetrics } from "../lib/webVitals";
@@ -58,9 +139,9 @@ const muted =
 		poor: "var(--color-error)",
 	};
 
-	const el = (tag: string, className: string, text = "") => {
+	const el = (tag: string, className = "", text = "") => {
 		const node = document.createElement(tag);
-		node.className = className;
+		if (className) node.className = className;
 		node.textContent = text;
 		return node;
 	};
@@ -69,11 +150,7 @@ const muted =
 		const entries = Object.entries(metrics);
 		if (entries.length === 0) {
 			container.replaceChildren(
-				el(
-					"p",
-					"m-0",
-					"No metrics available yet. Try navigating the site first.",
-				),
+				el("p", "", "No metrics available yet. Try navigating the site first."),
 			);
 			return;
 		}
@@ -89,20 +166,20 @@ const muted =
 				const formatted =
 					name === "CLS" ? value.toFixed(3) : `${value.toFixed(0)}ms`;
 
-				const row = el("div", "flex flex-col gap-1");
-				const header = el("div", "flex items-center justify-between");
-				const valueLabel = el("span", "text-sm font-semibold", formatted);
+				const row = el("div", "wv-metric");
+				const values = el("div", "wv-values");
+				const valueLabel = el("span", "", formatted);
 				valueLabel.style.color = color;
-				header.append(el("span", "text-sm font-semibold", name), valueLabel);
+				values.append(el("span", "", name), valueLabel);
 
-				const info = el("div", "flex justify-between text-xs opacity-70");
-				info.append(el("span", "", fullName), el("span", "", measures));
+				const about = el("div", "wv-about");
+				about.append(el("span", "", fullName), el("span", "", measures));
 
-				const bar = el("div", "mt-1 h-1 rounded-sm");
+				const bar = el("span", "wv-bar");
 				bar.style.backgroundColor = color;
 				bar.style.width = `${Math.min(100, name === "CLS" ? value * 100 : value / 10)}%`;
 
-				row.append(header, info, bar);
+				row.append(values, about, bar);
 				return row;
 			}),
 		);

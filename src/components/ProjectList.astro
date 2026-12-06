@@ -1,0 +1,63 @@
+---
+/** A list of projects with their kind, live link and source link. */
+import { Image } from "astro:assets";
+import type { Project } from "../lib/projects";
+
+interface Props {
+	projects: Project[];
+}
+
+const { projects } = Astro.props;
+---
+
+<ul class="index">
+	{projects.map((project) => (
+		<li>
+			<a
+				class:list={[
+					"thumb",
+					{
+						"thumb-contain": project.imageFit,
+						"thumb-empty": !project.image,
+					},
+				]}
+				href={project.live?.href ?? project.repo}
+				tabindex="-1"
+				aria-hidden="true"
+			>
+				{project.image ? (
+					<Image
+						src={project.image}
+						alt=""
+						width={Math.min(640, project.image.width)}
+						loading="lazy"
+					/>
+				) : (
+					<span>{project.kind}</span>
+				)}
+			</a>
+			<div>
+				<h3>
+					<a href={project.live?.href ?? project.repo}>{project.name}</a>
+				</h3>
+				<p>{project.summary}</p>
+			</div>
+			<p class="meta">
+				<span>{project.kind}</span>
+				{project.live && (
+					<span>
+						<a href={project.live.href}>{project.live.label}</a>
+					</span>
+				)}
+				<span>
+					<a
+						href={project.repo}
+						aria-label={`${project.name} source on GitHub`}
+					>
+						GitHub
+					</a>
+				</span>
+			</p>
+		</li>
+	))}
+</ul>

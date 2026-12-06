@@ -1,3 +1,15 @@
 [build]
     command = "npm run build"
     publish = "dist"
+
+# The post archive moved from / and /page/N/ to /writing/ and /writing/page/N/
+[[redirects]]
+    from = "/page/*"
+    to = "/writing/page/:splat"
+    status = 301
+
+# The trail diary is one page now, not a paginated category archive
+[[redirects]]
+    from = "/cldt/page/*"
+    to = "/cldt/"
+    status = 301

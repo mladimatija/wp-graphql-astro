@@ -1,0 +1,91 @@
+---
+/** Croatia with the trail across it; with `km`, one stage is marked. */
+import {
+	MAP_OUTLINE,
+	MAP_VIEW_BOX,
+	SECTIONS,
+	fractionAt,
+	pointAt,
+	routePath,
+} from "../lib/cldtRoute";
+
+interface Props {
+	/** Kilometre marks of a stage to mark on the map */
+	km?: [number, number];
+	/** Kilometre marks where stages start, drawn as small dots */
+	stageStarts?: number[];
+	/** Name the four ends of the sections */
+	labels?: boolean;
+	/** What the map shows, for screen readers */
+	label: string;
+}
+
+const { km, stageStarts = [], labels = false, label } = Astro.props;
+const [width, height] = MAP_VIEW_BOX;
+
+const stage = km && {
+	path: routePath(fractionAt(km[0]), fractionAt(km[1])),
+	start: pointAt(fractionAt(km[0])),
+};
+
+// The ends of the sections; the offsets keep each name clear of the line
+const places = labels
+	? [
+			{ name: "Ilok", at: 0, dx: -14, dy: -22, anchor: "end" },
+			{
+				name: "Sv. Martin na Muri",
+				at: SECTIONS[0].to,
+				dx: 0,
+				dy: -24,
+				anchor: "middle",
+			},
+			{
+				name: "Savudrija",
+				at: SECTIONS[1].to,
+				dx: 18,
+				dy: -22,
+				anchor: "start",
+			},
+			{ name: "Prevlaka", at: 1, dx: -22, dy: 10, anchor: "end" },
+		].map((place) => ({ ...place, point: pointAt(place.at) }))
+	: [];
+---
+
+<svg
+	class:list={["trail-map", { "trail-map-stage": stage }]}
+	viewBox={`-10 -40 ${width + 20} ${height + 60}`}
+	role="img"
+	aria-label={label}
+>
+	<path class="land" d={MAP_OUTLINE}></path>
+	{SECTIONS.map((section) => (
+		<path
+			class={`route section-${section.name.toLowerCase()}`}
+			d={routePath(section.from, section.to)}
+		/>
+	))}
+	{stageStarts.map((start) => {
+		const [x, y] = pointAt(fractionAt(start));
+		return <circle class="stage-start" cx={x} cy={y} r="5" />;
+	})}
+	{stage && (
+		<>
+			<path class="stage-halo" d={stage.path} />
+			<path class="stage" d={stage.path} />
+			<circle
+				class="stage-dot"
+				cx={stage.start[0]}
+				cy={stage.start[1]}
+				r="30"
+			/>
+		</>
+	)}
+	{places.map(({ name, point, dx, dy, anchor }) => (
+		<>
+			<circle class="place" cx={point[0]} cy={point[1]} r="9" />
+			<text x={point[0] + dx} y={point[1] + dy} text-anchor={anchor}>
+				{name}
+			</text>
+		</>
+	))}
+</svg>

@@ -1,0 +1,61 @@
+---
+/** Site name and the WordPress primary menu; the links are always visible. */
+import { navQuery, type MenusResponse } from "../lib/api";
+
+interface Props {
+	siteName: string;
+	/** The menu, when the page has already fetched it */
+	nav?: MenusResponse;
+}
+
+const { siteName } = Astro.props;
+
+const nav = Astro.props.nav ?? (await navQuery()).data;
+const menuItems = nav.menus?.nodes?.[0]?.menuItems?.nodes ?? [];
+
+/** A menu address or the current URL as a path with one trailing slash */
+function toPath(address: string | undefined | null): string {
+	if (!address) return "/";
+	const path = URL.canParse(address) ? new URL(address).pathname : address;
+	return path.replace(/\/+$/, "") + "/";
+}
+
+const path = toPath(Astro.url.pathname);
+
+/** The page itself, or a deeper page in the same section. */
+function current(href: string): "page" | "true" | undefined {
+	if (path === href) return "page";
+	// Every address starts with "/", so a link home is never a "section"
+	return href !== "/" && path.startsWith(href) ? "true" : undefined;
+}
+
+const links = menuItems.map((item) => ({
+	label: item.label || "Menu link",
+	href: toPath(item.uri),
+}));
+---
+
+<header class="site-header">
+	<div class="site-wrap site-header-inner">
+		<a
+			class="brand"
+			href="/"
+			rel="home"
+			aria-current={path === "/" ? "page" : undefined}
+		>
+			<img src="/logo.svg" alt="" width="36" height="36" />
+			<span>{siteName}</span>
+		</a>
+		<nav aria-label="Primary">
+			<ul class="site-nav">
+				{links.map((link) => (
+					<li>
+						<a href={link.href} aria-current={current(link.href)}>
+							{link.label}
+						</a>
+					</li>
+				))}
+			</ul>
+		</nav>
+	</div>
+</header>

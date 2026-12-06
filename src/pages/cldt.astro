@@ -1,0 +1,192 @@
+---
+/**
+ * The trail diary as a series: posts in the "cldt" category in walking order.
+ * Replaces that category's archive page.
+ */
+import MainLayout from "../layouts/MainLayout.astro";
+import TrailBar from "../components/TrailBar.astro";
+import TrailMap from "../components/TrailMap.astro";
+import { getPostsByTerm } from "../lib/api";
+import {
+	TRAIL_DAYS,
+	TRAIL_KM,
+	daysLabel,
+	formatKm,
+	parseStage,
+} from "../lib/cldt";
+import { SECTIONS, sectionAt } from "../lib/cldtRoute";
+
+const { posts } = await getPostsByTerm("Category", "cldt", 100, 1);
+
+const entries = posts.edges.map(({ node }) => ({
+	uri: node.uri,
+	date: node.date,
+	title: node.title,
+	stage: parseStage(node.title),
+}));
+
+// Sorted by kilometre, as a few stages were published out of order. Posts
+// without a distance (prologue, epilogue) go before or after by date.
+const stages = entries
+	.filter((entry) => entry.stage.km)
+	.sort((a, b) => a.stage.km![0] - b.stage.km![0]);
+// A stage belongs to the section it starts in
+const sections = SECTIONS.map((section) => ({
+	section,
+	entries: stages.filter(
+		(entry) => sectionAt(entry.stage.km![0]).name === section.name,
+	),
+}));
+const firstStageDate = stages[0]?.date ?? "";
+const others = entries
+	.filter((entry) => !entry.stage.km)
+	.sort((a, b) => a.date.localeCompare(b.date));
+const before = others.filter((entry) => entry.date < firstStageDate);
+const after = others.filter((entry) => entry.date >= firstStageDate);
+---
+
+<MainLayout
+	title="Croatian Long Distance Trail"
+	description={`A diary of walking the Croatian Long Distance Trail in 2019: ${formatKm(TRAIL_KM)} km from Ilok to Prevlaka in ${TRAIL_DAYS} days, stage by stage. Written in Croatian.`}
+>
+	<section class="intro page-head">
+		<p class="eyebrow">Trail diary, 2019</p>
+		<h1>Croatian Long Distance Trail</h1>
+		<p>
+			In 2019 I walked the length of Croatia, from Ilok in the east to Prevlaka
+			in the far south. I wrote this diary along the way, in Croatian. The
+			stages below are in walking order.
+		</p>
+	</section>
+
+	<section class="block trail" aria-labelledby="trail-heading">
+		<h2 class="block-label" id="trail-heading">
+			The trail
+		</h2>
+		<div class="trail-overview">
+			<div>
+				<dl class="facts">
+					<div>
+						<dt>Distance</dt>
+						<dd>{formatKm(TRAIL_KM)} km</dd>
+					</div>
+					<div>
+						<dt>Days</dt>
+						<dd>{TRAIL_DAYS}</dd>
+					</div>
+					<div>
+						<dt>Stages</dt>
+						<dd>{stages.length}</dd>
+					</div>
+				</dl>
+				<p>
+					The trail joins the four ends of the country in three sections, and
+					the diary follows them.
+				</p>
+				<ul class="section-key">
+					{SECTIONS.map((section) => (
+						<li class={`section-${section.name.toLowerCase()}`}>
+							<strong>Section {section.name}</strong>
+							{section.start} to {section.end}
+						</li>
+					))}
+				</ul>
+				<p class="links">
+					<a href="https://map.cldt.hr">Open the map I built for it</a>
+				</p>
+			</div>
+			<figure>
+				<TrailMap
+					labels
+					stageStarts={stages.map((entry) => entry.stage.km![0])}
+					label="Map of Croatia with the trail running from Ilok in the east, north to Sveti Martin na Muri, west to Savudrija and south to Prevlaka. A dot marks the start of each diary stage."
+				/>
+				<figcaption>
+					Today's route, from map.cldt.hr; in 2019 it differed in places. Map
+					data ©{" "}
+					<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>{" "}
+					contributors.
+				</figcaption>
+			</figure>
+		</div>
+	</section>
+
+	{before.length > 0 && (
+		<section class="block" aria-labelledby="before-heading">
+			<h2 class="block-label" id="before-heading">
+				Before
+			</h2>
+			<ul class="posts">
+				{before.map((entry) => (
+					<li>
+						<time datetime={entry.date.slice(0, 10)}>
+							{entry.date.slice(0, 10)}
+						</time>
+						<div>
+							<a href={entry.uri} lang="hr" hreflang="hr">
+								{entry.title}
+							</a>
+						</div>
+					</li>
+				))}
+			</ul>
+		</section>
+	)}
+
+	{sections.map(({ section, entries }) => (
+		<section
+			class="block"
+			aria-labelledby={`section-${section.name.toLowerCase()}-heading`}
+		>
+			<h2
+				class={`block-label section-label section-${section.name.toLowerCase()}`}
+				id={`section-${section.name.toLowerCase()}-heading`}
+			>
+				Section {section.name}
+				<span>
+					{section.start} to {section.end}
+				</span>
+			</h2>
+			<ol class="stage-list">
+				{entries.map(({ uri, stage }) => (
+					<li>
+						<span class="stage-days">
+							{stage.days && daysLabel(stage.days)}
+						</span>
+						<div>
+							<a href={uri} lang="hr" hreflang="hr">
+								{stage.name}
+							</a>
+							<TrailBar km={stage.km!} />
+						</div>
+						<span class="stage-km">
+							{formatKm(stage.km![0])} to {formatKm(stage.km![1])} km
+						</span>
+					</li>
+				))}
+			</ol>
+		</section>
+	))}
+
+	{after.length > 0 && (
+		<section class="block" aria-labelledby="after-heading">
+			<h2 class="block-label" id="after-heading">
+				After
+			</h2>
+			<ul class="posts">
+				{after.map((entry) => (
+					<li>
+						<time datetime={entry.date.slice(0, 10)}>
+							{entry.date.slice(0, 10)}
+						</time>
+						<div>
+							<a href={entry.uri} lang="hr" hreflang="hr">
+								{entry.title}
+							</a>
+						</div>
+					</li>
+				))}
+			</ul>
+		</section>
+	)}
+</MainLayout>

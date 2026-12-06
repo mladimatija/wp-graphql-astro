@@ -1,0 +1,91 @@
+---
+/** "You are here" trail under the content, plus its BreadcrumbList JSON-LD. */
+interface BreadcrumbNode {
+	__typename: string;
+	title?: string;
+	name?: string;
+	uri?: string;
+	categories?: { nodes?: { name: string; uri: string }[] };
+}
+
+interface Props {
+	node?: BreadcrumbNode | null;
+}
+
+const { node = null } = Astro.props;
+
+const baseUrl = (
+	import.meta.env.PUBLIC_SITE_URL || "https://example.com"
+).replace(/\/$/, "");
+
+// JSON-LD reads `items`; the HTML view renders the same list with anchors.
+interface BreadcrumbItem {
+	name: string;
+	url: string;
+	/** Whether the HTML view should render this as a link. The current page is plain text. */
+	link?: boolean;
+}
+
+function buildBreadcrumbs(n: BreadcrumbNode | null): BreadcrumbItem[] {
+	if (!n) return [];
+	const items: BreadcrumbItem[] = [
+		{ name: "Home", url: baseUrl + "/", link: true },
+	];
+	const type = n.__typename;
+	if (type === "Tag" || type === "Category" || type === "Archive") {
+		items.push({
+			name:
+				type === "Tag"
+					? `Posts tagged "${n.name}"`
+					: `Archive by category "${n.name}"`,
+			url: baseUrl + (n.uri || "/"),
+			link: false,
+		});
+	} else if (type === "Post" || type === "Page") {
+		if (type === "Post" && n.categories?.nodes?.length) {
+			items.push({
+				name: n.categories.nodes[0].name,
+				url: baseUrl + n.categories.nodes[0].uri,
+				link: true,
+			});
+		}
+		items.push({
+			name: n.title || n.name || "",
+			url: baseUrl + (n.uri || "/"),
+			link: false,
+		});
+	}
+	return items;
+}
+
+const breadcrumbItems = buildBreadcrumbs(node);
+---
+
+{breadcrumbItems.length > 1 && (
+	<script
+		type="application/ld+json"
+		set:html={JSON.stringify({
+			"@context": "https://schema.org",
+			"@type": "BreadcrumbList",
+			itemListElement: breadcrumbItems.map((item, i) => ({
+				"@type": "ListItem",
+				position: i + 1,
+				name: item.name,
+				item: item.url,
+			})),
+		})}
+	/>
+)}
+{breadcrumbItems.length > 1 && (
+	<nav class="breadcrumbs site-wrap" aria-label="Breadcrumb">
+		<small>
+			You are here:{" "}
+			{breadcrumbItems.map((item, i) => (
+				<>
+					{i > 0 && " > "}
+					{item.link ? <a href={item.url}>{item.name}</a> : item.name}
+				</>
+			))}
+		</small>
+	</nav>
+)}

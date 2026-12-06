@@ -1,10 +1,12 @@
 ---
 import { getSiteConfig } from "../../lib/content";
 import { settingsQuery, type PageEntry, type PostEntry } from "../../lib/api";
-import ContactForm from "../ContactForm.astro";
 import PostMeta from "../PostMeta.astro";
 import PostPagination from "../PostPagination.astro";
 import PostTags from "../PostTags.astro";
+import TrailProgress from "../TrailProgress.astro";
+import { guessPostLang } from "../../lib/lang";
+import { isCldtPost } from "../../lib/cldt";
 
 interface Props {
 	node: PostEntry | PageEntry;
@@ -14,9 +16,13 @@ const { node } = Astro.props;
 // Fields that only posts have (dates, excerpt, neighbours, Disqus identifiers)
 const post = node.__typename === "Post" ? node : null;
 
-// Get site configuration
 const siteConfig = await getSiteConfig();
 const showFeaturedImages = siteConfig?.data.showFeaturedImages ?? true;
+
+// Posts are in Croatian or English; pages follow the site language
+const lang = post
+	? guessPostLang(`${post.title} ${post.content.replace(/<[^>]*>/g, " ")}`)
+	: undefined;
 
 // JSON-LD for posts (BlogPosting)
 const siteSettings = (await settingsQuery()).data;
@@ -57,22 +63,22 @@ const stripHtmlForDesc = (html: string) =>
 	/>
 )}
 
-<article lang={post ? siteConfig?.data.contentLang : undefined}>
-	<header class="single-post-header text-center">
-		<h1 class="header-title" transition:name={`title-${node.id}`}>
-			{node.title}
-		</h1>
+<article class="post" lang={lang}>
+	<header class="post-head">
+		<h1 transition:name={`title-${node.id}`}>{node.title}</h1>
 		{post && (
-			<div class="single-post-meta-wrapper mt-2">
-				<PostMeta post={post} centered />
+			<div lang="en">
+				<PostMeta post={post} />
 			</div>
 		)}
 	</header>
 
-	<div class="post-content font-serif leading-relaxed mt-6">
+	{post && isCldtPost(post) && <TrailProgress title={post.title} />}
+
+	<div class="post-content">
 		{node.featuredImage?.node?.mediaItemUrl && showFeaturedImages && (
 			<img
-				class="featured-image w-full max-w-full"
+				class="featured-image"
 				src={node.featuredImage.node.mediaItemUrl}
 				alt={node.featuredImage.node.altText || node.title}
 				fetchpriority="high"
@@ -83,24 +89,19 @@ const stripHtmlForDesc = (html: string) =>
 		<div set:html={node.content} class="post-content-body" />
 	</div>
 
-	{post && <PostTags tags={post.tags?.nodes} />}
-
-	{post && (post.previous || post.next) && (
-		<>
-			<hr class="post-separator my-8 border-[var(--color-border)]" />
-			<footer class="post-footer">
-				<PostPagination post={post} />
-			</footer>
-		</>
+	{post && (
+		<footer class="post-footer" lang="en">
+			<PostTags tags={post.tags?.nodes} />
+			{(post.previous || post.next) && <PostPagination post={post} />}
+		</footer>
 	)}
-
-	{node.__typename === "Page" && node.slug === "contact" && <ContactForm />}
 </article>
 
 {
 	// only show the Disqus embed if env variable is found
 	import.meta.env.PUBLIC_DISQUS_EMBED_URL && post && (
 		<section
+			class="post-comments"
 			id="disqus-widget"
 			data-page-url={articleUrl}
 			data-post-identifier={`${post.postId} ${post.guid}`}

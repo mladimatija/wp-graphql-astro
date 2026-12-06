@@ -6,6 +6,7 @@ import {
 	settingsQuery,
 } from "../../../lib/api";
 import { pageCount } from "../../../lib/pagination";
+import { LOCAL_ROUTES } from "../../../lib/routes";
 import MainLayout from "../../../layouts/MainLayout.astro";
 import Archive from "../../../components/templates/Archive.astro";
 
@@ -25,6 +26,9 @@ export async function getStaticPaths() {
 
 	const paths: { params: { uri: string; page: string } }[] = [];
 	for (const tax of taxonomies) {
+		// Rendered by its own route file, as a single page
+		if (LOCAL_ROUTES.has(tax.uri.replace(/^\/|\/$/g, ""))) continue;
+
 		// Ask for the same total the archive itself paginates by. This is the
 		// request page 1 of the archive makes anyway, so it is served from cache.
 		const { posts } = await getPostsByTerm(

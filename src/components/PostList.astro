@@ -1,0 +1,75 @@
+---
+/** A list of posts: title, date and reading time, and the opening lines. */
+import { stripHtml } from "string-strip-html";
+import PostMeta from "./PostMeta.astro";
+import { getSiteConfig } from "../lib/content";
+import { guessPostLang } from "../lib/lang";
+import type { PostNode } from "../lib/api";
+
+interface Props {
+	posts: PostNode[];
+}
+
+const { posts } = Astro.props;
+
+const siteConfig = await getSiteConfig();
+const showImages = siteConfig?.data.showFeaturedImagesOnPostCard ?? true;
+
+const EXCERPT_LENGTH = 180;
+
+const items = posts.map((post, i) => {
+	const text = stripHtml(post.content || "").result.trim();
+	return {
+		post,
+		// The first image is likely above the fold; the rest can wait
+		first: i === 0,
+		lang: guessPostLang(`${post.title} ${text}`),
+		excerpt:
+			text.length > EXCERPT_LENGTH
+				? `${text.slice(0, EXCERPT_LENGTH).trimEnd()}…`
+				: text,
+		image: showImages ? post.featuredImage?.node : undefined,
+	};
+});
+---
+
+<ul class="post-list">
+	{items.map(({ post, first, lang, excerpt, image }) => (
+		<li>
+			<article lang={lang}>
+				<h2 transition:name={`title-${post.id}`}>
+					<a href={post.uri} rel="bookmark">
+						{post.title}
+					</a>
+					{lang === "hr" && (
+						<abbr class="lang-tag" lang="en" title="Written in Croatian">
+							HR
+						</abbr>
+					)}
+				</h2>
+				<div lang="en">
+					<PostMeta post={post} />
+				</div>
+				{image?.mediaItemUrl && (
+					<a
+						class="post-thumb"
+						href={post.uri}
+						tabindex="-1"
+						aria-hidden="true"
+					>
+						<img
+							src={image.mediaItemUrl}
+							alt=""
+							width="300"
+							height="200"
+							loading={first ? "eager" : "lazy"}
+							decoding="async"
+							fetchpriority={first ? "high" : undefined}
+						/>
+					</a>
+				)}
+				{excerpt && <p class="excerpt">{excerpt}</p>}
+			</article>
+		</li>
+	))}
+</ul>

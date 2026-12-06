@@ -11,20 +11,6 @@ export default {
 		"no-descending-specificity": null,
 		"no-duplicate-selectors": true,
 		"font-family-no-missing-generic-family-keyword": null,
-		"at-rule-no-unknown": [
-			true,
-			{
-				ignoreAtRules: [
-					"tailwind",
-					"apply",
-					"layer",
-					"theme",
-					"source",
-					"import",
-					"custom-variant",
-				],
-			},
-		],
 		"no-invalid-position-at-import-rule": null,
 		"comment-empty-line-before": null,
 		"property-no-unknown": [
@@ -59,7 +45,6 @@ export default {
 		"media-feature-range-notation": null,
 		"import-notation": null,
 		"selector-class-pattern": [".*", {}],
-		"at-rule-prelude-no-invalid": [true, { ignoreAtRules: ["apply"] }],
 		// `content` is a view-transition name here, not the deprecated element
 		"selector-no-deprecated": [true, { ignoreSelectors: ["content"] }],
 	},

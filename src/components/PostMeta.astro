@@ -8,10 +8,9 @@ interface Props {
 		dateGmt: string;
 		categories?: { nodes: { name: string; uri: string }[] };
 	};
-	centered?: boolean;
 }
 
-const { post, centered = false } = Astro.props;
+const { post } = Astro.props;
 
 const estimatedReadingTime = (postContent: string) => {
 	if (!postContent || postContent === "") {
@@ -52,11 +51,9 @@ const isoDate = /(Z|[+-]\d{2}:?\d{2})$/.test(post.dateGmt)
 ---
 
 {post && (
-	<div
-		class={`post-meta flex flex-wrap items-center gap-1.5 text-sm leading-none text-[var(--color-text-muted)] ${centered ? "justify-center" : ""}`}
-	>
+	<div class="post-meta">
 		<svg
-			class="post-meta-icon h-4 w-4 shrink-0"
+			class="post-meta-icon"
 			viewBox="0 0 24 24"
 			fill="none"
 			stroke="currentColor"
@@ -76,11 +73,7 @@ const isoDate = /(Z|[+-]\d{2}:?\d{2})$/.test(post.dateGmt)
 		{categories.map((category) => (
 			<>
 				<span aria-hidden="true">-</span>
-				<a
-					href={category.uri}
-					rel="category tag"
-					class="post-category text-[var(--color-link)] no-underline hover:underline"
-				>
+				<a href={category.uri} rel="category tag" class="post-category">
 					{category.name}
 				</a>
 			</>

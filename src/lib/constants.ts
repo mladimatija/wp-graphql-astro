@@ -1,13 +1,11 @@
-/**
- * Application constants
- * Centralized place for default values and configuration.
- */
+/** Defaults used when WordPress cannot be reached, and the `log` utility. */
 
 export const DEFAULT_APP_NAME = "WP GraphQL Astro";
 export const DEFAULT_APP_DESCRIPTION =
 	"A modern headless WordPress implementation using Astro and GraphQL";
-export const DEFAULT_THEME_COLOR = "#29aae1";
-export const DEFAULT_BG_COLOR = "#ffffff";
+// The light page background, as in variables.css and <ThemeScript />
+export const DEFAULT_THEME_COLOR = "#fbfaf7";
+export const DEFAULT_BG_COLOR = "#fbfaf7";
 
 /**
  * Logging utility for the application (Astro/Vite context)

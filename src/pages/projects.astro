@@ -1,0 +1,28 @@
+---
+/** Built from src/lib/projects.ts; replaces the WordPress page at this address. */
+import MainLayout from "../layouts/MainLayout.astro";
+import ProjectList from "../components/ProjectList.astro";
+import { projects } from "../lib/projects";
+---
+
+<MainLayout
+	title="Projects"
+	description="Things Matija Culjak builds in his free time: maps for trails, tools for Strava and Garmin, and the code behind this site."
+>
+	<section class="intro page-head">
+		<h1>Projects</h1>
+		<p>
+			What I build in my free time, mostly because I needed it myself. For the
+			full picture, including client work I can't show here, see my{" "}
+			<a href="https://www.linkedin.com/in/matijaculjak">LinkedIn</a> or{" "}
+			<a href="/contact/">get in touch</a>.
+		</p>
+	</section>
+
+	<section class="block" aria-labelledby="projects-heading">
+		<h2 class="block-label" id="projects-heading">
+			Open source
+		</h2>
+		<ProjectList projects={projects} />
+	</section>
+</MainLayout>

@@ -1,10 +1,6 @@
-/**
- * WordPress GraphQL API client
- * Provides functions for fetching data from WordPress via GraphQL
- */
+/** WordPress GraphQL client: every query the site makes. */
 import { DEFAULT_APP_NAME, DEFAULT_APP_DESCRIPTION, log } from "./constants";
 
-// Type definitions for GraphQL responses
 interface CacheEntry<T> {
 	data: T;
 	timestamp: number;
@@ -25,7 +21,6 @@ interface FetchOptions extends RequestInit {
 	cache?: "force-cache" | "no-store" | "reload" | "no-cache" | "default";
 }
 
-// WordPress types
 interface MediaNode {
 	mediaItemUrl: string;
 	altText: string;
@@ -182,8 +177,7 @@ interface PostsResponse {
 }
 
 /**
- * Local storage cache for GraphQL responses
- * Simple in-memory cache implementation to reduce duplicate API calls
+ * In-memory cache of GraphQL responses, so a build does not repeat a query
  */
 const queryCache = new Map<string, CacheEntry<unknown>>();
 
@@ -204,7 +198,6 @@ const API_FETCH_RETRIES = 3;
 /** Initial backoff in ms; doubles each retry */
 const API_FETCH_RETRY_INITIAL_MS = 1_000;
 
-// Determine if we're in a build context
 const IS_BUILD_CONTEXT =
 	typeof process !== "undefined" && process.env.NODE_ENV === "production";
 const CACHE_DURATION = IS_BUILD_CONTEXT
@@ -212,8 +205,7 @@ const CACHE_DURATION = IS_BUILD_CONTEXT
 	: RUNTIME_CACHE_DURATION;
 
 /**
- * Execute a GraphQL query with caching
- * Leverages Astro's built-in fetch with caching when available
+ * Run a GraphQL query, with caching, a timeout and retries
  */
 async function executeQuery<T>(
 	query: string,
@@ -221,30 +213,25 @@ async function executeQuery<T>(
 	cacheKey: string = "",
 	bypassCache: boolean = false,
 ): Promise<T> {
-	// Generate a cache key if not provided
 	const finalCacheKey = cacheKey || `${query}${JSON.stringify(variables)}`;
 
 	log.debug(
 		`executeQuery called for ${cacheKey} (bypass cache: ${bypassCache})`,
 	);
 
-	// Check cache if not bypassing
 	if (!bypassCache && queryCache.has(finalCacheKey)) {
 		const { data, timestamp } = queryCache.get(finalCacheKey) as CacheEntry<T>;
-		// Use cache if it's not expired
 		if (Date.now() - timestamp < CACHE_DURATION) {
 			log.debug(
 				`Using cached data for ${cacheKey}, age: ${(Date.now() - timestamp) / 1000}s`,
 			);
 			return data;
 		}
-		// Remove expired cache entry
 		log.debug(`Cache expired for ${cacheKey}, fetching fresh data`);
 		queryCache.delete(finalCacheKey);
 	}
 
 	try {
-		// Prepare headers with authentication
 		const headers: Record<string, string> = {
 			"Content-Type": "application/json",
 			Accept: "application/json",
@@ -258,7 +245,6 @@ async function executeQuery<T>(
 		if (import.meta.env.WP_APP_USERNAME && import.meta.env.WP_APP_PASSWORD) {
 			try {
 				log.debug("Using Basic Auth for API request");
-				// Use browser's btoa for compatibility
 				const auth =
 					typeof btoa === "function"
 						? btoa(
@@ -579,7 +565,6 @@ export async function getPosts(
 	$page: number = 1,
 ): Promise<PostsResponse> {
 	try {
-		// Calculate offset for pagination
 		const $offset = ($page - 1) * $first;
 
 		const query = `query GET_POSTS($first: Int, $offset: Int) {
@@ -598,10 +583,8 @@ export async function getPosts(
     }
     ${POST_FIELDS}`;
 
-		// Use a cache key that includes pagination parameters
 		const cacheKey = `posts-${$first}-${$page}`;
 
-		// Pass both first and offset for proper pagination
 		return await executeQuery<PostsResponse>(
 			query,
 			{ first: $first, offset: $offset },

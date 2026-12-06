@@ -3,18 +3,18 @@ import MainLayout from "../layouts/MainLayout.astro";
 import Archive from "../components/templates/Archive.astro";
 import Single from "../components/templates/Single.astro";
 import { getNodeByURI, getAllUris } from "../lib/api";
+import { LOCAL_ROUTES } from "../lib/routes";
 
-// Static rendering for all posts and content from WordPress
 export const prerender = true;
 
 // Get static paths for static site generation (all pages and posts).
 // `getAllUris` already pulls URIs straight from WordPress, so every path here is
 // known-valid at build time - no need to render a 404 inline.
 export async function getStaticPaths() {
-	return await getAllUris();
+	const paths = await getAllUris();
+	return paths.filter(({ params }) => !LOCAL_ROUTES.has(params.uri));
 }
 
-// Astro dynamic routing pattern
 const uri = `/${Astro.params.uri}/`;
 const { nodeByUri: node } = await getNodeByURI(uri);
 

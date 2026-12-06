@@ -1,0 +1,36 @@
+---
+/** Intro from the WordPress page at /contact/; layout and form from this repo. */
+import MainLayout from "../layouts/MainLayout.astro";
+import WordPressProse from "../components/WordPressProse.astro";
+import ContactForm from "../components/ContactForm.astro";
+import { getNodeByURI } from "../lib/api";
+
+const { nodeByUri: node } = await getNodeByURI("/contact/");
+const page = node?.__typename === "Page" ? node : null;
+const title = page?.title ?? "Contact";
+---
+
+<MainLayout
+	title={title}
+	description="Send Matija Culjak a message about work, a project or something you read here."
+>
+	<section class="intro page-head">
+		<h1>{title}</h1>
+	</section>
+
+	{page && (
+		<section class="block" aria-labelledby="hello-heading">
+			<h2 class="block-label" id="hello-heading">
+				Say hello
+			</h2>
+			<WordPressProse html={page.content} />
+		</section>
+	)}
+
+	<section class="block" aria-labelledby="message-heading">
+		<h2 class="block-label" id="message-heading">
+			Message
+		</h2>
+		<ContactForm />
+	</section>
+</MainLayout>

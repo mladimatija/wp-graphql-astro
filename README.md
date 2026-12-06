@@ -5,29 +5,27 @@
 [![Node Version](https://img.shields.io/node/v/astro)](https://nodejs.org)
 [![Astro](https://img.shields.io/npm/v/astro?label=astro&logo=astro&logoColor=white&color=FF5D01)](https://www.npmjs.com/package/astro)
 
-A headless WordPress site built with [Astro](https://astro.build/) and GraphQL. Fast, modern, and fully static.
+The code behind [matijaculjak.com](https://matijaculjak.com): a static [Astro](https://astro.build/) site that reads its content from WordPress over GraphQL.
 
 ## What's Inside
 
-- Static site generation with Astro; no client-side framework is shipped
-- WordPress as a headless CMS via GraphQL
-- Dynamic routing for WordPress posts, pages, categories and tags
-- Categories and tags on every post, linking to paginated archives
-- Dark mode with a toggle (follows the system preference until you choose)
-- SEO metadata, JSON-LD, and a generated social preview image per post
-- View Transitions for smooth page changes
-- PWA support: installable, visited pages readable offline
+- Static output; no client-side framework is shipped
+- Every WordPress post, page, category and tag gets a route, with paginated archives
+- A homepage, projects, about and contact pages laid out in the repo
+- A post series page with a route map and per-post progress (the trail diary)
+- Dark mode that follows the system until the visitor chooses
+- JSON-LD and a generated social preview image per post
+- Installable, with visited pages readable offline
 - Self-hosted fonts
-- Content Collections for local/hybrid content
-- Accessibility utilities
-- Web Vitals reporting and a development panel
-- Type checking, linting, tests and a smoke test of the built site in CI
+- Local markdown pages alongside the WordPress ones
+- Web Vitals reporting, plus a panel in development
+- CI: type check, lint, tests and a smoke test of the built site
 
 ## Requirements
 
 ### WordPress Setup
 
-You'll need these WordPress plugins:
+WordPress needs these plugins:
 
 - [WPGraphQL](https://www.wpgraphql.com/docs/introduction) - GraphQL API for WordPress
 - [WPGraphQL Offset Pagination](https://github.com/valu-digital/wp-graphql-offset-pagination) - Required for `getPosts()` (post listing pagination)
@@ -60,23 +58,13 @@ PUBLIC_DEBUG=true # Optional - enable verbose logging in development
 
 ## Getting Started
 
-Copy the example env file and edit with your values, then install and run:
-
 ```bash
-cp .env.example .env
-# Edit .env with your WordPress URL, site URL, and any optional keys.
-
+cp .env.example .env   # then fill in the WordPress URL and site URL
 npm install
-
-# Start development server
 npm run dev
-
-# Build for production
-npm run build
-
-# Preview production build
-npm run preview
 ```
+
+`npm run build` builds the site and `npm run preview` serves the result.
 
 ## Project Structure
 
@@ -85,19 +73,28 @@ src/
 ├── components/        # UI components
 │   ├── __tests__/     # Component tests
 │   ├── content-collections/ # Components for local content
-│   └── templates/     # Content type templates (Single, Archive)
+│   ├── templates/     # Content type templates (Single, Archive)
+│   ├── SiteHeader.astro, SiteFooter.astro  # Shared by every page
+│   ├── PostList.astro, ProjectList.astro   # Lists of posts and projects
+│   └── Trail*.astro   # Trail diary: route map, ruler, progress bar
 ├── content/           # Content collections
 │   ├── authors/       # Author information
 │   ├── components/    # Reusable content components
 │   ├── config/        # Site configuration (seo.md)
 │   └── pages/         # Local markdown pages
-├── layouts/           # Main layout wrapper
-├── lib/               # API client, pagination, social images, Web Vitals
+├── data/              # Generated data (cldt-route.json, the trail's line)
+├── layouts/           # MainLayout, the one layout every page uses
+├── lib/               # API client, pagination, social images, Web Vitals,
+│   │                  # projects, trail diary helpers, local routes
 │   └── __tests__/
 ├── pages/             # Astro pages and routes
-│   ├── [...uri].astro           # Every WordPress post, page, category and tag
+│   ├── index.astro              # Homepage
+│   ├── projects.astro, about.astro, contact.astro  # Pages laid out here
+│   ├── cldt.astro               # The trail diary as a series
+│   ├── writing/index.astro      # The post archive
+│   ├── writing/page/[page].astro # Pages 2..N of the post archive
+│   ├── [...uri].astro           # Every other WordPress post, page, category and tag
 │   ├── [...uri]/page/[page].astro # Pages 2..N of category and tag archives
-│   ├── page/[page].astro        # Pages 2..N of the homepage listing
 │   ├── og/[...slug].jpg.ts      # Social preview image per post
 │   ├── manifest.json.ts         # Web app manifest
 │   ├── service-worker.js.ts     # Serves src/service-worker.js
@@ -107,8 +104,14 @@ src/
 ├── service-worker.js  # Service worker source
 └── styles/            # Shared design tokens and global styles
     ├── variables.css       # Source of truth for CSS custom properties
+    ├── reset.css           # The reset and base cascade layers
+    ├── layout.css          # Colour scheme, header, footer, theme switch
+    ├── pages.css           # Page content: lists, posts, forms, the trail diary
     ├── view-transitions.css # View Transitions API
-    └── styles.css          # Tailwind entrypoint + global/CMS styles
+    └── styles.css          # Entrypoint: layer order, the files above, CMS styles
+
+scripts/
+└── build-cldt-route.mjs    # Regenerates src/data/cldt-route.json
 ```
 
 `npm run build` is just `astro build`: the manifest, service worker, offline page
@@ -116,14 +119,23 @@ and social images are ordinary prerendered routes, not post-build scripts.
 
 ## Routing and Templates
 
-The `[...uri].astro` component handles WordPress route paths with static pre-rendering:
+`[...uri].astro` renders everything WordPress serves. `getAllUris` lists the paths at build time, `getNodeByURI` fetches each one, and its type (post, page, category or tag) picks the template. `[...uri]/page/[page].astro` builds the later pages of category and tag archives.
 
-1. At build time, `getAllUris` generates static paths for all content
-2. For each path, the `[...uri].astro` component captures the URI
-3. `getNodeByURI` fetches data from WordPress GraphQL
-4. Content type is determined (Post, Page, Category, etc.)
-5. The appropriate template is rendered
-6. For categories and tags, pagination routes are also pre-generated
+### Pages laid out in this repo
+
+A few addresses that exist in WordPress are rendered by their own route file instead of the catch-all, so they can have their own layout:
+
+| Address      | Route file                 | Where the content comes from                              |
+| ------------ | -------------------------- | --------------------------------------------------------- |
+| `/`          | `src/pages/index.astro`    | Written in the file; latest posts from WordPress          |
+| `/projects/` | `src/pages/projects.astro` | `src/lib/projects.ts`                                     |
+| `/about/`    | `src/pages/about.astro`    | Text and photo from the WordPress page; facts in the file |
+| `/contact/`  | `src/pages/contact.astro`  | Intro from the WordPress page; the form from the repo     |
+| `/cldt/`     | `src/pages/cldt.astro`     | Posts in the WordPress `cldt` category                    |
+
+`src/lib/routes.ts` lists those addresses (`LOCAL_ROUTES`); the catch-all routes skip them so each is built once. The WordPress pages behind `/projects/` and the `cldt` category archive are no longer rendered.
+
+The post archive is at `/writing/` and `/writing/page/N/`. `netlify.toml` redirects the old `/page/N/` and `/cldt/page/N/` addresses.
 
 To add support for custom post types:
 
@@ -151,7 +163,6 @@ ogImage: "/og-image.png"
 xHandle: "@wpgraphql"
 xCardType: "summary_large_image"
 lang: "en"
-contentLang: "hr"
 showFeaturedImages: true
 showFeaturedImagesOnPostCard: true
 ---
@@ -159,23 +170,22 @@ showFeaturedImagesOnPostCard: true
 
 ### Available Configuration Options
 
-| Option                         | Type    | Description                                                                                                |
-| ------------------------------ | ------- | ---------------------------------------------------------------------------------------------------------- |
-| `defaultTitle`                 | string  | Default page title                                                                                         |
-| `titleTemplate`                | string  | Format for page titles                                                                                     |
-| `description`                  | string  | Default meta description                                                                                   |
-| `siteUrl`                      | string  | Base URL of the website                                                                                    |
-| `ogImage`                      | string  | Social preview image for pages without a featured image (a raster file in `public/`)                       |
-| `xHandle`                      | string  | X handle for cards                                                                                         |
-| `xCardType`                    | string  | X card format                                                                                              |
-| `lang`                         | string  | Language of the site chrome, set on `<html lang>` (default `en`)                                           |
-| `contentLang`                  | string  | Language posts are written in, when it differs from `lang`; set on each post (WordPress pages keep `lang`) |
-| `showFeaturedImages`           | boolean | Show featured images on single posts/pages                                                                 |
-| `showFeaturedImagesOnPostCard` | boolean | Show featured images on post listings                                                                      |
+| Option                         | Type    | Description                                                                          |
+| ------------------------------ | ------- | ------------------------------------------------------------------------------------ |
+| `defaultTitle`                 | string  | Default page title                                                                   |
+| `titleTemplate`                | string  | Format for page titles                                                               |
+| `description`                  | string  | Default meta description                                                             |
+| `siteUrl`                      | string  | Base URL of the website                                                              |
+| `ogImage`                      | string  | Social preview image for pages without a featured image (a raster file in `public/`) |
+| `xHandle`                      | string  | X handle for cards                                                                   |
+| `xCardType`                    | string  | X card format                                                                        |
+| `lang`                         | string  | Language of the interface, set on `<html lang>` (default `en`)                       |
+| `showFeaturedImages`           | boolean | Show featured images on single posts/pages                                           |
+| `showFeaturedImagesOnPostCard` | boolean | Show featured images on post listings                                                |
 
 ## Pagination
 
-Post listings — the homepage and category/tag archives — use offset pagination on the root `posts` connection, so any page can be fetched directly and `pageInfo.total` is the same on every page:
+Post listings — the writing archive and category/tag archives — use offset pagination on the root `posts` connection, so any page can be fetched directly and `pageInfo.total` is the same on every page:
 
 ```graphql
 posts(where: { categoryName: $slug, offsetPagination: { offset: $offset, size: $first } })
@@ -187,12 +197,12 @@ posts(where: { categoryName: $slug, offsetPagination: { offset: $offset, size: $
 
 ### WordPress GraphQL API
 
-Data fetching is centralized in `src/lib/api.ts` with key functions:
+All queries are in `src/lib/api.ts`:
 
-- `getNodeByURI`: Fetches content based on URI
-- `getAllUris`: Used for static path generation
-- `getPosts`/`getPostsByTerm`: Fetch post collections
-- `settingsQuery`/`navQuery`: Fetch site settings and navigation
+- `getNodeByURI`: one post, page, category or tag
+- `getAllUris`: every path, for static generation
+- `getPosts`/`getPostsByTerm`: a page of posts
+- `settingsQuery`/`navQuery`: site settings and the primary menu
 
 ### Astro Content Collections
 
@@ -205,48 +215,67 @@ Local content lives in Content Collections:
 
 ## Styling
 
-Styling uses Tailwind CSS v4 together with shared CSS custom properties:
+The site is styled with plain, modern CSS: no framework and no utility classes.
 
-- **`variables.css`** - Source of truth for design tokens such as colors, spacing, typography, shadows, and motion values
-- **`styles.css`** - Tailwind entrypoint, base styles, and global rules that still need plain CSS (for example CMS-rendered HTML, pseudo-elements, runtime state classes, and keyframes)
+- **`variables.css`** - Source of truth for design tokens: colours, typography, motion. The semantic colours are `light-dark()` pairs, so one token serves both themes
+- **`reset.css`** - Two cascade layers: `reset` evens out browser defaults, `base` sets the defaults for bare elements (body type, link colour)
+- **`layout.css`** - What every page shares: the colour scheme, the header, the footer and the theme switch
+- **`pages.css`** - Page content, under the `.page` body class: lists, posts, WordPress page text, the contact form, the trail diary
+- **`styles.css`** - The entrypoint. It declares the layer order, imports the files above, and holds the rules for CMS-rendered HTML (captions, galleries) and the loading spinner
 - **`view-transitions.css`** - View Transitions API support
 
 Rule of thumb:
 
-- Prefer Tailwind utility classes in Astro templates for template-owned elements
-- Keep shared tokens in `variables.css`
-- Use plain CSS in `styles.css` only when utilities are not a good fit, such as:
-  - content rendered through `set:html`
-  - pseudo-elements
-  - keyframes and animations
-  - global runtime selectors (e.g, dark mode)
+- Give an element a class and style it in `pages.css` (or `layout.css` for the header and footer)
+- Keep shared values in `variables.css`
+- Hover effects use one timing, `--hover-transition`
+- Only `reset.css` is layered. Everything else is unlayered and therefore wins over it whatever its specificity, so a page rule never has to out-specify a default
+
+The CSS uses cascade layers, nesting, `light-dark()`, `:where()`, `color-mix()` and logical properties. `postcss-preset-env` still runs over it, with two of its polyfills turned off in `postcss.config.cjs` because both features are used natively: cascade layers (the polyfill breaks their order across files) and `light-dark()` (the polyfill inlines custom properties at build time, which bakes in the wrong colour where a rule sets one locally).
 
 ### Dark mode
 
-The theme is a `data-theme` attribute on `<html>` (`light` or `dark`). The dark palette is the set of custom properties overridden under `[data-theme="dark"]` in `styles.css`, and Tailwind's `dark:` variant follows the same attribute.
+The theme is a `data-theme` attribute on `<html>` (`light` or `dark`). `layout.css` turns it into the CSS `color-scheme`, which the `light-dark()` colour tokens in `variables.css` follow. Without JavaScript the attribute is absent and the page follows the system setting.
 
-An inline script in `MainLayout.astro` sets the attribute before first paint — the visitor's saved choice, otherwise the system preference — and `ThemeToggle.astro` is the switch that changes and saves it.
+`ThemeScript.astro`, in `<head>`, sets the attribute before first paint — the visitor's saved choice, otherwise the system preference — and `ThemeToggle.astro`, in the footer, is the switch that changes and saves it.
 
 ### Fonts
 
 Open Sans and Lora are configured under `fonts` in `astro.config.mjs`. Astro downloads them at build time and serves them from the site, so pages make no request to Google Fonts.
 
+## Projects
+
+`src/lib/projects.ts` is a hand-written list: a name, a one-line description, what kind of thing it is, the repository, and optionally a live link and a screenshot from `src/assets/projects/`. Screenshots are resized to WebP at build time. Its order is the display order. `/projects/` shows all of it and the homepage the first `HOMEPAGE_PROJECT_COUNT`.
+
+## The Trail Diary
+
+Posts in the WordPress `cldt` category form a series, shown at `/cldt/` in walking order and grouped into the trail's three sections.
+
+- **Stages come from post titles.** A title such as `CLDT: Biokovo (dan 87 – 88) (1922.31 – 1991.54 km)` gives the days and the kilometre marks (`parseStage` in `src/lib/cldt.ts`). A post in the category without the kilometre bracket is listed before or after the stages, by date
+- **Each stage post shows where it is**: its days and kilometres, a progress bar and a thumbnail map (`TrailProgress.astro`)
+- **The map is drawn from `src/data/cldt-route.json`**: Croatia's outline, the trail's line and the section boundaries. The file is generated from a checkout of [cldt-map](https://github.com/mladimatija/cldt-map) and committed, so a build never needs that repository:
+
+  ```bash
+  node scripts/build-cldt-route.mjs ../cldt-map
+  ```
+
+  The data derives from OpenStreetMap, which the series page credits. It is today's route, which is slightly longer than the one walked in 2019, so stages are placed by their share of the trail and their positions are approximate
+
+## Making It Your Own
+
+The WordPress-driven parts adapt to any site, but some of the repo is the author's own content. To reuse it, change or remove:
+
+- `src/components/SiteFooter.astro` (profile links). The header and footer take the site name from the WordPress settings and the links from its primary menu
+- `src/pages/index.astro`, `about.astro`, `contact.astro` and `projects.astro`, and `src/lib/projects.ts`
+- The trail diary: `src/pages/cldt.astro`, `src/components/Trail*.astro`, `src/lib/cldt.ts`, `src/lib/cldtRoute.ts`, `src/data/cldt-route.json` and `scripts/build-cldt-route.mjs`
+- `src/lib/routes.ts`, so the catch-all routes render the WordPress pages again
+- `src/lib/lang.ts`, which tells Croatian posts from English ones to label them and set their `lang`
+
 ## Deployment
 
-Configured for Netlify out of the box:
+On Netlify: connect the repo, set the environment variables, and use `npm run build` with `dist` as the publish directory. Netlify's image CDN is turned off in `astro.config.mjs`; images are resized during the build instead.
 
-1. Connect your repo
-2. Build command: `npm run build`
-3. Publish directory: `dist`
-4. Add environment variables
-5. Deploy
-
-Works on other platforms too:
-
-- **Vercel** - Swap in the Vercel adapter
-- **Cloudflare** - Use the Cloudflare adapter
-- **Node.js** - Use the Node adapter
-- **Static hosting** - The build outputs plain HTML you can host anywhere
+Another host needs its own adapter in `astro.config.mjs`, plus replacements for the two things that are Netlify's: the contact form and the redirects in `netlify.toml`.
 
 ## Development Workflow
 
@@ -270,20 +299,13 @@ files are linted along with JS and TS.
 Tests run with Vitest:
 
 ```bash
-# Run all Vitest tests
 npm run test
-
-# Run tests in watch mode during development
 npm run test:watch
-
-# Run tests with coverage report
 npm run test:coverage
 ```
 
-Key test files:
-
 - `/src/components/__tests__/` - `.astro` components rendered through Astro's container API
-- `/src/lib/__tests__/` - the GraphQL client (against a mocked `fetch`) and pagination helpers
+- `/src/lib/__tests__/` - the GraphQL client (against a mocked `fetch`), pagination helpers, the trail diary's title parser and route geometry, and post language detection
 - `/src/pages/api/__tests__/` - the revalidate endpoint
 
 Vitest uses Astro's own Vite config (`getViteConfig`), so a test can import an
@@ -292,31 +314,9 @@ cover; a test that re-implements the logic inside the test file proves nothing.
 
 ## Web Vitals Monitoring
 
-Track Core Web Vitals in real-time:
+In development a panel in the corner shows the page's LCP, CLS, FCP, TTFB and INP with their ratings. It is controlled by `MainLayout`'s `showWebVitals` prop, which defaults to on in dev.
 
-- **Largest Contentful Paint (LCP)** - Loading performance
-- **Cumulative Layout Shift (CLS)** - Visual stability
-- **First Contentful Paint (FCP)** - When content first appears
-- **Time to First Byte (TTFB)** - Server response time
-- **Interaction to Next Paint (INP)** - Input responsiveness (replaces FID in web-vitals v5)
-
-Enable monitoring with the `showWebVitals` prop:
-
-```astro
----
-import MainLayout from "../layouts/MainLayout.astro";
----
-
-<MainLayout showWebVitals={true}><!-- Page content --></MainLayout>
-```
-
-Metrics show up in a toggleable floating panel. It's on by default in dev mode.
-
-The panel is a development aid. Reporting to an analytics endpoint is separate:
-set `PUBLIC_ANALYTICS_ENDPOINT` and the layout sends every metric there in
-production (see [Sending Data to Analytics](#sending-data-to-analytics)).
-
-The monitor shows color-coded ratings (good, needs improvement, poor) and adapts to your current theme.
+Reporting is separate: set `PUBLIC_ANALYTICS_ENDPOINT` and the layout sends every metric there in production (see [Sending Data to Analytics](#sending-data-to-analytics)).
 
 ## Constants and Logging
 
@@ -340,9 +340,7 @@ Add your analytics endpoint to `.env`:
 PUBLIC_ANALYTICS_ENDPOINT=https://your-analytics-service.com/collect
 ```
 
-For production, set this in your deployment platform (Netlify dashboard, Vercel settings, etc.).
-
-Customize the payload in `src/lib/webVitals.ts` if needed. Data gets sent via `navigator.sendBeacon()` with a `fetch()` fallback.
+In production, set it in the host's environment. The payload is built in `src/lib/webVitals.ts` and sent with `navigator.sendBeacon()`, falling back to `fetch()`.
 
 ## PWA Configuration
 
@@ -384,8 +382,6 @@ Set `PUBLIC_DISQUS_EMBED_URL` to show Disqus under posts. The embed is loaded on
 
 ## API Routes
 
-The application includes API routes:
-
 - `/api/revalidate` - Webhook endpoint for content updates. Set `REVALIDATE_TOKEN` and send it in the `x-revalidate-token` header with a POST body `{ "paths": ["/path"] }`; the endpoint is rate-limited per IP. If you set `NETLIFY_BUILD_HOOK_URL` (your Netlify build hook URL), a successful request will trigger a deploy; otherwise it only acknowledges the request and you rely on full rebuilds via git/CI.
 
 ## Forms
@@ -396,22 +392,12 @@ The **contact form** uses [Netlify Forms](https://docs.netlify.com/forms/setup/)
 | ------- | ---------------------------------- | ---------- | ----------------- |
 | Contact | `src/components/ContactForm.astro` | `/success` | `contact-form`    |
 
-The contact form includes optional spam protection:
-
-- **Honeypot field** – Hidden `bot-field` to catch basic bots
-- **reCAPTCHA v2** – Google's "I'm not a robot" checkbox (when enabled in Netlify)
+Spam protection is a hidden honeypot field (`bot-field`) and, when enabled in Netlify, reCAPTCHA v2.
 
 ### Setup
 
-Forms work out of the box on Netlify. To enable reCAPTCHA on the contact form:
-
-1. Deploy to Netlify
-2. Go to Site Settings → Forms
-3. Enable reCAPTCHA spam filtering
-4. Netlify handles the rest automatically
-
-Submissions can be viewed in the Netlify dashboard under Forms. To use a different backend (e.g. your own API or another provider), change the form `action` and add the corresponding API route or Netlify Function.
+To turn on reCAPTCHA, enable it under Site Settings → Forms in Netlify. Submissions appear in the Netlify dashboard under Forms. For a different backend, change the form's `action` and add the route or function it posts to.
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+MIT. See [LICENSE](LICENSE).

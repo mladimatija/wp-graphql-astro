@@ -1,89 +1,10 @@
-@import "tailwindcss";
+/* Entrypoint: layer order, the other stylesheets, then rules for CMS markup. */
+@layer reset, base;
 
-/* Ensure Tailwind scans .astro and other source files (relative to this file) */
-@source "../";
-@import "./variables.css";
+@import "./reset.css";
+@import "./layout.css";
+@import "./pages.css";
 @import "./view-transitions.css";
-
-/* Tailwind's dark: variant follows the theme toggle, not only the OS setting */
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
-
-@theme {
-	/* Tailwind theme aliases backed by shared design tokens */
-	--color-brand: var(--color-blue);
-	--color-ink: var(--color-black);
-
-	/* Font families */
-	--font-sans: var(--font-family-sans);
-	--font-serif: var(--font-family-serif);
-
-	/* Custom spacing for layout */
-	--spacing-page: var(--size-30px);
-	--spacing-15: var(--size-15px);
-	--spacing-250: var(--size-250px);
-}
-
-/* Base typography and link defaults */
-@layer base {
-	body {
-		color: var(--color-text);
-		font-family: var(
-			--font-family-sans,
-			"Open Sans",
-			-apple-system,
-			blinkmacsystemfont,
-			"Segoe UI",
-			roboto,
-			sans-serif
-		);
-		line-height: var(--line-height-normal, 1.5);
-	}
-
-	h1,
-	h2,
-	h3,
-	h4,
-	h5,
-	h6 {
-		line-height: var(--line-height-tight, 1.2);
-		margin-top: 0;
-	}
-
-	p {
-		color: var(--color-text);
-		margin-bottom: var(--spacing-md, 1rem);
-	}
-
-	a {
-		@apply no-underline transition-colors duration-300;
-
-		color: var(--color-link);
-	}
-
-	a:hover,
-	a:focus,
-	a:active,
-	a.active {
-		color: var(--color-black);
-	}
-
-	a:focus {
-		outline: thin dotted var(--color-focus);
-	}
-}
-
-/* Content: single post header */
-.single-post-header .header-title {
-	font-size: clamp(1.5rem, 4vw, 2.25rem);
-	font-weight: bold;
-	line-height: 1.2;
-	color: var(--color-text);
-	margin: 1.5rem 0;
-}
-
-.single-post-meta-wrapper .post-meta {
-	margin-bottom: 0;
-}
 
 /* Content: article body and CMS markup */
 .post-content {
@@ -95,11 +16,6 @@
 		serif
 	);
 	line-height: var(--line-height-relaxed, 1.625);
-}
-
-.post-content .post-meta {
-	padding-top: 0;
-	justify-content: center;
 }
 
 .post-content .featured-image {
@@ -141,7 +57,7 @@
 
 .post-content-body a:hover,
 .post-content-body a:focus {
-	color: var(--color-black);
+	color: var(--color-text);
 }
 
 /* WordPress "Read more" link: render like inline article text */
@@ -159,7 +75,7 @@
 
 .post-content-body .more-link:hover,
 .post-content-body .more-link a:hover {
-	color: var(--color-black);
+	color: var(--color-text);
 }
 
 .post-content ul {
@@ -263,343 +179,9 @@
 
 /* Accessibility */
 .keyboard-user :focus {
-	outline: 2px solid var(--color-blue);
+	outline: 2px solid var(--color-focus);
 	outline-offset: 2px;
 	text-decoration: none;
-}
-
-/* Navigation */
-.header-nav a.nav-link {
-	border-left: 2px solid transparent;
-	padding-left: 0;
-	transition:
-		border-left-color 0.4s ease-in-out,
-		color 0.4s ease-in-out,
-		padding-left 0.4s ease-in-out;
-}
-
-.header-nav a.nav-link:hover,
-.header-nav a.nav-link:focus {
-	border-left-color: var(--color-black);
-	color: var(--color-link);
-	padding-left: 1.875rem;
-}
-
-.header-nav a.nav-link.active {
-	border-left-color: var(--color-black);
-	color: var(--color-link);
-	padding-left: 1.875rem;
-}
-
-/* Nav open/closed state and burger X */
-.header-nav:not(.open) {
-	opacity: 0;
-	transition:
-		opacity 0.4s,
-		visibility 0s linear 0.4s;
-}
-
-.header-nav:not(.open) li {
-	animation: slideOutLeft 0.4s both;
-}
-
-.header-nav:not(.open, .animating) {
-	visibility: hidden;
-}
-
-.header-nav.open {
-	visibility: visible;
-	opacity: 1;
-	transition: visibility 0s linear 0s;
-}
-
-.header-nav.open li {
-	animation: slideInLeft 0.4s both;
-}
-
-.burger-menu-icon {
-	transition:
-		border-color 0.4s ease-in-out,
-		background-color 0.4s ease-in-out,
-		box-shadow 0.4s ease-in-out;
-}
-
-.burger-menu-icon-container.open .burger-menu-icon {
-	background: var(--color-white);
-	border: 2px solid var(--color-black);
-}
-
-.burger-menu-icon-container.open:hover .burger-menu-icon {
-	border-color: var(--color-black);
-}
-
-.burger-bun {
-	position: absolute;
-	left: 50%;
-	top: 50%;
-	transition:
-		transform 0.4s ease-in-out,
-		opacity 0.4s ease-in-out;
-}
-
-.burger-bun--top {
-	transform: translate(-50%, -50%) translateY(-0.5rem);
-}
-
-.burger-bun--mid {
-	transform: translate(-50%, -50%);
-}
-
-.burger-bun--bottom {
-	transform: translate(-50%, -50%) translateY(0.5rem);
-}
-
-.burger-menu-icon-container.open .burger-bun--top {
-	transform: translate(-50%, -50%) rotate(45deg);
-}
-
-.burger-menu-icon-container.open .burger-bun--mid {
-	opacity: 0;
-}
-
-.burger-menu-icon-container.open .burger-bun--bottom {
-	transform: translate(-50%, -50%) rotate(-45deg);
-}
-
-@keyframes slideInLeft {
-	0% {
-		transform: translate3d(calc(-1 * var(--size-250px)), 0, 0);
-		visibility: visible;
-		opacity: 0;
-	}
-	100% {
-		transform: translate3d(0, 0, 0);
-		opacity: 1;
-	}
-}
-
-@keyframes slideOutLeft {
-	0% {
-		transform: translate3d(0, 0, 0);
-		opacity: 1;
-	}
-	100% {
-		transform: translate3d(calc(-1 * var(--size-250px)), 0, 0);
-		opacity: 0;
-		visibility: hidden;
-	}
-}
-
-/* Navigation overlay */
-body.nav-open {
-	overflow: hidden;
-}
-
-body.nav-open::after {
-	opacity: 1;
-	visibility: visible;
-}
-
-body::after {
-	background: var(--color-white);
-	content: "";
-	height: 100%;
-	left: 0;
-	opacity: 0;
-	overflow: auto;
-	position: fixed;
-	top: 0;
-	transition:
-		opacity 0.4s ease,
-		visibility 0.4s ease;
-	visibility: hidden;
-	width: 100%;
-	z-index: 100;
-}
-
-/* Footer: breadcrumbs are rendered via set:html, so they stay global */
-.footer-breadcrumbs a {
-	color: var(--color-link);
-	text-decoration: none;
-	transition: color var(--transition-duration-normal, 0.3s) ease;
-}
-
-.footer-breadcrumbs a:hover {
-	text-decoration: underline;
-}
-
-/* Theme toggle */
-.theme-toggle {
-	background: var(--color-blue);
-	border: 0;
-	border-radius: 50%;
-	bottom: 2rem;
-	box-shadow: 0 2px 8px var(--color-shadow-dark-soft);
-	cursor: pointer;
-	font-size: 1.125rem;
-	height: 3rem;
-	line-height: 1;
-	position: fixed;
-	right: 2rem;
-	width: 3rem;
-	z-index: 99;
-}
-
-[data-theme="dark"] .theme-toggle {
-	background: var(--color-black);
-	box-shadow: 0 2px 8px var(--color-shadow-light-soft);
-}
-
-/* Dark mode: `data-theme` is set on <html> by the inline script in MainLayout */
-[data-theme="dark"] {
-	/* Override the shared color vars used by the layout and Tailwind text utilities */
-	--color-text: var(--color-white);
-	--color-text-muted: var(--color-gray-400);
-	--color-border: var(--color-border-dark);
-	--color-background: var(--color-background-dark);
-
-	color-scheme: dark;
-}
-
-[data-theme="dark"] body {
-	color: var(--color-text);
-	background-color: var(--color-background);
-}
-
-[data-theme="dark"] .header-description,
-[data-theme="dark"] .header-description h1,
-[data-theme="dark"] .header-description h4,
-[data-theme="dark"] .header-site-name,
-[data-theme="dark"] .single-post-header .header-title {
-	color: var(--color-text);
-}
-
-[data-theme="dark"] .header-tagline {
-	color: var(--color-text-subtle);
-}
-
-[data-theme="dark"] .header-description a {
-	color: var(--color-link) !important;
-}
-
-[data-theme="dark"] .header-description a:hover {
-	color: var(--color-white) !important;
-}
-
-[data-theme="dark"] body::after {
-	background-color: var(--color-black);
-}
-
-[data-theme="dark"] body.nav-open::after {
-	background-color: var(--color-black);
-}
-
-[data-theme="dark"] .burger-bun {
-	background: var(--color-link) !important;
-}
-
-[data-theme="dark"] .burger-menu-icon:hover {
-	border-color: var(--color-link);
-}
-
-[data-theme="dark"] .header-nav li {
-	color: var(--color-text);
-}
-
-[data-theme="dark"] .header-nav a {
-	color: var(--color-text) !important;
-	border-left-color: transparent;
-}
-
-[data-theme="dark"] .header-nav a:hover,
-[data-theme="dark"] .header-nav a:active,
-[data-theme="dark"] .header-nav a:focus,
-[data-theme="dark"] .header-nav a.active {
-	border-left-color: var(--color-white) !important;
-	color: var(--color-link) !important;
-}
-
-[data-theme="dark"] .burger-menu-icon-container .burger-menu-icon {
-	border-color: transparent;
-}
-
-[data-theme="dark"] .burger-menu-icon-container .burger-menu-icon:hover {
-	border-color: var(--color-link);
-}
-
-[data-theme="dark"] .burger-menu-icon-container.open .burger-menu-icon {
-	background-color: var(--color-black);
-	border-color: var(--color-link);
-}
-
-[data-theme="dark"]
-	.burger-menu-icon-container.open
-	.burger-menu-icon
-	.burger-bun {
-	background-color: var(--color-link);
-}
-
-[data-theme="dark"] .burger-menu-icon-container.open .burger-menu-icon:hover {
-	border-color: var(--color-link);
-}
-
-/* Post excerpts and body copy: bright white (via --color-text) */
-[data-theme="dark"] .post-content {
-	color: var(--color-text);
-}
-
-/* Post metadata (date, read time): medium-light grey */
-[data-theme="dark"] .post-meta {
-	color: var(--color-text-subtle);
-}
-
-[data-theme="dark"] .post-link,
-[data-theme="dark"] .read-more {
-	color: var(--color-link) !important;
-}
-
-[data-theme="dark"] .post-link:hover,
-[data-theme="dark"] .read-more:hover {
-	color: var(--color-white) !important;
-}
-[data-theme="dark"] .post-content-body a:hover,
-[data-theme="dark"] .post-content-body a:focus,
-[data-theme="dark"] .post-content-body .more-link:hover,
-[data-theme="dark"] .post-content-body .more-link a:hover {
-	color: var(--color-white) !important;
-}
-
-[data-theme="dark"] .footer-built-with a:hover {
-	color: var(--color-white) !important;
-}
-
-[data-theme="dark"] .pagination > *,
-[data-theme="dark"] .post-pagination > * {
-	color: var(--color-white) !important;
-}
-
-[data-theme="dark"] .pagination a,
-[data-theme="dark"] .post-pagination a {
-	color: var(--color-link) !important;
-}
-
-[data-theme="dark"] .pagination a:hover,
-[data-theme="dark"] .post-pagination a:hover {
-	color: var(--color-white) !important;
-}
-
-[data-theme="dark"] .contact-form form input,
-[data-theme="dark"] .contact-form form textarea {
-	border-color: var(--color-white);
-}
-
-[data-theme="dark"] .contact-form form input::placeholder,
-[data-theme="dark"] .contact-form form textarea::placeholder {
-	color: var(--color-white);
-}
-
-[data-theme="dark"] .contact-form form button[type="submit"] {
-	color: var(--color-black);
 }
 
 /* Motion */
@@ -658,10 +240,6 @@ body::after {
 	opacity: 0;
 	pointer-events: none;
 	transition: opacity 0.3s ease;
-}
-
-[data-theme="dark"] .loading-spinner {
-	background-color: var(--color-overlay-dark);
 }
 
 .loading-spinner.active {

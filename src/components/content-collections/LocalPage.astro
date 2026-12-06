@@ -9,10 +9,8 @@ interface Props {
 const { page } = Astro.props;
 const { Content } = await render(page);
 
-// Extract frontmatter data
 const { title, description, heroImage, publishDate, updatedDate } = page.data;
 
-// Format dates for display
 const formattedPublishDate = publishDate
 	? new Intl.DateTimeFormat("en-US", {
 			year: "numeric",
@@ -31,45 +29,40 @@ const formattedUpdatedDate = updatedDate
 ---
 
 <MainLayout title={title} description={description}>
-	<article class="local-page mx-auto max-w-[800px] px-4 py-8">
-		<header class="page-header mb-8 text-center">
-			<h1 class="page-title mb-2 text-[2.5rem] max-md:text-[2rem]">{title}</h1>
-			{description && (
-				<p class="page-description mb-4 text-[1.2rem] text-[#666]">
-					{description}
-				</p>
-			)}
+	<article class="post">
+		<header class="post-head">
+			<h1>{title}</h1>
+			{description && <p class="post-lede">{description}</p>}
 
 			{publishDate && (
-				<div class="page-meta mt-4 text-sm text-[#777]">
+				<p class="post-meta">
 					<time datetime={publishDate.toISOString()}>
 						Published: {formattedPublishDate}
 					</time>
 					{updatedDate && updatedDate > publishDate && (
 						<time datetime={updatedDate.toISOString()}>
-							{" "}
 							(Updated: {formattedUpdatedDate})
 						</time>
 					)}
-				</div>
+				</p>
 			)}
 		</header>
 
-		{heroImage && (
-			<div class="hero-image my-8 overflow-hidden rounded-lg">
+		<div class="post-content">
+			{heroImage && (
 				<img
-					class="block h-auto w-full"
+					class="featured-image"
 					src={heroImage}
 					alt={`Hero image for ${title}`}
 					width="1200"
 					height="600"
 					loading="eager"
 				/>
-			</div>
-		)}
+			)}
 
-		<div class="page-content leading-relaxed [&_h2]:mt-8 [&_h2]:mb-4 [&_h2]:text-[1.8rem] [&_h2]:max-md:text-2xl [&_p]:mb-6 [&_ul]:mb-6 [&_ol]:mb-6 [&_ul]:pl-6 [&_ol]:pl-6 [&_li]:mb-2">
-			<Content />
+			<div class="post-content-body">
+				<Content />
+			</div>
 		</div>
 	</article>
 </MainLayout>

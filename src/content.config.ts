@@ -3,7 +3,6 @@ import { defineCollection } from "astro:content";
 import { z } from "astro/zod";
 import { glob } from "astro/loaders";
 
-// Schema for local pages
 const pagesCollection = defineCollection({
 	loader: glob({
 		pattern: "**/*.{md,mdx}",
@@ -19,7 +18,6 @@ const pagesCollection = defineCollection({
 	}),
 });
 
-// Schema for authors
 const authorsCollection = defineCollection({
 	loader: glob({
 		pattern: "**/*.{md,mdx}",
@@ -40,7 +38,6 @@ const authorsCollection = defineCollection({
 	}),
 });
 
-// Schema for reusable components
 const componentsCollection = defineCollection({
 	loader: glob({
 		pattern: "**/*.{md,mdx}",
@@ -55,7 +52,6 @@ const componentsCollection = defineCollection({
 	}),
 });
 
-// Schema for config collection
 const configCollection = defineCollection({
 	loader: glob({
 		pattern: "**/*.{md,mdx}",
@@ -69,10 +65,8 @@ const configCollection = defineCollection({
 		ogImage: z.string().optional(),
 		xHandle: z.string().optional(),
 		xCardType: z.string().optional(),
-		// Language of the site chrome (navigation, labels), as a BCP 47 tag
+		// Language of the interface (navigation, labels), as a BCP 47 tag
 		lang: z.string().optional().default("en"),
-		// Language WordPress posts are written in, when it differs from `lang`
-		contentLang: z.string().optional(),
 		showFeaturedImages: z.boolean().optional().default(true),
 		showFeaturedImagesOnPostCard: z.boolean().optional().default(false),
 	}),

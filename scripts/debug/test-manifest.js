@@ -6,7 +6,6 @@ import http from "http";
 // Node reads .env itself; no dotenv needed
 process.loadEnvFile();
 
-// Simple logging utility for node scripts
 const log = {
 	info: (message) => {
 		console.log("[INFO]", message);
@@ -16,17 +15,13 @@ const log = {
 	},
 };
 
-// WordPress API URL from environment
 const wpApiUrl = process.env.WORDPRESS_API_URL;
 
-// Basic authentication - get from .env file
 const username = process.env.WP_APP_USERNAME;
 const password = process.env.WP_APP_PASSWORD;
 
-// Create the auth header
 const auth = Buffer.from(`${username}:${password}`).toString("base64");
 
-// Simple GraphQL query
 const query = `{
   generalSettings {
     title
@@ -36,7 +31,6 @@ const query = `{
   }
 }`;
 
-// Request options
 const options = {
 	method: "POST",
 	headers: {
@@ -46,13 +40,11 @@ const options = {
 	},
 };
 
-// Parse URL to get hostname, path, etc.
 const urlObj = new URL(wpApiUrl);
 options.hostname = urlObj.hostname;
 options.path = urlObj.pathname + urlObj.search;
 options.port = urlObj.port || (urlObj.protocol === "https:" ? 443 : 80);
 
-// Create the request body
 const requestBody = JSON.stringify({
 	query,
 });
@@ -62,7 +54,6 @@ log.info(`URL: ${wpApiUrl}`);
 log.info(`Username: ${username ? username : "(not set)"}`);
 log.info(`Password: ${password ? "(set)" : "(not set)"}`);
 
-// Choose http or https based on the URL
 const requestModule = urlObj.protocol === "https:" ? https : http;
 
 const req = requestModule.request(options, (res) => {
@@ -90,6 +81,5 @@ req.on("error", (error) => {
 	log.error("Error making request: " + error.message);
 });
 
-// Send request
 req.write(requestBody);
 req.end();

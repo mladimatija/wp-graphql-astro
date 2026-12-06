@@ -1,23 +1,26 @@
 ---
 import MainLayout from "../layouts/MainLayout.astro";
-import PostCard from "../components/PostCard.astro";
+import PostList from "../components/PostList.astro";
 import { getPosts } from "../lib/api";
 
 const data = await getPosts(3);
 ---
 
-<MainLayout title="Feedback received!">
-	<div class="mb-12 text-center">
+<MainLayout title="Message received">
+	<section class="intro page-head">
 		<h1>Got it!</h1>
-		<h2>
-			Thank you for your feedback! I'll get back to you as soon as possible.
-		</h2>
-	</div>
+		<p>Thank you for your message. I'll get back to you as soon as possible.</p>
+	</section>
 
-	<p class="text-center font-bold">Up next - read some of the stuff I wrote:</p>
-	<div class="mt-8 space-y-8">
-		{data.posts.edges.map((post, i) => (
-			<PostCard post={post.node} priority={i === 0} />
-		))}
-	</div>
+	<section class="block" aria-labelledby="next-heading">
+		<h2 class="block-label" id="next-heading">
+			Up next
+		</h2>
+		<div>
+			<PostList posts={data.posts.edges.map((edge) => edge.node)} />
+			<p class="more">
+				<a href="/writing/">All writing</a>
+			</p>
+		</div>
+	</section>
 </MainLayout>

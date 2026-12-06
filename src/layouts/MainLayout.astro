@@ -6,7 +6,7 @@ interface Props {
 	showWebVitals?: boolean;
 	/**
 	 * The resolved WordPress node for the current URL. Pass this from the page so
-	 * MainLayout and Footer don't have to re-issue `getNodeByURI` for the same URI.
+	 * MainLayout and Breadcrumbs don't have to re-issue `getNodeByURI` for the same URI.
 	 */
 	node?: {
 		__typename: string;
@@ -24,10 +24,11 @@ import { ClientRouter } from "astro:transitions";
 import { Font } from "astro:assets";
 
 import "../styles/styles.css";
-import Header from "../components/Header.astro";
-import Footer from "../components/Footer.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import ThemeScript from "../components/ThemeScript.astro";
 import A11yManager from "../components/A11yManager.astro";
-import ThemeToggle from "../components/ThemeToggle.astro";
 import WebVitalsMonitor from "../components/WebVitalsMonitor.astro";
 import { settingsQuery, navQuery } from "../lib/api";
 import { getSiteConfig } from "../lib/content";
@@ -51,7 +52,6 @@ const {
 	node = null,
 } = Astro.props;
 
-// Generate clean description and title with fallbacks
 const cleanDescription =
 	(description && stripHtml(description).result) || generalSettings.description;
 const generatedTitle = `${title ? title + " | " : ""}${generalSettings.title}`;
@@ -105,16 +105,6 @@ const mediaOrigin = URL.canParse(apiUrl) ? new URL(apiUrl).origin : null;
 
 		<!-- PWA support with manifest -->
 		<link rel="manifest" href="/manifest.json" />
-		<meta
-			name="theme-color"
-			content="#29aae1"
-			media="(prefers-color-scheme: light)"
-		/>
-		<meta
-			name="theme-color"
-			content="#121212"
-			media="(prefers-color-scheme: dark)"
-		/>
 		<meta name="mobile-web-app-capable" content="yes" />
 		<meta name="apple-mobile-web-app-capable" content="yes" />
 		<meta
@@ -179,49 +169,16 @@ const mediaOrigin = URL.canParse(apiUrl) ? new URL(apiUrl).origin : null;
 		<!-- Astro Client Router for transitions -->
 		<ClientRouter />
 
-		<!-- Theme: applied before first paint, so a dark page never flashes light.
-		     Inline on purpose; a bundled module would run after rendering. -->
-		<script is:inline>
-			(() => {
-				const stored = () => {
-					try {
-						const theme = localStorage.getItem("theme");
-						if (theme === "dark" || theme === "light") return theme;
-						// Preference saved by darkmode-js before it was replaced
-						const legacy = localStorage.getItem("darkmode");
-						if (legacy !== null) return legacy === "true" ? "dark" : "light";
-					} catch {
-						// Storage can be unavailable (private mode, blocked cookies)
-					}
-					return null;
-				};
-				const preferred = () =>
-					stored() ??
-					(matchMedia("(prefers-color-scheme: dark)").matches
-						? "dark"
-						: "light");
-
-				document.documentElement.dataset.theme = preferred();
-
-				// The client router replaces <html>'s attributes with the next page's,
-				// so set the theme on the incoming document before it is swapped in.
-				document.addEventListener("astro:before-swap", (event) => {
-					event.newDocument.documentElement.dataset.theme = preferred();
-				});
-			})();
-		</script>
+		<!-- Theme: applied before first paint -->
+		<ThemeScript />
 
 		<!-- Add support for Astro:assets image optimization -->
 		<slot name="head" />
 		<!-- `astro-seo`'s <SEO /> above emits its own <title>; do not add a second one. -->
 	</head>
 
-	<body class="min-h-screen p-[var(--size-30px,1.875rem)] text-[var(--color-text)]">
-		<!-- Accessibility: Skip to content link -->
-		<a
-			href="#content"
-			class="absolute -top-14 left-0 z-[1030] bg-[#29aae1] px-3 py-2 text-white transition-[top] duration-150 focus:top-0"
-		>
+	<body class="page">
+		<a class="skip-link" href="#content">
 			Skip to content
 		</a>
 
@@ -229,11 +186,7 @@ const mediaOrigin = URL.canParse(apiUrl) ? new URL(apiUrl).origin : null;
 		<A11yManager />
 
 		{showFallbackBanner && (
-			<div
-				class="sticky top-0 z-[99] bg-[#29aae1] px-4 py-2 text-center text-sm text-white"
-				role="status"
-				aria-live="polite"
-			>
+			<div class="fallback-banner" role="status" aria-live="polite">
 				Showing cached content; some data may be outdated.
 			</div>
 		)}
@@ -243,23 +196,17 @@ const mediaOrigin = URL.canParse(apiUrl) ? new URL(apiUrl).origin : null;
 			<div class="spinner"></div>
 		</div>
 
-		<Header
-			settings={settingsResult.data}
-			nav={navResult.data}
-			showBlogTag={node?.__typename === "Post"}
-			isSinglePost={node?.__typename === "Post" || node?.__typename === "Page"}
-		/>
+		<SiteHeader siteName={generalSettings.title} nav={navResult.data} />
 		<main
 			id="content"
-			class="site-content mx-auto w-full max-w-[var(--container-width,47.5rem)] px-[5%] md:px-0"
+			class="site-wrap"
 			transition:name="main"
 			transition:animate="fade"
 		>
 			<slot />
 		</main>
-		{showFooter && <Footer node={node} />}
-
-		<ThemeToggle />
+		{showFooter && <Breadcrumbs node={node} />}
+		{showFooter && <SiteFooter siteName={generalSettings.title} />}
 
 		<!-- Web Vitals monitoring component (conditionally rendered) -->
 		{showWebVitals && <WebVitalsMonitor />}

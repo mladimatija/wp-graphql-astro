@@ -1,0 +1,53 @@
+---
+/** Top of a diary post: its days and kilometres, and where that is on the trail. */
+import TrailBar from "./TrailBar.astro";
+import TrailMap from "./TrailMap.astro";
+import {
+	CLDT_URI,
+	TRAIL_KM,
+	daysLabel,
+	formatKm,
+	parseStage,
+} from "../lib/cldt";
+import { sectionAt } from "../lib/cldtRoute";
+
+interface Props {
+	title: string;
+}
+
+const stage = parseStage(Astro.props.title);
+const section = stage.km && sectionAt(stage.km[0]);
+---
+
+<aside
+	class:list={["trail-progress", { "trail-progress-stage": stage.km }]}
+	lang="en"
+	aria-label="Croatian Long Distance Trail"
+>
+	<div>
+		<p>
+			{stage.days && <span>{daysLabel(stage.days)}</span>}
+			{stage.km && (
+				<span>
+					km {formatKm(stage.km[0])} to {formatKm(stage.km[1])} of{" "}
+					{formatKm(TRAIL_KM)}
+				</span>
+			)}
+			{section && <span>Section {section.name}</span>}
+			<a href={CLDT_URI}>
+				{stage.km ? "All stages" : "Part of the trail diary: all stages"}
+			</a>
+		</p>
+		{stage.km && <TrailBar km={stage.km} showWalked />}
+	</div>
+	{stage.km && (
+		<a
+			class="trail-progress-map"
+			href={CLDT_URI}
+			tabindex="-1"
+			aria-hidden="true"
+		>
+			<TrailMap km={stage.km} label="" />
+		</a>
+	)}
+</aside>

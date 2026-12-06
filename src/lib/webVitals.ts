@@ -1,13 +1,5 @@
-/**
- * Web Vitals monitoring utilities
- *
- * This file contains functions for measuring and reporting Core Web Vitals metrics
- * using the official web-vitals library.
- *
- * @see https://web.dev/vitals/ for more information on Core Web Vitals
- */
+/** Measures Core Web Vitals with the web-vitals library and reports them. */
 
-// Import individual functions from web-vitals v6
 import { onCLS, onLCP, onFCP, onTTFB, onINP } from "web-vitals";
 import { log } from "./constants";
 
@@ -75,14 +67,11 @@ function getMetricPath(metric: MetricType): string {
  * @param {Object} metric - Web Vitals metric object
  */
 function sendToAnalytics(metric: MetricType) {
-	// Early return if no analytics endpoint is configured
 	if (!analyticsEndpoint) {
-		// Log metrics in development mode or if debugging is enabled
 		log.debug(`Web Vitals: ${metric.name} = ${metric.value}`);
 		return;
 	}
 
-	// Prepare the data to send
 	const body = {
 		name: metric.name,
 		value: metric.value,
@@ -90,7 +79,6 @@ function sendToAnalytics(metric: MetricType) {
 		delta: metric.delta,
 		id: metric.id,
 		page: getMetricPath(metric),
-		// Add any additional data you want to collect
 		screenWidth: window.innerWidth,
 		dpr: window.devicePixelRatio,
 		timestamp: new Date().toISOString(),
@@ -181,5 +169,4 @@ export async function getWebVitalsMetrics() {
 	});
 }
 
-// Export the individual metrics functions for custom use
 export { onCLS, onLCP, onFCP, onTTFB, onINP };

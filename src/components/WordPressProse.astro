@@ -1,0 +1,10 @@
+---
+/** Body of a WordPress page, for the pages this repo lays out itself. */
+interface Props {
+	html: string;
+}
+
+const { html } = Astro.props;
+---
+
+<div class="prose" set:html={html} />

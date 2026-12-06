@@ -1,0 +1,37 @@
+---
+/** Copyright, build credits, profile links and the theme switch. */
+import ThemeToggle from "./ThemeToggle.astro";
+
+interface Props {
+	siteName: string;
+}
+
+const { siteName } = Astro.props;
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer" transition:name="footer" transition:animate="fade">
+	<div class="site-wrap site-footer-inner">
+		<p>
+			© {year} {siteName}. Built with <a href="https://astro.build/">Astro</a>,
+			headless WordPress and <a href="https://www.wpgraphql.com/">GraphQL</a>,
+			hosted on <a href="https://www.netlify.com/">Netlify</a>.
+		</p>
+		<ul class="footer-links">
+			<li>
+				<a href="https://github.com/mladimatija" rel="me">
+					GitHub
+				</a>
+			</li>
+			<li>
+				<a href="https://www.linkedin.com/in/matijaculjak" rel="me">
+					LinkedIn
+				</a>
+			</li>
+			<li>
+				<ThemeToggle />
+			</li>
+		</ul>
+	</div>
+</footer>

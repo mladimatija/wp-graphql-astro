@@ -1,0 +1,992 @@
+/* Page content, under the `.page` body class set by MainLayout. */
+
+.page {
+	--label-column: 9rem;
+	--reading-width: 42rem;
+
+	margin: 0;
+	background: var(--color-background);
+	color: var(--color-text);
+	font-family: var(--font-family-sans);
+	font-size: 1rem;
+	line-height: 1.55;
+	-webkit-font-smoothing: antialiased;
+}
+
+.page main a {
+	color: var(--color-link);
+	text-decoration-line: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+	transition:
+		color var(--hover-transition),
+		text-decoration-color var(--hover-transition),
+		text-decoration-thickness var(--hover-transition);
+}
+
+.page main a:hover {
+	text-decoration-thickness: 2px;
+}
+
+.page :focus-visible {
+	outline: 2px solid var(--color-link);
+	outline-offset: 3px;
+	border-radius: 2px;
+}
+
+/* Intro */
+.page .intro {
+	padding-block: clamp(3rem, 9vw, 6rem) clamp(2.5rem, 7vw, 4.5rem);
+}
+
+.page .intro h1 {
+	max-inline-size: 22ch;
+	font-family: var(--font-family-serif);
+	font-size: clamp(2rem, 1.2rem + 3.6vw, 3.5rem);
+	font-weight: 600;
+	line-height: 1.1;
+	letter-spacing: -0.01em;
+	text-wrap: balance;
+}
+
+.page .intro p {
+	max-inline-size: 38rem;
+	margin-block-start: 1.5rem;
+	font-family: var(--font-family-serif);
+	font-size: 1.125rem;
+	line-height: 1.6;
+	text-wrap: pretty;
+}
+
+/* A plain page title, where the homepage has a whole sentence */
+.page .page-head h1 {
+	font-size: clamp(2rem, 1.5rem + 2.2vw, 3rem);
+}
+
+/* A section: a small label in the left column, content on the right */
+.page .block {
+	display: grid;
+	gap: 1rem;
+	padding-block: 2.5rem;
+	border-block-start: 1px solid var(--color-border);
+}
+
+.page .block-label {
+	color: var(--color-text-muted);
+	font-family: var(--font-family-monospace);
+	font-size: 0.8125rem;
+	font-weight: normal;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+@media (width >= 48rem) {
+	.page .block {
+		grid-template-columns: var(--label-column) minmax(0, 1fr);
+		gap: 2rem;
+	}
+
+	.page .block-label {
+		padding-block-start: 0.3rem;
+	}
+}
+
+.page .more {
+	margin-block-start: 1.5rem;
+}
+
+/* Projects index */
+.page .index > li {
+	display: grid;
+	gap: 0.25rem 2rem;
+	padding-block: 1rem;
+	border-block-start: 1px solid var(--color-border);
+}
+
+.page .index > li:first-child {
+	padding-block-start: 0;
+	border-block-start: 0;
+}
+
+.page .index .thumb {
+	display: block;
+	max-inline-size: 20rem;
+	aspect-ratio: 16 / 10;
+	margin-block-end: 0.5rem;
+	overflow: hidden;
+	border: 1px solid var(--color-border);
+	border-radius: 6px;
+	background: var(--color-surface-map);
+	text-decoration: none;
+}
+
+.page .index .thumb img {
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: cover;
+	object-position: top left;
+}
+
+.page .index .thumb-contain img {
+	object-fit: contain;
+	object-position: center;
+}
+
+/* No screenshot: the project's kind stands in, on wide screens only */
+.page .index .thumb-empty {
+	display: none;
+}
+
+.page .index .thumb span {
+	display: grid;
+	place-items: center;
+	block-size: 100%;
+	padding: 0.5rem;
+	color: var(--color-text-muted);
+	font-family: var(--font-family-monospace);
+	font-size: 0.75rem;
+	text-align: center;
+}
+
+.page .index h3 {
+	font-size: 1.125rem;
+	font-weight: bold;
+	line-height: 1.3;
+}
+
+.page .index h3 a {
+	text-decoration-color: transparent;
+}
+
+.page .index h3 a:hover {
+	text-decoration-color: currentcolor;
+}
+
+.page .index p {
+	margin-block-start: 0.25rem;
+	max-inline-size: 34rem;
+}
+
+.page .index .meta {
+	color: var(--color-text-muted);
+	font-family: var(--font-family-monospace);
+	font-size: 0.8125rem;
+	line-height: 1.6;
+}
+
+.page .index .meta span {
+	display: inline-block;
+}
+
+.page .index .meta span + span::before {
+	content: "·";
+	margin-inline: 0.5em;
+}
+
+@media (width >= 40rem) {
+	.page .index > li {
+		grid-template-columns: 10rem minmax(0, 1fr) 11rem;
+		align-items: start;
+	}
+
+	.page .index .thumb {
+		display: block;
+		margin-block-end: 0;
+	}
+
+	.page .index .meta {
+		padding-block-start: 0.2rem;
+		text-align: end;
+	}
+
+	.page .index .meta span {
+		display: block;
+	}
+
+	.page .index .meta span + span::before {
+		content: none;
+	}
+}
+
+/* The trail */
+.page .trail p {
+	max-inline-size: 38rem;
+	font-family: var(--font-family-serif);
+	font-size: 1.125rem;
+	line-height: 1.6;
+	text-wrap: pretty;
+}
+
+.page .facts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem 2.5rem;
+	margin-block: 0 1.5rem;
+}
+
+.page .facts dt {
+	color: var(--color-text-muted);
+	font-family: var(--font-family-monospace);
+	font-size: 0.75rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.page .facts dd {
+	font-family: var(--font-family-monospace);
+	font-size: 1.5rem;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.3;
+}
+
+/* Facts that are words rather than figures */
+.page .facts-text {
+	margin-block-end: 0;
+}
+
+.page .facts-text dd {
+	font-family: var(--font-family-sans);
+	font-size: 1.125rem;
+}
+
+.page .ruler {
+	margin-block: 2rem 0;
+	color: var(--color-text-muted);
+	font-family: var(--font-family-monospace);
+	font-size: 0.75rem;
+}
+
+.page .ruler svg {
+	display: block;
+	inline-size: 100%;
+	block-size: 1.25rem;
+	overflow: visible;
+}
+
+.page .ruler line {
+	stroke: currentcolor;
+	stroke-width: 1px;
+	vector-effect: non-scaling-stroke;
+}
+
+.page .ruler .ruler-track {
+	stroke: var(--section, var(--color-blue));
+	stroke-width: 3px;
+}
+
+.page .ruler-ends {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	margin-block-start: 0.5rem;
+}
+
+.page .trail .links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1.5rem;
+	margin-block-start: 1.5rem;
+}
+
+/* Writing */
+.page .posts > li {
+	display: grid;
+	gap: 0.125rem 1.5rem;
+	padding-block: 0.75rem;
+	border-block-start: 1px solid var(--color-border);
+}
+
+.page .posts > li:first-child {
+	padding-block-start: 0;
+	border-block-start: 0;
+}
+
+.page .posts time,
+.page .lang-tag {
+	color: var(--color-text-muted);
+	font-family: var(--font-family-monospace);
+	font-size: 0.8125rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.page .posts a {
+	font-family: var(--font-family-serif);
+	font-size: 1.0625rem;
+	text-decoration-color: transparent;
+}
+
+.page .posts a:hover {
+	text-decoration-color: currentcolor;
+}
+
+.page .lang-tag {
+	display: inline-block;
+	margin-inline-start: 0.5rem;
+	padding-inline: 0.375rem;
+	border: 1px solid var(--color-border);
+	border-radius: 3px;
+	font-size: 0.6875rem;
+	letter-spacing: 0.06em;
+	text-decoration: none;
+	vertical-align: 0.1em;
+}
+
+@media (width >= 40rem) {
+	.page .posts > li {
+		grid-template-columns: 6.5rem minmax(0, 1fr);
+		align-items: baseline;
+	}
+}
+
+/* WordPress page content: text in a reading column, the first image beside it */
+.page .prose {
+	display: grid;
+	column-gap: 2.5rem;
+	font-family: var(--font-family-serif);
+	font-size: 1.125rem;
+	line-height: 1.6;
+}
+
+.page .prose > * {
+	min-inline-size: 0;
+	max-inline-size: 38rem;
+	margin: 0;
+}
+
+/* A margin, not a row gap: a gap would give the image's spare rows a height */
+.page .prose > * + * {
+	margin-block-start: 1rem;
+}
+
+.page .prose p {
+	text-wrap: pretty;
+}
+
+.page .prose img {
+	display: block;
+	inline-size: 100%;
+	max-inline-size: 100%;
+	block-size: auto;
+	border-radius: 6px;
+}
+
+.page .prose h2,
+.page .prose h3 {
+	margin-block-start: 1rem;
+	font-weight: bold;
+	font-family: var(--font-family-sans);
+	font-size: 1.25rem;
+	line-height: 1.3;
+}
+
+.page .prose ul,
+.page .prose ol {
+	padding-inline-start: 1.25em;
+	list-style: revert;
+}
+
+@media (width >= 56rem) {
+	.page .prose:has(> figure:first-child) {
+		grid-template-columns: minmax(0, 1fr) 15rem;
+	}
+
+	.page .prose > * {
+		grid-column: 1;
+	}
+
+	.page .prose > figure:first-child {
+		grid-column: 2;
+		grid-row: 1 / span 50;
+	}
+
+	.page .prose > figure:first-child + * {
+		margin-block-start: 0;
+	}
+}
+
+.page .link-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1.5rem;
+	font-family: var(--font-family-serif);
+	font-size: 1.125rem;
+}
+
+/* Contact form */
+.page .contact-form {
+	display: grid;
+	gap: 1.25rem;
+	max-inline-size: 38rem;
+}
+
+.page .contact-form .field {
+	display: grid;
+	gap: 0.375rem;
+}
+
+.page .contact-form label {
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
+.page .contact-form input,
+.page .contact-form textarea {
+	inline-size: 100%;
+	padding: 0.75rem 0.875rem;
+	border: 1px solid var(--color-text-muted);
+	border-radius: 6px;
+	background: var(--color-surface-input);
+	color: inherit;
+	font: inherit;
+}
+
+.page .contact-form textarea {
+	display: block;
+	resize: vertical;
+}
+
+.page .contact-form button {
+	padding: 0.75rem 1.5rem;
+	border: 0;
+	border-radius: 6px;
+	background: var(--color-text);
+	color: var(--color-background);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background-color var(--hover-transition);
+}
+
+.page .contact-form button:hover {
+	background: var(--color-link);
+}
+
+@media (width >= 40rem) {
+	.page .contact-form {
+		grid-template-columns: 1fr 1fr;
+	}
+
+	.page .contact-form .field-wide {
+		grid-column: 1 / -1;
+	}
+}
+
+.page .visually-hidden {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* A small label above a page title */
+.page .eyebrow {
+	margin-block: 0 0.75rem;
+	color: var(--color-text-muted);
+	font-family: var(--font-family-monospace);
+	font-size: 0.8125rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.page .page-head .eyebrow {
+	max-inline-size: none;
+	line-height: 1.55;
+}
+
+/* Post lists: the writing archive, category and tag pages */
+.page .post-list > li {
+	padding-block: 1.5rem;
+	border-block-start: 1px solid var(--color-border);
+}
+
+.page .post-list > li:first-child {
+	padding-block-start: 0;
+	border-block-start: 0;
+}
+
+.page .post-list h2 {
+	margin-block-end: 0.5rem;
+	font-family: var(--font-family-serif);
+	font-size: 1.375rem;
+	font-weight: 600;
+	line-height: 1.3;
+	text-wrap: balance;
+}
+
+.page .post-list h2 a {
+	text-decoration-color: transparent;
+}
+
+.page .post-list h2 a:hover {
+	text-decoration-color: currentcolor;
+}
+
+.page .post-list .excerpt {
+	max-inline-size: var(--reading-width);
+	margin-block-start: 0.75rem;
+	font-family: var(--font-family-serif);
+	line-height: 1.6;
+}
+
+.page .post-thumb {
+	display: block;
+	max-inline-size: 20rem;
+	margin-block-start: 1rem;
+}
+
+.page .post-thumb img {
+	display: block;
+	inline-size: 100%;
+	block-size: auto;
+	border-radius: 6px;
+}
+
+/* Date, reading time and categories of a post */
+.page .post-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.375rem;
+	color: var(--color-text-muted);
+	font-family: var(--font-family-monospace);
+	font-size: 0.8125rem;
+	line-height: 1.4;
+}
+
+.page .post-meta-icon {
+	flex-shrink: 0;
+	inline-size: 1rem;
+	block-size: 1rem;
+}
+
+/* The one-line summary under the title of a local markdown page */
+.page .post-lede {
+	margin-block-end: 1rem;
+	color: var(--color-text-muted);
+	font-family: var(--font-family-serif);
+	font-size: 1.25rem;
+	line-height: 1.5;
+}
+
+.page .post-meta a {
+	text-decoration-color: transparent;
+}
+
+.page .post-meta a:hover {
+	text-decoration-color: currentcolor;
+}
+
+.page .pagination {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 1.5rem;
+	margin-block-start: 2rem;
+	padding-block-start: 1.5rem;
+	border-block-start: 1px solid var(--color-border);
+	font-family: var(--font-family-monospace);
+	font-size: 0.8125rem;
+}
+
+/* A post or WordPress page: one reading column */
+.page .post,
+.page .post-comments,
+.page .breadcrumbs small {
+	display: block;
+	max-inline-size: var(--reading-width);
+}
+
+.page .post {
+	padding-block-start: clamp(2.5rem, 7vw, 4.5rem);
+}
+
+@media (width >= 64rem) {
+	.page .post,
+	.page .post-comments,
+	.page .breadcrumbs small {
+		margin-inline-start: calc(var(--label-column) + 2rem);
+	}
+}
+
+.page .post-head {
+	margin-block-end: 2rem;
+}
+
+.page .post-head h1 {
+	margin-block-end: 1rem;
+	font-family: var(--font-family-serif);
+	font-size: clamp(1.875rem, 1.4rem + 2.2vw, 2.75rem);
+	font-weight: 600;
+	line-height: 1.15;
+	letter-spacing: -0.01em;
+	text-wrap: balance;
+}
+
+.page .post-content {
+	font-size: 1.125rem;
+	line-height: 1.65;
+}
+
+.page .post-content .featured-image {
+	display: block;
+	inline-size: 100%;
+	max-inline-size: 100%;
+	block-size: auto;
+	margin-block: 0 2rem;
+	border-radius: 6px;
+}
+
+.page .post-content-body img {
+	border-radius: 6px;
+}
+
+.page .post-content-body p {
+	margin-block-end: 1.25rem;
+	text-wrap: pretty;
+}
+
+.page .post-content-body :is(h2, h3, h4) {
+	font-family: var(--font-family-sans);
+}
+
+.page .post-footer {
+	margin-block-start: 3rem;
+	padding-block-start: 1.5rem;
+	border-block-start: 1px solid var(--color-border);
+}
+
+.page .post-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-block-end: 2rem;
+	font-size: 0.875rem;
+}
+
+.page .post-tag {
+	display: inline-block;
+	padding: 0.25rem 0.75rem;
+	border: 1px solid var(--color-border);
+	border-radius: 999px;
+	color: var(--color-text-muted);
+	text-decoration: none;
+	transition:
+		color var(--hover-transition),
+		border-color var(--hover-transition);
+}
+
+.page .post-tag:hover {
+	border-color: var(--color-link);
+	color: var(--color-link);
+}
+
+.page .post-pagination {
+	display: grid;
+	gap: 1.25rem 2rem;
+}
+
+.page .post-pagination .direction {
+	display: block;
+	color: var(--color-text-muted);
+	font-family: var(--font-family-monospace);
+	font-size: 0.75rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.page .post-pagination a {
+	font-family: var(--font-family-serif);
+	font-size: 1.0625rem;
+	text-decoration-color: transparent;
+}
+
+.page .post-pagination a:hover {
+	text-decoration-color: currentcolor;
+}
+
+@media (width >= 40rem) {
+	.page .post-pagination {
+		grid-template-columns: 1fr 1fr;
+	}
+
+	.page .post-pagination-next {
+		grid-column: 2;
+	}
+}
+
+.page .post-comments {
+	margin-block-start: 3rem;
+}
+
+.page .breadcrumbs {
+	margin-block-start: 2.5rem;
+	color: var(--color-text-muted);
+}
+
+.page .breadcrumbs a {
+	color: var(--color-link);
+}
+
+.page .section-a {
+	--section: var(--color-section-a);
+}
+
+.page .section-b {
+	--section: var(--color-section-b);
+}
+
+.page .section-c {
+	--section: var(--color-section-c);
+}
+
+/* The trail as a line with one stretch marked (TrailBar.astro) */
+.page .trail-bar {
+	--mark: max(var(--to) - var(--from), 0.4%);
+	--mark-colour: var(--section, var(--color-blue));
+	--walked-colour: var(--color-border);
+
+	display: block;
+	block-size: 3px;
+	border-radius: 2px;
+	background: linear-gradient(
+		to right,
+		var(--walked-colour) var(--from),
+		var(--mark-colour) var(--from),
+		var(--mark-colour) calc(var(--from) + var(--mark)),
+		var(--color-border) calc(var(--from) + var(--mark))
+	);
+}
+
+/* On a post: the part already walked is tinted too */
+.page .trail-bar-walked {
+	--walked-colour: color-mix(
+		in srgb,
+		var(--mark-colour) 35%,
+		var(--color-border)
+	);
+
+	block-size: 4px;
+}
+
+/* Stages of the trail diary */
+.page .stage-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.page .stage-list > li {
+	display: grid;
+	gap: 0.25rem 1.5rem;
+	padding-block: 0.875rem;
+	border-block-start: 1px solid var(--color-border);
+}
+
+.page .stage-list > li:first-child {
+	padding-block-start: 0;
+	border-block-start: 0;
+}
+
+.page .stage-list a {
+	font-family: var(--font-family-serif);
+	font-size: 1.0625rem;
+	text-decoration-color: transparent;
+}
+
+.page .stage-list a:hover {
+	text-decoration-color: currentcolor;
+}
+
+.page .stage-list .trail-bar {
+	margin-block-start: 0.5rem;
+}
+
+.page .stage-days,
+.page .stage-km {
+	color: var(--color-text-muted);
+	font-family: var(--font-family-monospace);
+	font-size: 0.8125rem;
+	font-variant-numeric: tabular-nums;
+}
+
+@media (width >= 40rem) {
+	.page .stage-list > li {
+		grid-template-columns: 6.5rem minmax(0, 1fr) 10.5rem;
+		align-items: baseline;
+	}
+
+	.page .stage-km {
+		text-align: end;
+	}
+}
+
+/* Croatia with the trail across it (TrailMap.astro) */
+.page .trail-map {
+	display: block;
+	inline-size: 100%;
+	block-size: auto;
+	overflow: visible;
+}
+
+.page .trail-map .land {
+	fill: var(--color-surface-map);
+	stroke: var(--color-border);
+	stroke-width: 3px;
+	stroke-linejoin: round;
+}
+
+.page .trail-map .route {
+	fill: none;
+	stroke: var(--section);
+	stroke-width: 7px;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.page .trail-map .stage-start {
+	fill: var(--color-background);
+	stroke: var(--color-text);
+	stroke-width: 2px;
+}
+
+.page .trail-map .place {
+	fill: var(--color-text);
+	stroke: var(--color-background);
+	stroke-width: 3px;
+}
+
+.page .trail-map text {
+	fill: var(--color-text);
+	font-family: var(--font-family-monospace);
+	font-size: 30px;
+}
+
+/* Thumbnail with one stage marked: heavier marks, fainter route */
+.page .trail-map-stage .route {
+	stroke-width: 14px;
+	opacity: 0.5;
+}
+
+.page .trail-map-stage .land {
+	stroke-width: 6px;
+}
+
+.page .trail-map .stage-halo,
+.page .trail-map .stage {
+	fill: none;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.page .trail-map .stage-halo {
+	stroke: var(--color-background);
+	stroke-width: 56px;
+}
+
+.page .trail-map .stage {
+	stroke: var(--color-text);
+	stroke-width: 30px;
+}
+
+.page .trail-map .stage-dot {
+	fill: var(--color-text);
+	stroke: var(--color-background);
+	stroke-width: 10px;
+}
+
+/* Series page: facts beside the map */
+.page .trail-overview {
+	display: grid;
+	gap: 2rem;
+}
+
+.page .trail-overview figure {
+	max-inline-size: 26rem;
+}
+
+.page .trail-overview figcaption {
+	margin-block-start: 0.75rem;
+	color: var(--color-text-muted);
+	font-size: 0.8125rem;
+	line-height: 1.5;
+}
+
+@media (width >= 56rem) {
+	.page .trail-overview {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+		align-items: start;
+	}
+}
+
+.page .section-key {
+	display: grid;
+	gap: 0.5rem;
+	margin-block-start: 1.25rem;
+}
+
+.page .section-key li {
+	padding-inline-start: 0.875rem;
+	border-inline-start: 4px solid var(--section);
+	line-height: 1.4;
+}
+
+.page .section-key strong {
+	display: block;
+	font-family: var(--font-family-monospace);
+	font-size: 0.8125rem;
+	font-weight: normal;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+/* A section's label carries its colour and where it runs */
+.page .section-label {
+	padding-inline-start: 0.75rem;
+	border-inline-start: 4px solid var(--section);
+}
+
+.page .section-label span {
+	display: block;
+	margin-block-start: 0.25rem;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+/* Where a diary post sits on the trail */
+.page .trail-progress {
+	margin-block-end: 2rem;
+}
+
+.page .trail-progress-stage {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 6.5rem;
+	gap: 1.25rem;
+	align-items: center;
+}
+
+.page .trail-progress p {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1.25rem;
+	margin-block-end: 0.625rem;
+	color: var(--color-text-muted);
+	font-family: var(--font-family-monospace);
+	font-size: 0.8125rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.page .trail-progress-map {
+	display: block;
+}
+
+@media (forced-colors: active) {
+	.page .trail-bar {
+		forced-color-adjust: none;
+	}
+
+	.page .ruler .ruler-track {
+		stroke: currentcolor;
+	}
+}

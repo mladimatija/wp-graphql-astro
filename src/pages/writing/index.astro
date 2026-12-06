@@ -1,0 +1,37 @@
+---
+import MainLayout from "../../layouts/MainLayout.astro";
+import PostList from "../../components/PostList.astro";
+import Pagination from "../../components/Pagination.astro";
+import { getPosts, settingsQuery } from "../../lib/api";
+import { pageCount } from "../../lib/pagination";
+
+// Page 1 of the post archive; /writing/page/2/ onwards continue it, so use the
+// same page size.
+const { allSettings } = (await settingsQuery()).data;
+const postsPerPage = allSettings.readingSettingsPostsPerPage || 10;
+const data = await getPosts(postsPerPage);
+const lastPage = pageCount(data.posts.pageInfo.total, postsPerPage);
+---
+
+<MainLayout
+	title="Writing"
+	description="Everything Matija Culjak has written here: a 95-day trail diary, essays and notes on frontend work. Mostly in Croatian."
+>
+	<section class="intro page-head">
+		<h1>Writing</h1>
+		<p>
+			A trail diary, essays and the occasional note on frontend work. Most of it
+			is in Croatian.
+		</p>
+	</section>
+
+	<section class="block" aria-labelledby="posts-heading">
+		<h2 class="block-label" id="posts-heading">
+			Latest
+		</h2>
+		<div>
+			<PostList posts={data.posts.edges.map((edge) => edge.node)} />
+			<Pagination basePath="/writing/" currentPage={1} lastPage={lastPage} />
+		</div>
+	</section>
+</MainLayout>
