@@ -8,10 +8,10 @@
 		"node": "^24.16.0 || >=26.3.0"
 	},
 	"scripts": {
-		"predev": "npm run build:branding && npm run fix-manifest && npm run generate-sw",
+		"predev": "npm run build:branding && npm run generate-sw",
 		"dev": "astro dev",
 		"start": "http-server ./dist",
-		"build": "npm run build:branding && astro build && node fix-manifest.js && node src/scripts/generate-service-worker.js",
+		"build": "npm run build:branding && astro build && node src/scripts/generate-service-worker.js",
 		"prepreview": "npm run build:branding",
 		"preview": "astro preview",
 		"astro": "astro",
@@ -26,7 +26,6 @@
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"test:coverage": "vitest run --coverage",
-		"fix-manifest": "node fix-manifest.js",
 		"generate-sw": "node src/scripts/generate-service-worker.js",
 		"prepare": "husky",
 		"typecheck": "astro check",
