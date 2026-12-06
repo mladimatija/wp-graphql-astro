@@ -58,6 +58,9 @@ export default {
 		"media-feature-range-notation": null,
 		"import-notation": null,
 		"selector-class-pattern": [".*", {}],
+		"at-rule-prelude-no-invalid": [true, { ignoreAtRules: ["apply"] }],
+		// `content` is a view-transition name here, not the deprecated element
+		"selector-no-deprecated": [true, { ignoreSelectors: ["content"] }],
 	},
 	ignoreFiles: ["node_modules/*", "dist/*"],
 	defaultSeverity: "error",

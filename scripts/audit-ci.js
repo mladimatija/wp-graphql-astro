@@ -23,26 +23,7 @@ import { execFileSync } from "node:child_process";
  */
 
 /** @type {AllowlistEntry[]} */
-const ALLOWLIST = [
-	{
-		id: "GHSA-w3rx-r6r6-pgpr",
-		package: "image-size",
-		reason:
-			"image-size <=2.0.2 has no patched release. It reaches us via " +
-			"@astrojs/netlify > @netlify/blobs > @netlify/dev-utils, where the only " +
-			"import sits in the package's test helpers (getImageResponseSize). " +
-			"@netlify/blobs imports HTTPServer from that module and never calls the " +
-			"parser, so no attacker-supplied image is ever decoded at build or " +
-			"request time.",
-		expires: "2026-11-30",
-	},
-	{
-		id: "GHSA-5p2g-fcmc-qvqq",
-		package: "image-size",
-		reason: "Same package and code path as GHSA-w3rx-r6r6-pgpr.",
-		expires: "2026-11-30",
-	},
-];
+const ALLOWLIST = [];
 
 /**
  * Runs `npm audit` and returns the parsed report.

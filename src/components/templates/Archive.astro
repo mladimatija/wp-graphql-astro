@@ -61,26 +61,22 @@ const paginationData = {
 ---
 
 <div class="text-center">
-	<h1 class="mb-4">{node.__typename}: {node.name}</h1>
+	<h1 class="mb-4">
+		{node.__typename}: {node.name}
+	</h1>
 </div>
 
 <div class="space-y-8">
-	{
-		node.__typename === "Category" &&
-			data?.category?.posts?.edges.map((post, i) => (
-				<PostCard post={post.node} priority={i === 0} />
-			))
-	}
-	{
-		node.__typename === "Tag" &&
-			node?.posts?.nodes.map((post, i) => (
-				<PostCard post={post} priority={i === 0} />
-			))
-	}
+	{node.__typename === "Category" &&
+		data?.category?.posts?.edges.map((post, i) => (
+			<PostCard post={post.node} priority={i === 0} />
+		))}
+	{node.__typename === "Tag" &&
+		node?.posts?.nodes.map((post, i) => (
+			<PostCard post={post} priority={i === 0} />
+		))}
 </div>
 
-{
-	node.__typename === "Category" && totalPages > 1 && (
-		<Pagination page={paginationData} />
-	)
-}
+{node.__typename === "Category" && totalPages > 1 && (
+	<Pagination page={paginationData} />
+)}

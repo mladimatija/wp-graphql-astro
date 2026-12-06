@@ -71,57 +71,62 @@ const breadcrumbItems = buildBreadcrumbs(node);
 	class="footer mx-auto w-full max-w-3xl pt-3 text-center"
 	transition:animate="fade"
 >
-	{
-		breadcrumbItems.length > 1 && (
-			<script
-				type="application/ld+json"
-				set:html={JSON.stringify({
-					"@context": "https://schema.org",
-					"@type": "BreadcrumbList",
-					itemListElement: breadcrumbItems.map((item, i) => ({
-						"@type": "ListItem",
-						position: i + 1,
-						name: item.name,
-						item: item.url,
-					})),
-				})}
-			/>
-		)
-	}
-	{
-		breadcrumbItems.length > 1 && (
-			<div class="footer-breadcrumbs my-4" transition:animate="fade">
-				<small class="text-[var(--color-text-muted)]">
-					You are here:{" "}
-					{breadcrumbItems.map((item, i) => (
-						<>
-							{i > 0 && " > "}
-							{item.link ? <a href={item.url}>{item.name}</a> : item.name}
-						</>
-					))}
-				</small>
-			</div>
-		)
-	}
-	<hr
-		class="footer-separator my-4 border-0 border-t border-[var(--color-border)]"
-	/>
+	{breadcrumbItems.length > 1 && (
+		<script
+			type="application/ld+json"
+			set:html={JSON.stringify({
+				"@context": "https://schema.org",
+				"@type": "BreadcrumbList",
+				itemListElement: breadcrumbItems.map((item, i) => ({
+					"@type": "ListItem",
+					position: i + 1,
+					name: item.name,
+					item: item.url,
+				})),
+			})}
+		/>
+	)}
+	{breadcrumbItems.length > 1 && (
+		<div class="footer-breadcrumbs my-4" transition:animate="fade">
+			<small class="text-[var(--color-text-muted)]">
+				You are here:{" "}
+				{breadcrumbItems.map((item, i) => (
+					<>
+						{i > 0 && " > "}
+						{item.link ? <a href={item.url}>{item.name}</a> : item.name}
+					</>
+				))}
+			</small>
+		</div>
+	)}
+	<hr class="footer-separator my-4 border-0 border-t border-[var(--color-border)]" />
 	<small class="footer-built-with block text-xs text-[var(--color-text-muted)]">
-		built with <a
+		built with{" "}
+		<a
 			href="https://astro.build/"
 			target="_blank"
 			rel="noopener noreferrer"
-			class={footerMetaLinkClass}>Astro</a
-		>, headless WordPress and <a
+			class={footerMetaLinkClass}
+		>
+			Astro
+		</a>
+		, headless WordPress and{" "}
+		<a
 			href="https://www.wpgraphql.com/"
 			target="_blank"
 			rel="noopener noreferrer"
-			class={footerMetaLinkClass}>GraphQL</a
-		>, hosted on <a
+			class={footerMetaLinkClass}
+		>
+			GraphQL
+		</a>
+		, hosted on{" "}
+		<a
 			href="https://www.netlify.com/"
 			target="_blank"
 			rel="noopener noreferrer"
-			class={footerMetaLinkClass}>Netlify</a
+			class={footerMetaLinkClass}
 		>
+			Netlify
+		</a>
 	</small>
 </footer>

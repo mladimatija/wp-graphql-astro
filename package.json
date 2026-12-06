@@ -5,7 +5,7 @@
 	"private": false,
 	"license": "MIT",
 	"engines": {
-		"node": ">=24"
+		"node": "^24.16.0 || >=26.3.0"
 	},
 	"scripts": {
 		"predev": "npm run build:branding",
@@ -31,61 +31,67 @@
 		"prepare": "husky"
 	},
 	"dependencies": {
-		"@astrojs/netlify": "^8.2.0",
-		"@astrojs/react": "^6.0.2",
-		"@astrojs/sitemap": "^3.7.3",
+		"@astrojs/netlify": "^8.2.14",
+		"@astrojs/react": "^7.1.9",
+		"@astrojs/sitemap": "^3.7.7",
 		"@fortawesome/fontawesome-svg-core": "^7.3.1",
 		"@fortawesome/free-regular-svg-icons": "^7.3.1",
 		"@fortawesome/free-solid-svg-icons": "^7.3.1",
 		"@fortawesome/react-fontawesome": "^3.5.0",
-		"@tailwindcss/vite": "^4.3.3",
-		"@types/react": "^19.2.18",
-		"@types/react-dom": "^19.2.4",
-		"astro": "^7.2.0",
-		"astro-seo": "^1.1.0",
+		"@tailwindcss/vite": "^4.3.5",
+		"@types/react": "^19.3.3",
+		"@types/react-dom": "^19.3.0",
+		"astro": "^7.4.14",
+		"astro-seo": "^1.2.0",
 		"darkmode-js": "^1.5.7",
-		"dotenv": "^17.4.2",
+		"dotenv": "^18.0.10",
 		"http-server": "^14.1.1",
-		"react": "^19.2.8",
-		"react-dom": "^19.2.8",
-		"tailwindcss": "^4.3.3",
-		"web-vitals": "^6.1.0"
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1",
+		"tailwindcss": "^4.3.5",
+		"web-vitals": "^6.2.3"
 	},
 	"overrides": {
-		"sharp": ">=0.35.0",
-		"vite": "^8.0.13",
+		"vite": "^8.4.0",
+		"tar": "^8.1.3",
+		"@netlify/zip-it-and-ship-it": {
+			"minimatch": "^11.0.10",
+			"glob": "^14.0.7"
+		},
+		"readdir-glob": {
+			"minimatch": "^11.0.10"
+		},
 		"eslint-plugin-import": {
 			"eslint": "^10.0.0"
 		}
 	},
 	"devDependencies": {
-		"@commitlint/cli": "^21.2.0",
-		"@commitlint/config-conventional": "^21.2.0",
+		"@commitlint/cli": "^21.3.0",
+		"@commitlint/config-conventional": "^21.3.0",
 		"@eslint/js": "^10.0.1",
-		"@testing-library/jest-dom": "^7.0.1",
-		"@testing-library/react": "^16.3.2",
-		"astro-eslint-parser": "^1.4.0",
-		"autoprefixer": "^10.5.4",
+		"@testing-library/jest-dom": "^8.0.0",
+		"@testing-library/react": "^16.3.3",
+		"autoprefixer": "^10.7.1",
 		"cross-fetch": "^4.1.0",
-		"cssnano": "^8.0.5",
-		"eslint": "^10.8.1",
-		"eslint-plugin-astro": "^1.7.0",
+		"cssnano": "^10.0.1",
+		"eslint": "^10.16.0",
+		"eslint-plugin-astro": "^3.2.3",
 		"eslint-plugin-import": "^2.32.0",
-		"globals": "^17.9.0",
+		"globals": "^17.15.0",
 		"husky": "^9.1.7",
-		"jsdom": "^30.0.1",
-		"lint-staged": "^17.3.0",
-		"postcss": "^8.5.26",
-		"postcss-cli": "^11.0.1",
-		"postcss-html": "^2.0.0",
-		"postcss-import": "^16.1.1",
-		"postcss-preset-env": "^11.3.2",
-		"prettier": "^3.9.6",
-		"prettier-plugin-astro": "^0.14.1",
-		"string-strip-html": "^13.5.3",
-		"stylelint": "^17.14.1",
-		"stylelint-config-standard": "^40.0.0",
-		"typescript-eslint": "^8.66.0",
-		"vitest": "^4.1.10"
+		"jsdom": "^31.0.1",
+		"lint-staged": "^17.6.3",
+		"postcss": "^8.5.34",
+		"postcss-cli": "^12.0.0",
+		"postcss-html": "^2.0.1",
+		"postcss-import": "^17.0.1",
+		"postcss-preset-env": "^11.6.3",
+		"prettier": "^3.10.2",
+		"prettier-plugin-astro": "^1.1.2",
+		"string-strip-html": "^13.7.8",
+		"stylelint": "^18.2.0",
+		"stylelint-config-standard": "^41.1.0",
+		"typescript-eslint": "^8.74.0",
+		"vitest": "^5.1.2"
 	}
 }

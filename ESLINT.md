@@ -74,70 +74,65 @@ drop-in. Migrating it requires:
 Worth doing eventually, but it is a separate migration and was not a
 prerequisite for ESLint 10.
 
-## Pinned dependencies — do not bump
+## `eslint-plugin-astro` 3.x (unpinned 2026-12-06)
 
-### `eslint-plugin-astro` (held at 1.7.0) and `astro-eslint-parser` (held at 1.4.0)
+`eslint-plugin-astro` and `astro-eslint-parser` were held at 1.x during the
+ESLint 10 migration. Both holds are gone: the plugin is on 3.2.3 and the
+Dependabot `ignore` entries were removed.
 
-Versions 2.x and 3.x of `eslint-plugin-astro` declare peers:
+Two things the original pin rationale got wrong, recorded here so they are not
+rediscovered:
 
-```
-"eslint": ">=10.0.0",
-"eslint-plugin-jsx-a11y": ">=6.10.2",
-"@typescript-eslint/parser": ">=8.61.0"
-```
+- **The peer set was never unsatisfiable.** `eslint-plugin-jsx-a11y` still caps
+  at `eslint ^9`, but it is an _optional_ peer of `eslint-plugin-astro` (as are
+  `eslint-plugin-jsx-a11y-x`, `typescript-eslint` and
+  `@typescript-eslint/parser`). Only `eslint >=10` is required. Neither a11y
+  package is installed, because this repo does not use the `jsx-a11y-*` configs.
+- **The `.astro` parse failure was a config bug, not a compiler mismatch.**
+  `eslint.config.js` set `parser: astroPlugin.parser`, an export that does not
+  exist in 1.x or 3.x, so `.astro` files fell through to the TypeScript parser
+  and failed with `1:2 Parsing error: Expression expected`.
 
-But `eslint-plugin-jsx-a11y`'s **latest** release _is_ 6.10.2, and it caps at
-`eslint ^9`. So the plugin demands a companion that does not support the ESLint
-version the plugin itself demands. This is an unsatisfiable peer set — npm fails
-with `ERESOLVE`. No lockfile refresh or `--legacy-peer-deps` workaround makes
-this correct; it needs an upstream release.
+What changed in `eslint.config.js`:
 
-`astro-eslint-parser` is pinned for the same reason: 3.0.0 is pulled in by
-`eslint-plugin-astro@3.x`, which is blocked.
+- `...astroPlugin.configs.recommended` is spread before the `astro` block. It
+  registers the plugin, sets the parser for `**/*.astro`, resolves the
+  TypeScript parser from `typescript-eslint`, and adds the processor that lints
+  client-side `<script>` blocks as virtual `*.astro/*.ts` files.
+- The manual `plugins`, `parser` and `parserOptions` entries were removed, along
+  with the two `astro/*` rules that `recommended` already enables.
+- `astro/valid-compile` was removed — deprecated in 3.0 in favour of
+  `astro check`.
+- `astro-eslint-parser` is no longer a direct dependency; the plugin brings it
+  in (3.2.0, on the Rust `@astrojs/compiler-rs`).
 
-Both are listed under `ignore` in `.github/dependabot.yml` so Dependabot does
-not open PRs that fail CI every week.
+Version 3.x requires Node `^22.22.3 || ^24.16.0 || >=26.3.0`, which excludes the
+Node 25 line. CI and `.nvmrc` moved to Node 26 for this reason.
 
-### Second, independent gate: Node
+## Known limitation: `.astro` files are parsed but not yet linted in CI
 
-`eslint-plugin-astro@3.1.0` declares:
+All `.astro` files now parse, and `npx eslint "src/**/*.astro"` works. The
+`lint:js` glob and `.lintstagedrc.json` still exclude `.astro`, because turning
+it on surfaces four existing errors that need source changes first:
 
-```
-"engines": { "node": "^22.22.3 || ^24.16.0 || >=26.3.0" }
-```
+| Location                                    | Rule                                 |
+| ------------------------------------------- | ------------------------------------ |
+| `src/components/PostCard.astro:20`          | `@typescript-eslint/no-explicit-any` |
+| `src/components/templates/Single.astro:45`  | `@typescript-eslint/no-explicit-any` |
+| `src/components/templates/Single.astro:157` | `@typescript-eslint/no-unused-vars`  |
+| `src/components/templates/Single.astro:158` | `@typescript-eslint/no-unused-vars`  |
 
-That range **excludes the Node 25 line**, which is what this project runs both
-locally and in CI (`.github/workflows/ci.yml` -> `node-version: [25.x]`). Even
-once jsx-a11y unblocks, moving to `eslint-plugin-astro@3.x` will also require
-Node 26, or dropping back to Node 24 LTS.
+The last two are in the Disqus client script: `message` and `disqus_config` are
+assigned and never read. Once these are fixed, add `astro` to the `lint:js`
+glob and an `eslint --fix` step for `*.astro` in `.lintstagedrc.json`.
 
-## Known limitation: `.astro` files are not linted
-
-This predates the ESLint 10 migration and is unaffected by it. Two independent
-causes:
-
-1. **The glob doesn't include them.** `lint:js` runs
-   `eslint "src/**/*.{js,ts}" "*.js" "scripts/**/*.{js,ts}"` — no `.astro`
-   pattern. The entire `astro` block in `eslint.config.js` is therefore dead
-   configuration.
-2. **The parser can't read them.** Running `npx eslint src/pages/index.astro`
-   directly fails with `1:2 Parsing error: Expression expected` on every
-   `.astro` file. `astro-eslint-parser@1.4.0` depends on the old Go compiler
-   (`@astrojs/compiler ^2 || ^3`), but Astro 7 moved to the Rust compiler.
-
-Fixing #2 requires `astro-eslint-parser@3.x` (which uses
-`@astrojs/compiler-rs`), and that is gated behind the jsx-a11y deadlock above.
-Fix #1 only after #2, or the lint script will start failing.
-
-CSS inside `.astro` files _is_ still linted, by Stylelint via `lint:css`.
+CSS inside `.astro` files is linted by Stylelint via `lint:css`.
 
 ## Watch list
 
-| Signal                                           | Unblocks                                                |
-| ------------------------------------------------ | ------------------------------------------------------- |
-| `eslint-plugin-jsx-a11y` ships ESLint 10 support | `eslint-plugin-astro@3.x`, and with it `.astro` linting |
-| `eslint-plugin-import` ships ESLint 10 support   | Removing the `overrides` entry                          |
-| Moving off Node 25 (to 24 LTS or 26+)            | The other half of the `eslint-plugin-astro@3.x` upgrade |
+| Signal                                         | Unblocks                       |
+| ---------------------------------------------- | ------------------------------ |
+| `eslint-plugin-import` ships ESLint 10 support | Removing the `overrides` entry |
 
 ## ESLint 10 breaking changes relevant to this repo
 

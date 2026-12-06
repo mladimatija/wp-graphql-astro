@@ -13,11 +13,9 @@ const data = await getPosts(postsPerPage);
 
 <MainLayout>
 	<div class="space-y-8">
-		{
-			data.posts.edges.map((post, i) => (
-				<PostCard post={post.node} priority={i === 0} />
-			))
-		}
+		{data.posts.edges.map((post, i) => (
+			<PostCard post={post.node} priority={i === 0} />
+		))}
 	</div>
 	<Pagination isHomepage={true} totalPosts={data.posts.pageInfo.total} />
 </MainLayout>

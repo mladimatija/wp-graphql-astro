@@ -42,43 +42,37 @@ const showSiteName = !isHome && !isSinglePost;
 		</a>
 	</h1>
 
-	{
-		showSiteName && (
-			<p class="header-site-name mt-2 text-lg font-semibold text-[var(--color-text)]">
-				{generalSettings.title}
-			</p>
-		)
-	}
-	{
-		showSiteName && showBlogTag && (
-			<p class="header-tagline text-sm text-[var(--color-text-muted)]">blog</p>
-		)
-	}
+	{showSiteName && (
+		<p class="header-site-name mt-2 text-lg font-semibold text-[var(--color-text)]">
+			{generalSettings.title}
+		</p>
+	)}
+	{showSiteName && showBlogTag && (
+		<p class="header-tagline text-sm text-[var(--color-text-muted)]">blog</p>
+	)}
 
-	{
-		isHome && ( // show only on the homepage
-			<>
-				<div class="header-description mt-4">
-					<h2 class="text-[2em] font-bold leading-tight text-[var(--color-text)] max-[767px]:text-[1.3125rem]">
-						Hi, I'm Matija, a senior software engineer (frontend & web)
-					</h2>
-					<p class="mt-3 text-base font-bold text-[var(--color-text)] max-[767px]:hidden">
-						<a href="/about/" class="hover:underline">
-							get to know me
-						</a>
-						, check out the{" "}
-						<a
-							href="https://www.linkedin.com/in/matijaculjak"
-							target="_blank"
-							title="Linkedin profile"
-							class="hover:underline"
-						>
-							projects I worked on
-						</a>{" "}
-						or read on some of the stuff I wrote
-					</p>
-				</div>
-			</>
-		)
-	}
+	{isHome && ( // show only on the homepage
+		<>
+			<div class="header-description mt-4">
+				<h2 class="text-[2em] font-bold leading-tight text-[var(--color-text)] max-[767px]:text-[1.3125rem]">
+					Hi, I'm Matija, a senior software engineer (frontend & web)
+				</h2>
+				<p class="mt-3 text-base font-bold text-[var(--color-text)] max-[767px]:hidden">
+					<a href="/about/" class="hover:underline">
+						get to know me
+					</a>
+					, check out the{" "}
+					<a
+						href="https://www.linkedin.com/in/matijaculjak"
+						target="_blank"
+						title="Linkedin profile"
+						class="hover:underline"
+					>
+						projects I worked on
+					</a>{" "}
+					or read on some of the stuff I wrote
+				</p>
+			</div>
+		</>
+	)}
 </header>

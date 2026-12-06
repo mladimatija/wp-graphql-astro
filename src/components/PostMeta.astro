@@ -42,24 +42,22 @@ const formatter = new Intl.DateTimeFormat("en-US", {
 const formattedDate = formatter.format(new Date(post.date));
 ---
 
-{
-	post && (
-		<div
-			class={`post-meta flex flex-wrap items-center gap-1.5 text-sm leading-none text-[var(--color-text-muted)] ${centered ? "justify-center" : ""}`}
-		>
-			<FontAwesomeIcon
-				icon={faClock}
-				size={"1x"}
-				className="post-meta-icon h-4 w-4 shrink-0"
-			/>
-			<time datetime={post.dateGmt} class="post-date published">
-				{formattedDate}
-			</time>
-			<span aria-hidden="true">-</span>
-			<span>{estimatedReadingTime(post.content)}</span>
-		</div>
-	)
-}
+{post && (
+	<div
+		class={`post-meta flex flex-wrap items-center gap-1.5 text-sm leading-none text-[var(--color-text-muted)] ${centered ? "justify-center" : ""}`}
+	>
+		<FontAwesomeIcon
+			icon={faClock}
+			size={"1x"}
+			className="post-meta-icon h-4 w-4 shrink-0"
+		/>
+		<time datetime={post.dateGmt} class="post-date published">
+			{formattedDate}
+		</time>
+		<span aria-hidden="true">-</span>
+		<span>{estimatedReadingTime(post.content)}</span>
+	</div>
+)}
 
 <script>
 	// Progressive enhancement: re-format dates using the visitor's locale.
