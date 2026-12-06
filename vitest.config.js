@@ -1,21 +1,15 @@
-import { defineConfig } from "vitest/config";
-import path from "path";
+import { getViteConfig } from "astro/config";
 
-export default defineConfig({
+// Astro's own Vite config, so tests can import `.astro` components and
+// `astro:*` virtual modules exactly as the build does.
+export default getViteConfig({
 	test: {
-		environment: "jsdom",
-		globals: true,
-		setupFiles: ["./vitest.setup.js"],
+		environment: "node",
 		include: ["src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}"],
-		exclude: ["node_modules", "dist", ".idea", ".git", ".cache", "e2e"],
-	},
-	resolve: {
-		alias: {
-			"~": path.resolve(import.meta.dirname, "./src"),
-			"astro:content": path.resolve(
-				import.meta.dirname,
-				"./vitest.astro-content-mock.js",
-			),
+		coverage: {
+			provider: "v8",
+			include: ["src/lib/**", "src/pages/api/**", "src/components/**"],
+			exclude: ["**/__tests__/**"],
 		},
 	},
 });

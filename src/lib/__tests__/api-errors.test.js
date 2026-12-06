@@ -14,8 +14,25 @@ function mockResponse(overrides = {}) {
 	};
 }
 
+/**
+ * Resolves a query that goes through the retry loop without waiting for the
+ * real backoff (1s + 2s + 4s per failing request). Needs fake timers.
+ */
+async function settle(promise) {
+	await vi.runAllTimersAsync();
+	return promise;
+}
+
 const fetchMock = vi.fn();
 let apiModule;
+
+beforeEach(() => {
+	vi.useFakeTimers();
+});
+
+afterEach(() => {
+	vi.useRealTimers();
+});
 
 describe("API error paths", () => {
 	beforeEach(async () => {
@@ -41,13 +58,13 @@ describe("API error paths", () => {
 			}),
 		);
 
-		const result = await apiModule.settingsQuery();
+		const result = await settle(apiModule.settingsQuery());
 
 		expect(result.fromFallback).toBe(true);
 		expect(result.data).toBeDefined();
 		expect(result.data.generalSettings).toBeDefined();
 		expect(result.data.generalSettings.title).toBeDefined();
-	}, 12_000);
+	});
 
 	it("settingsQuery returns fromFallback when GraphQL response has errors array", async () => {
 		fetchMock.mockResolvedValueOnce(
@@ -60,7 +77,7 @@ describe("API error paths", () => {
 			}),
 		);
 
-		const result = await apiModule.settingsQuery();
+		const result = await settle(apiModule.settingsQuery());
 
 		expect(result.fromFallback).toBe(true);
 		expect(result.data).toBeDefined();
@@ -76,13 +93,13 @@ describe("API error paths", () => {
 			}),
 		);
 
-		const result = await apiModule.navQuery();
+		const result = await settle(apiModule.navQuery());
 
 		expect(result.fromFallback).toBe(true);
 		expect(result.data).toBeDefined();
 		expect(result.data.menus).toBeDefined();
 		expect(Array.isArray(result.data.menus.nodes)).toBe(true);
-	}, 12_000);
+	});
 
 	it("getNodeByURI returns fallback post when fetch fails", async () => {
 		fetchMock.mockResolvedValue(
@@ -93,13 +110,13 @@ describe("API error paths", () => {
 			}),
 		);
 
-		const result = await apiModule.getNodeByURI("/some-post/");
+		const result = await settle(apiModule.getNodeByURI("/some-post/"));
 
 		expect(result.nodeByUri).toBeDefined();
 		expect(result.nodeByUri.__typename).toBe("Post");
 		expect(result.nodeByUri.title).toBe("Fallback Post");
 		expect(result.nodeByUri.id).toBe("post-fallback");
-	}, 12_000);
+	});
 });
 
 describe("API failures in a production build", () => {
@@ -219,7 +236,7 @@ describe("getAllUris integration (mocked fetch)", () => {
 			}),
 		);
 
-		const result = await apiModule.getAllUris();
+		const result = await settle(apiModule.getAllUris());
 
 		expect(Array.isArray(result)).toBe(true);
 		expect(result.length).toBe(5);
@@ -248,7 +265,7 @@ describe("getAllUris integration (mocked fetch)", () => {
 			}),
 		);
 
-		const result = await apiModule.getAllUris();
+		const result = await settle(apiModule.getAllUris());
 
 		expect(Array.isArray(result)).toBe(true);
 		expect(result.length).toBe(5);
@@ -258,5 +275,5 @@ describe("getAllUris integration (mocked fetch)", () => {
 		expect(uris).toContain("about");
 		expect(uris).toContain("contact");
 		expect(uris).toContain("category/sample");
-	}, 12_000);
+	});
 });

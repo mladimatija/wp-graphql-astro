@@ -1,176 +1,164 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+/**
+ * Tests for the GraphQL client against a mocked fetch: what each query sends,
+ * how results are cached, and how transient failures are retried.
+ */
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
-// Mock these functions before importing
-vi.mock("../api", () => ({
-	getNodeByURI: vi.fn(),
-	getAllUris: vi.fn(),
-	getPosts: vi.fn(),
-	getPostsByTerm: vi.fn(),
-	settingsQuery: vi.fn(),
-	navQuery: vi.fn(),
-}));
+function graphqlResponse(data) {
+	return {
+		ok: true,
+		status: 200,
+		headers: new Headers(),
+		json: () => Promise.resolve({ data }),
+		text: () => Promise.resolve(""),
+	};
+}
 
-// Import the mocked functions
-import {
-	getNodeByURI,
-	getAllUris,
-	getPosts,
-	getPostsByTerm,
-	settingsQuery,
-	navQuery,
-} from "../api";
+const postsPage = (total = 31) => ({
+	posts: {
+		edges: [{ node: { id: "1", title: "Post", uri: "/post/" } }],
+		pageInfo: { total, hasNextPage: false },
+	},
+});
 
-describe("API Functions", () => {
-	beforeEach(() => {
-		vi.clearAllMocks();
+const fetchMock = vi.fn();
+let api;
 
-		// Set up mock implementations
-		getNodeByURI.mockImplementation(async (uri) => {
-			if (uri === "/test-post/") {
-				return {
-					__typename: "Post",
-					id: "post123",
-					title: "Test Post",
-					content: "Test content",
-				};
-			}
-			return null;
-		});
+/** Body of the nth request, parsed */
+const sent = (call = 0) => JSON.parse(fetchMock.mock.calls[call][1].body);
 
-		getAllUris.mockResolvedValue([
-			{ params: { uri: "post1" } },
-			{ params: { uri: "post2" } },
-			{ params: { uri: "page1" } },
-		]);
+beforeEach(async () => {
+	vi.useFakeTimers();
+	vi.stubEnv("WORDPRESS_API_URL", "https://example.com/graphql");
+	// Never let credentials from a local .env reach a test
+	vi.stubEnv("WP_APP_USERNAME", "");
+	vi.stubEnv("WP_APP_PASSWORD", "");
+	vi.stubEnv("WP_JWT_TOKEN", "");
+	vi.stubEnv("WP_AUTH_NONCE", "");
+	global.fetch = fetchMock;
+	// A fresh module per test, so the in-memory query cache starts empty
+	vi.resetModules();
+	api = await import("../api");
+});
 
-		getPosts.mockResolvedValue({
-			posts: {
-				edges: [
-					{ node: { id: "post1", title: "Post 1" } },
-					{ node: { id: "post2", title: "Post 2" } },
-				],
-				pageInfo: {
-					hasNextPage: true,
-					hasPreviousPage: false,
-					total: 10,
-				},
-			},
-		});
+afterEach(() => {
+	fetchMock.mockReset();
+	vi.unstubAllEnvs();
+	vi.useRealTimers();
+});
 
-		getPostsByTerm.mockResolvedValue({
-			posts: {
-				edges: [
-					{ node: { id: "post1", title: "Post 1" } },
-					{ node: { id: "post2", title: "Post 2" } },
-				],
-				pageInfo: {
-					hasNextPage: true,
-					hasPreviousPage: false,
-					total: 5,
-				},
-			},
-		});
+describe("getPosts", () => {
+	it("turns a page number into an offset", async () => {
+		fetchMock.mockResolvedValue(graphqlResponse(postsPage()));
 
-		settingsQuery.mockResolvedValue({
-			data: {
-				generalSettings: {
-					title: "Test Site",
-					description: "Test Description",
-				},
-				allSettings: {
-					readingSettingsPostsPerPage: 10,
-				},
-			},
-			fromFallback: false,
-		});
+		await api.getPosts(5, 3);
 
-		navQuery.mockResolvedValue({
-			data: {
-				menus: {
-					nodes: [
-						{
-							menuItems: {
-								nodes: [
-									{ label: "Home", uri: "/" },
-									{ label: "About", uri: "/about/" },
-								],
-							},
-						},
-					],
-				},
-			},
-			fromFallback: false,
-		});
+		expect(sent().variables).toEqual({ first: 5, offset: 10 });
+		expect(sent().query).toContain("offsetPagination");
+	});
+});
+
+describe("getPostsByTerm", () => {
+	it("filters categories by categoryName and tags by tag", async () => {
+		fetchMock.mockResolvedValue(graphqlResponse(postsPage()));
+
+		await api.getPostsByTerm("Category", "cldt", 5, 2);
+		await api.getPostsByTerm("Tag", "astro", 5, 1);
+
+		expect(sent(0).query).toContain("categoryName: $slug");
+		expect(sent(0).variables).toEqual({ slug: "cldt", first: 5, offset: 5 });
+		expect(sent(1).query).toContain("tag: $slug");
+		expect(sent(1).variables).toEqual({ slug: "astro", first: 5, offset: 0 });
 	});
 
-	it("getNodeByURI fetches data for a given URI", async () => {
-		const result = await getNodeByURI("/test-post/");
+	it("reports the same total on every page", async () => {
+		fetchMock.mockResolvedValue(graphqlResponse(postsPage(31)));
 
-		expect(getNodeByURI).toHaveBeenCalledWith("/test-post/");
-		expect(result.__typename).toBe("Post");
-		expect(result.id).toBe("post123");
-		expect(result.title).toBe("Test Post");
+		const first = await api.getPostsByTerm("Category", "cldt", 5, 1);
+		const last = await api.getPostsByTerm("Category", "cldt", 5, 7);
+
+		expect(first.posts.pageInfo.total).toBe(31);
+		expect(last.posts.pageInfo.total).toBe(31);
+	});
+});
+
+describe("query cache", () => {
+	it("serves a repeated query from memory", async () => {
+		fetchMock.mockResolvedValue(graphqlResponse(postsPage()));
+
+		await api.getPosts(5, 1);
+		await api.getPosts(5, 1);
+
+		expect(fetchMock).toHaveBeenCalledTimes(1);
 	});
 
-	it("getAllUris fetches all content URIs", async () => {
-		const result = await getAllUris();
+	it("keeps different pages apart", async () => {
+		fetchMock.mockResolvedValue(graphqlResponse(postsPage()));
 
-		expect(getAllUris).toHaveBeenCalled();
-		expect(result.length).toBe(3);
-		expect(result[0].params.uri).toBe("post1");
+		await api.getPosts(5, 1);
+		await api.getPosts(5, 2);
+
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+	});
+});
+
+describe("retries", () => {
+	it("retries a 5xx response and returns the eventual result", async () => {
+		fetchMock
+			.mockResolvedValueOnce({
+				ok: false,
+				status: 503,
+				statusText: "Service Unavailable",
+				headers: new Headers(),
+				text: () => Promise.resolve("down"),
+			})
+			.mockResolvedValueOnce(graphqlResponse(postsPage(7)));
+
+		const pending = api.getPosts(5, 1);
+		await vi.runAllTimersAsync();
+		const result = await pending;
+
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+		expect(result.posts.pageInfo.total).toBe(7);
 	});
 
-	it("getAllUris returns UriParams shape (params.uri)", async () => {
-		getAllUris.mockResolvedValue([
-			{ params: { uri: "category/tech" } },
-			{ params: { uri: "about" } },
-		]);
-		const result = await getAllUris();
-
-		expect(Array.isArray(result)).toBe(true);
-		result.forEach((item) => {
-			expect(item).toHaveProperty("params");
-			expect(item.params).toHaveProperty("uri");
-			expect(typeof item.params.uri).toBe("string");
+	it("does not retry a 4xx response", async () => {
+		fetchMock.mockResolvedValue({
+			ok: false,
+			status: 403,
+			statusText: "Forbidden",
+			headers: new Headers(),
+			text: () => Promise.resolve("no"),
 		});
+
+		const pending = api.getPosts(5, 1);
+		await vi.runAllTimersAsync();
+		await pending;
+
+		expect(fetchMock).toHaveBeenCalledTimes(1);
 	});
+});
 
-	it("getPosts fetches posts with pagination", async () => {
-		const result = await getPosts(20, 1);
+describe("authentication", () => {
+	it("sends Basic auth when an application password is configured", async () => {
+		vi.stubEnv("WP_APP_USERNAME", "editor");
+		vi.stubEnv("WP_APP_PASSWORD", "secret");
+		vi.resetModules();
+		api = await import("../api");
+		fetchMock.mockResolvedValue(graphqlResponse(postsPage()));
 
-		expect(getPosts).toHaveBeenCalledWith(20, 1);
-		expect(result.posts.edges.length).toBe(2);
-		expect(result.posts.pageInfo.total).toBe(10);
-	});
+		await api.getPosts(5, 1);
 
-	it("getPostsByTerm fetches posts for a specific category with pagination", async () => {
-		const result = await getPostsByTerm("Category", "test-category", 20, 1);
-
-		expect(getPostsByTerm).toHaveBeenCalledWith(
-			"Category",
-			"test-category",
-			20,
-			1,
+		expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe(
+			`Basic ${Buffer.from("editor:secret").toString("base64")}`,
 		);
-		expect(result.posts.edges.length).toBe(2);
-		expect(result.posts.pageInfo.total).toBe(5);
 	});
 
-	it("settingsQuery fetches WordPress settings", async () => {
-		const result = await settingsQuery();
+	it("sends no Authorization header without credentials", async () => {
+		fetchMock.mockResolvedValue(graphqlResponse(postsPage()));
 
-		expect(settingsQuery).toHaveBeenCalled();
-		expect(result.data.generalSettings.title).toBe("Test Site");
-		expect(result.data.allSettings.readingSettingsPostsPerPage).toBe(10);
-		expect(result.fromFallback).toBe(false);
-	});
+		await api.getPosts(5, 1);
 
-	it("navQuery fetches navigation menus", async () => {
-		const result = await navQuery();
-
-		expect(navQuery).toHaveBeenCalled();
-		expect(result.data.menus.nodes.length).toBe(1);
-		expect(result.data.menus.nodes[0].menuItems.nodes.length).toBe(2);
-		expect(result.fromFallback).toBe(false);
+		expect(fetchMock.mock.calls[0][1].headers.Authorization).toBeUndefined();
 	});
 });
