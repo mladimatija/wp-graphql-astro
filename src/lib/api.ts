@@ -879,6 +879,30 @@ export async function getTopLevelTaxonomies(): Promise<TaxonomyEntry[]> {
 	}
 }
 
+/** What a post's social preview image is built from */
+export interface SocialImagePost {
+	uri: string;
+	title: string;
+	date: string;
+	/** The featured image at WordPress's "large" size (about 1024px wide) */
+	featuredImage?: { node: { sourceUrl: string | null } } | null;
+}
+
+/** Every post, with the few fields its social preview image needs. */
+export async function getSocialImagePosts(): Promise<SocialImagePost[]> {
+	try {
+		return await fetchAllNodes<SocialImagePost>(
+			"posts",
+			"uri title date featuredImage { node { sourceUrl(size: LARGE) } }",
+			"social-image-posts",
+		);
+	} catch (error) {
+		log.error(`Error fetching posts for social images: ${error}`);
+		throwInProduction(error, "posts for social images");
+		return [];
+	}
+}
+
 const ALL_URIS_MERGED_CACHE_KEY = "all-uris-merged";
 
 function uriNodeToParams(node: { uri: string }): UriParams {

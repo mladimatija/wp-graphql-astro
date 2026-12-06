@@ -31,6 +31,11 @@ import ThemeToggle from "../components/ThemeToggle.astro";
 import WebVitalsMonitor from "../components/WebVitalsMonitor.astro";
 import { settingsQuery, navQuery } from "../lib/api";
 import { getSiteConfig } from "../lib/content";
+import {
+	SOCIAL_IMAGE_HEIGHT,
+	SOCIAL_IMAGE_WIDTH,
+	socialImagePath,
+} from "../lib/socialImageMeta";
 
 // Prefetch site settings and nav so we can show offline/fallback banner when needed
 const settingsResult = await settingsQuery();
@@ -55,8 +60,13 @@ const generatedTitle = `${title ? title + " | " : ""}${generalSettings.title}`;
 // configured default rather than the SVG favicon, and resolve it against the
 // site URL.
 const siteConfig = await getSiteConfig();
+// Posts get a generated card (src/pages/og/); other pages use their featured
+// image or the configured default.
+const postUri = node?.__typename === "Post" ? node.uri : undefined;
+const isPost = Boolean(postUri);
 const metaImage = new URL(
-	node?.featuredImage?.node?.mediaItemUrl ||
+	(postUri && socialImagePath(postUri)) ||
+		node?.featuredImage?.node?.mediaItemUrl ||
 		siteConfig?.data.ogImage ||
 		"/og-image.png",
 	Astro.site ?? Astro.url,
@@ -124,6 +134,11 @@ const mediaOrigin = URL.canParse(apiUrl) ? new URL(apiUrl).origin : null;
 				image: {
 					url: metaImage,
 					alt: generatedTitle,
+					...(isPost && {
+						width: SOCIAL_IMAGE_WIDTH,
+						height: SOCIAL_IMAGE_HEIGHT,
+						type: "image/jpeg",
+					}),
 				},
 			}}
 			twitter={{
