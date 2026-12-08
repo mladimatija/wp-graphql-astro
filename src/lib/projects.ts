@@ -26,7 +26,7 @@ export interface Project {
 	imageFit?: "contain";
 	/** Without a screenshot: draw the trail map instead */
 	showTrailMap?: boolean;
-	/** Without a screenshot: one large character instead */
+	/** Without a screenshot: one large character instead (the name's first letter by default) */
 	glyph?: string;
 	/** The running product, when there is one: a site, a demo or a store page */
 	live?: {

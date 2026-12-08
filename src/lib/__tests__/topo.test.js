@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 import { topoSvg } from "../topo";
 
@@ -16,6 +17,14 @@ describe("topoSvg", () => {
 		const d = svg.match(/ d="([^"]*)"/)[1];
 		expect(d).toMatch(/^M\d+ \d+[QL]/);
 		expect(d).not.toMatch(/NaN|Infinity|\./);
+	});
+
+	it("matches the committed src/assets/topo.svg (run scripts/build-topo.mjs)", () => {
+		const committed = readFileSync(
+			new URL("../../assets/topo.svg", import.meta.url),
+			"utf8",
+		);
+		expect(committed).toBe(`${topoSvg()}\n`);
 	});
 
 	it("stays small enough to load on every page", () => {

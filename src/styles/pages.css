@@ -61,7 +61,7 @@
 	z-index: -1;
 	background: var(--contour, var(--tone));
 	opacity: 0.4;
-	mask: url("/topo.svg") center / cover no-repeat;
+	mask: url("../assets/topo.svg") center / cover no-repeat;
 	pointer-events: none;
 }
 
@@ -272,6 +272,15 @@
 	):active {
 	translate: 2px 2px;
 	box-shadow: 1px 1px 0 var(--color-text);
+}
+
+/* Directly in a section the grid gap spaces it; nested below a list it needs its own */
+.page .more {
+	margin-block-start: 1.5rem;
+}
+
+.page .block > .more {
+	margin-block-start: 0;
 }
 
 .page .button-quiet {
@@ -842,6 +851,17 @@
 .page .post-content-body p {
 	margin-block-end: 1.25rem;
 	text-wrap: pretty;
+}
+
+/* Embeds come from WordPress with a fixed width; keep them inside the column */
+.page .post-content-body iframe {
+	max-inline-size: 100%;
+}
+
+.page .post-content-body :is(iframe[src*="youtube"], iframe[src*="vimeo"]) {
+	inline-size: 100%;
+	block-size: auto;
+	aspect-ratio: 16 / 9;
 }
 
 .page .post-content-body :is(h2, h3, h4) {

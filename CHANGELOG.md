@@ -25,7 +25,7 @@ outdoors and gym rather than whitepaper.
 - `layout.css` and `pages.css`, plain-CSS stylesheets for the shared chrome and for page content, and `reset.css`, a reset and base defaults in two cascade layers
 - Six accent colours, each with a fill and a text shade that keeps 4.5:1 in both themes, and `.tone-*` classes that hand them to components
 - Bricolage Grotesque as the display face for headings, card titles and figures
-- Tinted full-width bands behind page heads and some sections, with contour lines drawn at build time (`src/lib/topo.ts`, served as `/topo.svg`) and used as a CSS mask
+- Tinted full-width bands behind page heads and some sections, with contour lines drawn at build time (`src/lib/topo.ts`, written to `src/assets/topo.svg` by `scripts/build-topo.mjs`) and used as a CSS mask
 - Section headings marked with a ring in the section's colour, after Croatian trail blazes
 - Profile links to Strava, GitHub and LinkedIn in the footer
 - A "Making It Your Own" section in the README listing the files that hold the author's own content

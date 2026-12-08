@@ -82,7 +82,8 @@ src/
 │   ├── components/    # Reusable content components
 │   ├── config/        # Site configuration (seo.md)
 │   └── pages/         # Local markdown pages
-├── assets/            # Images resized at build time: photos/, projects/
+├── assets/            # Images resized at build time (photos/, projects/),
+│                      # and topo.svg, the contour lines behind the bands
 ├── data/              # Generated data (cldt-route.json, the trail's line)
 ├── layouts/           # MainLayout, the one layout every page uses
 ├── lib/               # API client, pagination, social images, Web Vitals,
@@ -97,7 +98,6 @@ src/
 │   ├── [...uri].astro           # Every other WordPress post, page, category and tag
 │   ├── [...uri]/page/[page].astro # Pages 2..N of category and tag archives
 │   ├── og/[...slug].jpg.ts      # Social preview image per post
-│   ├── topo.svg.ts              # Contour lines behind the coloured bands
 │   ├── manifest.json.ts         # Web app manifest
 │   ├── service-worker.js.ts     # Serves src/service-worker.js
 │   ├── offline.astro            # Offline fallback page
@@ -113,7 +113,8 @@ src/
     └── styles.css          # Entrypoint: layer order, the files above, CMS styles
 
 scripts/
-└── build-cldt-route.mjs    # Regenerates src/data/cldt-route.json
+├── build-cldt-route.mjs    # Regenerates src/data/cldt-route.json
+└── build-topo.mjs          # Regenerates src/assets/topo.svg
 ```
 
 `npm run build` is just `astro build`: the manifest, service worker, offline page
@@ -242,10 +243,10 @@ Six accents (orange, red, yellow, green, blue, violet) live in `variables.css`, 
 
 Components never name an accent. They paint with `--tone` and write with `--tone-text`, and a `.tone-orange`, `.tone-green` (and so on) class on them or an ancestor decides which accent that is. The default, on the body, is red, the colour of the trail markers.
 
-- **Bands** - `.band` puts a tint of the tone behind a section, out to both edges of the window; `.band-contours` adds contour lines over it, in `--contour` (the tone by default). The lines are drawn at build time by `src/lib/topo.ts` and served as `/topo.svg`, which the CSS uses as a mask so the lines take any colour
+- **Bands** - `.band` puts a tint of the tone behind a section, out to both edges of the window; `.band-contours` adds contour lines over it, in `--contour` (the tone by default). The lines are drawn by `src/lib/topo.ts` into `src/assets/topo.svg` (`node scripts/build-topo.mjs`; a test fails while the two disagree), which the CSS uses as a mask so the lines take any colour
 - **Headings** - A section's heading (`.block-label`) carries a ring in its tone, after the blazes painted on Croatian trails
 - **Cards, buttons, chips** - A 2px outline in the text colour and a hard offset shadow; cards and buttons lift on hover and press in on click
-- **Pages** - Each page head is a band in the colour of its menu item: Projects blue, Writing orange, About green, Contact violet. Posts in the trail diary are green; trail sections use the map's own green, cyan and red
+- **Pages** - Each page head is a band in the colour of its menu item: Projects blue, Writing orange, About green, Contact violet. Posts are orange like Writing, or green in the trail diary; trail sections use the map's own green, cyan and red. `SiteHeader.astro` colours the menu by the page each link opens, so the two match in any menu order
 
 The footer is dark in both themes: it sets `color-scheme: dark`, so every `light-dark()` colour inside it resolves to its dark value.
 

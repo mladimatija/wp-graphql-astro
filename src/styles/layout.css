@@ -158,23 +158,6 @@
 	list-style: none;
 }
 
-/* Each menu item has its own colour, matching the band at the top of its page */
-.site-nav li:nth-child(4n + 1) {
-	--tone-text: var(--color-blue-text);
-}
-
-.site-nav li:nth-child(4n + 2) {
-	--tone-text: var(--color-orange-text);
-}
-
-.site-nav li:nth-child(4n + 3) {
-	--tone-text: var(--color-green-text);
-}
-
-.site-nav li:nth-child(4n) {
-	--tone-text: var(--color-violet-text);
-}
-
 .site-nav a {
 	display: inline-block;
 	padding-block: 0.5rem;

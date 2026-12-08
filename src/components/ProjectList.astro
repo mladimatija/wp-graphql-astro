@@ -28,7 +28,9 @@ const { projects } = Astro.props;
 				) : project.showTrailMap ? (
 					<TrailMap label="" />
 				) : (
-					<span class="card-glyph">{project.glyph}</span>
+					<span class="card-glyph">
+						{project.glyph ?? project.name.charAt(0)}
+					</span>
 				)}
 			</div>
 			<div class="card-body">

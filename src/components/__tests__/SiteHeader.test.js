@@ -79,6 +79,19 @@ describe("SiteHeader.astro", () => {
 		expect(html).toMatch(/<a href="\/about\/" aria-current="page"/);
 	});
 
+	it("colours a menu item by the page it opens, not by its position", async () => {
+		const html = await renderAt("/", {
+			nav: menu([
+				{ uri: "/contact/", url: "/contact/", order: 1, label: "Contact" },
+				{ uri: "/writing/", url: "/writing/", order: 2, label: "Writing" },
+				{ uri: "/elsewhere/", url: "/elsewhere/", order: 3, label: "Other" },
+			]),
+		});
+		expect(html).toMatch(/<li class="tone-violet"><a href="\/contact\/"/);
+		expect(html).toMatch(/<li class="tone-orange"><a href="\/writing\/"/);
+		expect(html).toMatch(/<li class="tone-green"><a href="\/elsewhere\/"/);
+	});
+
 	it("leaves the heading to the page", async () => {
 		expect(await renderAt("/")).not.toContain("<h1");
 	});

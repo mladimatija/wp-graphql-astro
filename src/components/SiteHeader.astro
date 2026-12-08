@@ -30,10 +30,24 @@ function current(href: string): "page" | "true" | undefined {
 	return href !== "/" && path.startsWith(href) ? "true" : undefined;
 }
 
-const links = menuItems.map((item) => ({
-	label: item.label || "Menu link",
-	href: toPath(item.uri),
-}));
+// Each link takes the colour of the band at the top of the page it opens (set
+// in those pages); anything else in the menu takes the next colour in turn.
+const PAGE_TONES: Record<string, string> = {
+	"/projects/": "blue",
+	"/writing/": "orange",
+	"/about/": "green",
+	"/contact/": "violet",
+};
+const TONE_CYCLE = ["blue", "orange", "green", "violet"];
+
+const links = menuItems.map((item, index) => {
+	const href = toPath(item.uri);
+	return {
+		label: item.label || "Menu link",
+		href,
+		tone: PAGE_TONES[href] ?? TONE_CYCLE[index % TONE_CYCLE.length],
+	};
+});
 ---
 
 <header class="site-header">
@@ -53,7 +67,7 @@ const links = menuItems.map((item) => ({
 		<nav aria-label="Primary">
 			<ul class="site-nav">
 				{links.map((link) => (
-					<li>
+					<li class={`tone-${link.tone}`}>
 						<a href={link.href} aria-current={current(link.href)}>
 							{link.label}
 						</a>

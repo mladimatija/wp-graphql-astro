@@ -1,7 +1,7 @@
 /**
  * Contour lines of an invented landscape, as an SVG: the "map" behind page
- * heads. Served as /topo.svg and used as a CSS mask, so the lines take
- * whatever colour the band they sit in gives them. Square, so that scaled to
+ * heads. Written to src/assets/topo.svg by scripts/build-topo.mjs and used as
+ * a CSS mask, so the lines take whatever colour the band they sit in gives them. Square, so that scaled to
  * cover a wide band or a tall one on a phone, the lines keep about their size.
  */
 type Point = [number, number];
