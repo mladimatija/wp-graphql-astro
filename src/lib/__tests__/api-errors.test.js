@@ -173,6 +173,21 @@ describe("production build with ALLOW_PLACEHOLDER_CONTENT", () => {
 	});
 });
 
+/** One page of a root connection, as WPGraphQL returns it */
+function connectionPage(field, nodes, endCursor = null) {
+	return mockResponse({
+		json: () =>
+			Promise.resolve({
+				data: {
+					[field]: {
+						nodes,
+						pageInfo: { hasNextPage: endCursor !== null, endCursor },
+					},
+				},
+			}),
+	});
+}
+
 describe("getAllUris integration (mocked fetch)", () => {
 	beforeEach(async () => {
 		vi.stubEnv("WORDPRESS_API_URL", "https://example.com/graphql");
@@ -185,95 +200,91 @@ describe("getAllUris integration (mocked fetch)", () => {
 		if (typeof vi.unstubAllEnvs === "function") vi.unstubAllEnvs();
 	});
 
-	it("getAllUris merges categories, tags, posts, pages and trims URIs", async () => {
+	it("getAllUris lists posts, pages and the terms posts are in, with trimmed URIs", async () => {
 		const fetchMock = global.fetch;
-		// Categories (one page, hasNextPage false)
+		const uncategorized = {
+			slug: "uncategorized",
+			uri: "/uncategorized/",
+			ancestors: null,
+		};
+		// Posts (two pages, to prove the cursor is followed)
 		fetchMock.mockResolvedValueOnce(
-			mockResponse({
-				json: () =>
-					Promise.resolve({
-						data: {
-							categories: {
-								nodes: [{ uri: "/uncategorized/" }],
-								pageInfo: { hasNextPage: false, endCursor: null },
-							},
-						},
-					}),
-			}),
-		);
-		// Tags (two pages, to prove the cursor is followed)
-		fetchMock.mockResolvedValueOnce(
-			mockResponse({
-				json: () =>
-					Promise.resolve({
-						data: {
-							tags: {
-								nodes: [{ uri: "/tag/tech/" }],
-								pageInfo: { hasNextPage: true, endCursor: "cursor-1" },
-							},
-						},
-					}),
-			}),
+			connectionPage(
+				"posts",
+				[
+					{
+						uri: "/hello-world/",
+						categories: { nodes: [uncategorized] },
+						tags: { nodes: [{ slug: "tech", uri: "/tag/tech/" }] },
+					},
+				],
+				"cursor-1",
+			),
 		);
 		fetchMock.mockResolvedValueOnce(
-			mockResponse({
-				json: () =>
-					Promise.resolve({
-						data: {
-							tags: {
-								nodes: [{ uri: "/tag/astro/" }],
-								pageInfo: { hasNextPage: false, endCursor: null },
-							},
-						},
-					}),
-			}),
+			connectionPage("posts", [
+				{
+					uri: "/second-post/",
+					categories: { nodes: [uncategorized] },
+					tags: {
+						nodes: [
+							{ slug: "tech", uri: "/tag/tech/" },
+							{ slug: "astro", uri: "/tag/astro/" },
+						],
+					},
+				},
+			]),
 		);
-		// Posts (one page, hasNextPage false)
 		fetchMock.mockResolvedValueOnce(
-			mockResponse({
-				json: () =>
-					Promise.resolve({
-						data: {
-							posts: {
-								nodes: [{ uri: "/hello-world/" }],
-								pageInfo: { hasNextPage: false, endCursor: null },
-							},
-						},
-					}),
-			}),
-		);
-		// Pages (one page, hasNextPage false)
-		fetchMock.mockResolvedValueOnce(
-			mockResponse({
-				json: () =>
-					Promise.resolve({
-						data: {
-							pages: {
-								nodes: [{ uri: "/about/" }],
-								pageInfo: { hasNextPage: false, endCursor: null },
-							},
-						},
-					}),
-			}),
+			connectionPage("pages", [{ uri: "/about/" }]),
 		);
 
 		const result = await settle(apiModule.getAllUris());
 
-		expect(Array.isArray(result)).toBe(true);
-		expect(result.length).toBe(5);
-		// URIs are trimmed (no leading/trailing slashes)
-		const uris = result.map((r) => r.params.uri);
-		expect(uris).toContain("tag/tech");
-		expect(uris).toContain("tag/astro");
-		expect(uris).toContain("uncategorized");
+		// URIs are trimmed (no leading/trailing slashes), and a term is listed
+		// once however many posts are in it
+		expect(result.map((r) => r.params.uri).sort()).toEqual([
+			"about",
+			"hello-world",
+			"second-post",
+			"tag/astro",
+			"tag/tech",
+			"uncategorized",
+		]);
 
-		// The second tags request carries the cursor from the first
-		const tagsSecondPage = JSON.parse(fetchMock.mock.calls[2][1].body);
-		expect(tagsSecondPage.variables).toEqual({ after: "cursor-1" });
-		// Empty terms are excluded so no empty archive pages are built
-		expect(tagsSecondPage.query).toContain("hideEmpty: true");
-		expect(uris).toContain("hello-world");
-		expect(uris).toContain("about");
+		// The second posts request carries the cursor from the first
+		const postsSecondPage = JSON.parse(fetchMock.mock.calls[1][1].body);
+		expect(postsSecondPage.variables).toEqual({ after: "cursor-1" });
+		// A post's tags stop at 10 unless more are asked for
+		expect(postsSecondPage.query).toContain("tags(first: 100)");
+	});
+
+	it("getTopLevelTaxonomies lists the terms posts are in, with each category's parents", async () => {
+		global.fetch.mockResolvedValueOnce(
+			connectionPage("posts", [
+				{
+					uri: "/shibuya/",
+					categories: {
+						nodes: [
+							{
+								slug: "japan",
+								uri: "/travel/japan/",
+								ancestors: { nodes: [{ slug: "travel", uri: "/travel/" }] },
+							},
+						],
+					},
+					tags: { nodes: [{ slug: "hiking", uri: "/tag/hiking/" }] },
+				},
+			]),
+		);
+
+		const terms = await settle(apiModule.getTopLevelTaxonomies());
+
+		expect(terms).toEqual([
+			{ slug: "japan", uri: "/travel/japan/", typename: "Category" },
+			{ slug: "travel", uri: "/travel/", typename: "Category" },
+			{ slug: "hiking", uri: "/tag/hiking/", typename: "Tag" },
+		]);
 	});
 
 	it("getAllUris returns fallback array when fetch fails", async () => {

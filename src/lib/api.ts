@@ -794,8 +794,8 @@ export async function getNodeByURI(uri: string): Promise<NodeByUriResponse> {
 }
 
 /**
- * Slug, URI and typename of every non-empty category and tag. Used by
- * build-time static path generation for the paginated archive pages.
+ * Slug, URI and typename of a category or tag that has posts. Used by
+ * build-time static path generation for the archive pages.
  */
 export interface TaxonomyEntry {
 	slug: string;
@@ -810,21 +810,17 @@ export interface TaxonomyEntry {
  */
 const CONNECTION_PAGE_SIZE = 100;
 
-/** Only terms that have at least one post, so no empty archive pages are built */
-const NON_EMPTY_TERMS = "where: { hideEmpty: true }";
-
 /**
- * Fetch every node of a root connection (posts, pages, tags, categories) by
- * following `pageInfo.endCursor` until `hasNextPage` is false.
+ * Fetch every node of a root connection (posts or pages) by following
+ * `pageInfo.endCursor` until `hasNextPage` is false.
  */
 async function fetchAllNodes<N>(
-	field: "posts" | "pages" | "tags" | "categories",
+	field: "posts" | "pages",
 	selection: string,
 	cacheKeyPrefix: string,
-	args: string = "",
 ): Promise<N[]> {
 	const query = `query FetchAll_${field}($after: String) {
-      ${field}(first: ${CONNECTION_PAGE_SIZE}, after: $after${args ? `, ${args}` : ""}) {
+      ${field}(first: ${CONNECTION_PAGE_SIZE}, after: $after) {
         nodes { ${selection} }
         pageInfo { hasNextPage endCursor }
       }
@@ -846,32 +842,56 @@ async function fetchAllNodes<N>(
 
 type TermSlugNode = { slug: string; uri: string };
 
+/** A post's URI and the categories and tags it is in */
+type PostWithTerms = {
+	uri: string;
+	categories: {
+		nodes: (TermSlugNode & { ancestors: { nodes: TermSlugNode[] } | null })[];
+	};
+	tags: { nodes: TermSlugNode[] };
+};
+
+/**
+ * Every post with its categories and tags. A post's own term connections stop
+ * at 10 too unless asked for more.
+ */
+function getPostsWithTerms(): Promise<PostWithTerms[]> {
+	return fetchAllNodes<PostWithTerms>(
+		"posts",
+		`uri
+		categories(first: ${CONNECTION_PAGE_SIZE}) { nodes { slug uri ancestors { nodes { slug uri } } } }
+		tags(first: ${CONNECTION_PAGE_SIZE}) { nodes { slug uri } }`,
+		"posts-with-terms",
+	);
+}
+
+/**
+ * The categories and tags that posts are in, which are the ones that get an
+ * archive. WordPress's own term count also counts pages, so a tag that is only
+ * on a page would get an archive with nothing in it. A category archive lists
+ * the posts of its subcategories as well, so a post also counts for the
+ * categories above its own.
+ */
+function termsWithPosts(posts: PostWithTerms[]): TaxonomyEntry[] {
+	const terms = new Map<string, TaxonomyEntry>();
+	const add = (term: TermSlugNode, typename: TaxonomyEntry["typename"]) => {
+		terms.set(term.uri, { slug: term.slug, uri: term.uri, typename });
+	};
+	for (const post of posts) {
+		for (const category of post.categories.nodes) {
+			add(category, "Category");
+			for (const parent of category.ancestors?.nodes ?? []) {
+				add(parent, "Category");
+			}
+		}
+		for (const tag of post.tags.nodes) add(tag, "Tag");
+	}
+	return [...terms.values()];
+}
+
 export async function getTopLevelTaxonomies(): Promise<TaxonomyEntry[]> {
 	try {
-		const categories = await fetchAllNodes<TermSlugNode>(
-			"categories",
-			"slug uri",
-			"taxonomy-slugs-categories",
-			NON_EMPTY_TERMS,
-		);
-		const tags = await fetchAllNodes<TermSlugNode>(
-			"tags",
-			"slug uri",
-			"taxonomy-slugs-tags",
-			NON_EMPTY_TERMS,
-		);
-
-		const fromCategories: TaxonomyEntry[] = categories.map((c) => ({
-			slug: c.slug,
-			uri: c.uri,
-			typename: "Category" as const,
-		}));
-		const fromTags: TaxonomyEntry[] = tags.map((t) => ({
-			slug: t.slug,
-			uri: t.uri,
-			typename: "Tag" as const,
-		}));
-		return [...fromCategories, ...fromTags];
+		return termsWithPosts(await getPostsWithTerms());
 	} catch (error) {
 		log.error(`Error fetching top-level taxonomies: ${error}`);
 		throwInProduction(error, "taxonomies");
@@ -912,9 +932,10 @@ function uriNodeToParams(node: { uri: string }): UriParams {
 }
 
 /**
- * Get all URIs from WordPress for static path generation.
- * Every connection is cursor-paginated, so sites with more than 100 posts,
- * pages, tags or categories are fully covered.
+ * Get all URIs from WordPress for static path generation: posts, pages, and
+ * the categories and tags that posts are in. Both connections are
+ * cursor-paginated, so sites with more than 100 posts or pages are fully
+ * covered.
  */
 export async function getAllUris(): Promise<UriParams[]> {
 	try {
@@ -928,23 +949,7 @@ export async function getAllUris(): Promise<UriParams[]> {
 		}
 
 		type UriNode = { uri: string };
-		const categoryNodes = await fetchAllNodes<UriNode>(
-			"categories",
-			"uri",
-			"all-uris-categories",
-			NON_EMPTY_TERMS,
-		);
-		const tagNodes = await fetchAllNodes<UriNode>(
-			"tags",
-			"uri",
-			"all-uris-tags",
-			NON_EMPTY_TERMS,
-		);
-		const postNodes = await fetchAllNodes<UriNode>(
-			"posts",
-			"uri",
-			"all-uris-posts",
-		);
+		const posts = await getPostsWithTerms();
 		const pageNodes = await fetchAllNodes<UriNode>(
 			"pages",
 			"uri",
@@ -952,9 +957,8 @@ export async function getAllUris(): Promise<UriParams[]> {
 		);
 
 		const allNodes: UriNode[] = [
-			...categoryNodes,
-			...tagNodes,
-			...postNodes,
+			...termsWithPosts(posts),
+			...posts,
 			...pageNodes,
 		];
 		const result = allNodes.map(uriNodeToParams);

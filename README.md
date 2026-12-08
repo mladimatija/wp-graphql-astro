@@ -133,7 +133,7 @@ To add support for custom post types:
 
 ### Categories and tags
 
-Each post links its categories in the meta line (date, reading time) and lists its tags at the end; both link to the archive pages. `Uncategorized` is left out. Only terms that have posts get an archive.
+Each post links its categories in the meta line (date, reading time) and lists its tags at the end; both link to the archive pages. `Uncategorized` is left out. Only the categories and tags that posts are in get an archive. The list is taken from the posts, because WordPress's own count also counts pages, so a tag that is only on a page would get an empty archive.
 
 ## Configuration
 
