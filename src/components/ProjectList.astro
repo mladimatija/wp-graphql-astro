@@ -1,6 +1,7 @@
 ---
-/** A list of projects with their kind, live link and source link. */
+/** Projects as cards, each in its own colour, with a screenshot where there is one. */
 import { Image } from "astro:assets";
+import TrailMap from "./TrailMap.astro";
 import type { Project } from "../lib/projects";
 
 interface Props {
@@ -10,19 +11,11 @@ interface Props {
 const { projects } = Astro.props;
 ---
 
-<ul class="index">
+<ul class="cards">
 	{projects.map((project) => (
-		<li>
-			<a
-				class:list={[
-					"thumb",
-					{
-						"thumb-contain": project.imageFit,
-						"thumb-empty": !project.image,
-					},
-				]}
-				href={project.live?.href ?? project.repo}
-				tabindex="-1"
+		<li class={`card tone-${project.tone}`}>
+			<div
+				class:list={["card-media", { "card-media-contain": project.imageFit }]}
 				aria-hidden="true"
 			>
 				{project.image ? (
@@ -32,32 +25,28 @@ const { projects } = Astro.props;
 						width={Math.min(640, project.image.width)}
 						loading="lazy"
 					/>
+				) : project.showTrailMap ? (
+					<TrailMap label="" />
 				) : (
-					<span>{project.kind}</span>
+					<span class="card-glyph">{project.glyph}</span>
 				)}
-			</a>
-			<div>
+			</div>
+			<div class="card-body">
+				<p class="card-kind">{project.kind}</p>
 				<h3>
 					<a href={project.live?.href ?? project.repo}>{project.name}</a>
 				</h3>
-				<p>{project.summary}</p>
-			</div>
-			<p class="meta">
-				<span>{project.kind}</span>
-				{project.live && (
-					<span>
-						<a href={project.live.href}>{project.live.label}</a>
-					</span>
-				)}
-				<span>
+				<p class="card-summary">{project.summary}</p>
+				<p class="card-links">
+					{project.live && <a href={project.live.href}>{project.live.label}</a>}
 					<a
 						href={project.repo}
 						aria-label={`${project.name} source on GitHub`}
 					>
 						GitHub
 					</a>
-				</span>
-			</p>
+				</p>
+			</div>
 		</li>
 	))}
 </ul>

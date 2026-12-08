@@ -15,6 +15,8 @@ module.exports = {
 				// Used natively too; the polyfill inlines custom properties at
 				// build time and bakes in the wrong colour where one is set locally
 				"light-dark-function": false,
+				// Supported everywhere; the polyfill only warns about selectors it cannot rewrite
+				"is-pseudo-class": false,
 			},
 			preserve: true,
 		},

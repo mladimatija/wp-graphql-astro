@@ -18,10 +18,16 @@ export interface Project {
 	kind: string;
 	/** Source code on GitHub */
 	repo: string;
-	/** A screenshot. Without one the list shows the project's kind instead */
+	/** Card colour */
+	tone: "orange" | "red" | "yellow" | "green" | "blue" | "violet";
+	/** A screenshot */
 	image?: ImageMetadata;
 	/** Show the whole image rather than filling the frame, for tall screenshots */
 	imageFit?: "contain";
+	/** Without a screenshot: draw the trail map instead */
+	showTrailMap?: boolean;
+	/** Without a screenshot: one large character instead */
+	glyph?: string;
 	/** The running product, when there is one: a site, a demo or a store page */
 	live?: {
 		href: string;
@@ -35,6 +41,8 @@ export const HOMEPAGE_PROJECT_COUNT = 6;
 export const projects: Project[] = [
 	{
 		name: "CLDT Map",
+		tone: "green",
+		showTrailMap: true,
 		summary:
 			"An offline-first map and trail data book for the 2,200 km Croatian Long Distance Trail.",
 		kind: "Web map",
@@ -43,6 +51,7 @@ export const projects: Project[] = [
 	},
 	{
 		name: "Na Sljeme",
+		tone: "blue",
 		image: naSljeme,
 		summary:
 			"Is the Sljeme cable car in Zagreb running right now? One clear answer, then everything else you need for the trip.",
@@ -52,6 +61,7 @@ export const projects: Project[] = [
 	},
 	{
 		name: "Japan Activity Map",
+		tone: "red",
 		image: japanActivityMap,
 		summary:
 			"A personal map of Japan that ticks off famous peaks, trails and pilgrimage routes as you hike, run and ride them.",
@@ -64,6 +74,7 @@ export const projects: Project[] = [
 	},
 	{
 		name: "Strava Bulk GPX Export",
+		tone: "orange",
 		image: stravaBulkGpx,
 		summary:
 			"Adds bulk export to Strava's My Activities page: many activities at once as GPX, TCX or the original file.",
@@ -76,6 +87,7 @@ export const projects: Project[] = [
 	},
 	{
 		name: "FTMS Treadmill for Garmin",
+		tone: "yellow",
 		image: ftmsTreadmillGarmin,
 		imageFit: "contain",
 		summary:
@@ -85,6 +97,7 @@ export const projects: Project[] = [
 	},
 	{
 		name: "Strava Bulk Photo Export",
+		tone: "violet",
 		image: stravaBulkPhotoExport,
 		summary:
 			"Pulls every photo, and optionally every video, from a set of Strava activities into a single zip.",
@@ -97,6 +110,8 @@ export const projects: Project[] = [
 	},
 	{
 		name: "Disable Kanji Animation for Migaku",
+		tone: "blue",
+		glyph: "字",
 		summary:
 			"Opens Migaku kanji cards on the finished character instead of replaying the stroke-order animation on every flip.",
 		kind: "Chrome extension",
@@ -104,6 +119,7 @@ export const projects: Project[] = [
 	},
 	{
 		name: "WP GraphQL Astro",
+		tone: "orange",
 		image: wpGraphqlAstro,
 		summary:
 			"The code behind this site: a headless WordPress front end built with Astro and GraphQL, open for anyone to reuse.",
@@ -112,6 +128,7 @@ export const projects: Project[] = [
 	},
 	{
 		name: "GitHub Repo Search",
+		tone: "green",
 		image: githubRepoSearch,
 		summary:
 			"Searches GitHub repositories by keyword with language filters, sorting and a debounced input that keeps its state in the URL.",

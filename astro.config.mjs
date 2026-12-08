@@ -33,7 +33,7 @@ export default defineConfig({
 		},
 	},
 	// Downloaded at build time and served from this site, so pages need no
-	// render-blocking request to Google Fonts. Both are variable fonts, so one
+	// render-blocking request to Google Fonts. All three are variable fonts, so one
 	// file per style and subset covers the whole weight range. `latin-ext` is
 	// needed for Croatian (č, ć, đ, š, ž).
 	fonts: [
@@ -45,6 +45,15 @@ export default defineConfig({
 			styles: ["normal", "italic"],
 			subsets: ["latin", "latin-ext"],
 			fallbacks: ["-apple-system", "Segoe UI", "Roboto", "Arial", "sans-serif"],
+		},
+		{
+			provider: fontProviders.google(),
+			name: "Bricolage Grotesque",
+			cssVariable: "--font-bricolage",
+			weights: ["400 800"],
+			styles: ["normal"],
+			subsets: ["latin", "latin-ext"],
+			fallbacks: ["Arial", "sans-serif"],
 		},
 		{
 			provider: fontProviders.google(),

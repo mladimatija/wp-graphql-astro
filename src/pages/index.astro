@@ -1,11 +1,13 @@
 ---
+import { Image } from "astro:assets";
 import { stripHtml } from "string-strip-html";
 import MainLayout from "../layouts/MainLayout.astro";
 import ProjectList from "../components/ProjectList.astro";
-import TrailRuler from "../components/TrailRuler.astro";
+import TrailMap from "../components/TrailMap.astro";
 import { getPosts } from "../lib/api";
 import { projects, HOMEPAGE_PROJECT_COUNT } from "../lib/projects";
 import { guessPostLang } from "../lib/lang";
+import vranilac from "../assets/photos/vranilac.jpg";
 
 const { posts } = await getPosts(6);
 
@@ -18,91 +20,134 @@ const latestPosts = posts.edges.map(({ node }) => ({
 	day: node.date.slice(0, 10),
 	lang: guessPostLang(`${node.title} ${stripHtml(node.content || "").result}`),
 }));
+
+// What I do, away from work and at it
+const pillars = [
+	{ label: "Trails", icon: "⛰️", tone: "green" },
+	{ label: "Running", icon: "👟", tone: "orange" },
+	{ label: "Cycling", icon: "🚴", tone: "yellow" },
+	{ label: "Gym", icon: "🏋️", tone: "red" },
+	{ label: "Frontend engineering", icon: "💻", tone: "blue" },
+];
 ---
 
 <MainLayout description="Matija Culjak is a senior frontend engineer in Tokyo who builds small tools for trails, maps and sports watches.">
-	<section class="intro">
-		<h1>
-			Senior frontend engineer in Tokyo. I build small tools for the outdoors.
-		</h1>
-		<p>
-			I'm Matija. At work that means TypeScript, React, the build tooling
-			underneath them, and making sure pages still work in five years. Away from
-			it I'm on a trail, a bike or in the gym, and most of what I build starts
-			there: a map for a trail I walked, an export Strava doesn't offer, a watch
-			that talks to a treadmill.
-		</p>
-	</section>
-
-	<section class="block" aria-labelledby="projects-heading">
-		<h2 class="block-label" id="projects-heading">
-			Projects
-		</h2>
+	<section
+		class="intro hero band band-contours tone-yellow"
+		aria-labelledby="hero-heading"
+	>
 		<div>
-			<ProjectList projects={featuredProjects} />
-			<p class="more">
-				<a href="/projects/">All projects</a>
+			<p class="hero-kicker">
+				<span aria-hidden="true">🇭🇷 → 🇯🇵</span>
+				<span class="visually-hidden">From Croatia, living in Japan</span>
 			</p>
-		</div>
-	</section>
-
-	<section class="block trail" aria-labelledby="trail-heading">
-		<h2 class="block-label" id="trail-heading">
-			The trail
-		</h2>
-		<div>
-			<dl class="facts">
-				<div>
-					<dt>Distance</dt>
-					<dd>2,194 km</dd>
-				</div>
-				<div>
-					<dt>Days</dt>
-					<dd>95</dd>
-				</div>
-				<div>
-					<dt>Year</dt>
-					<dd>2019</dd>
-				</div>
-			</dl>
+			<h1 id="hero-heading">
+				Senior frontend engineer in <mark class="tone-blue">Tokyo</mark>. I
+				build small tools for the <mark class="tone-green">outdoors</mark>.
+			</h1>
 			<p>
-				In 2019 I walked the Croatian Long Distance Trail from Ilok to Prevlaka.
-				I kept a diary along the way, in Croatian, and later built the map I
-				wished I'd had with me.
+				I'm Matija. At work that means TypeScript, React, the build tooling
+				underneath them, and making sure pages still work in five years. Away
+				from it I'm on a trail, a bike or in the gym, and most of what I build
+				starts there: a map for a trail I walked, an export Strava doesn't
+				offer, a watch that talks to a treadmill.
 			</p>
-			<TrailRuler />
-			<p class="links">
-				<a href="/cldt/">Read the diary, stage by stage</a>
-				<a href="https://map.cldt.hr">Open the map</a>
-			</p>
-		</div>
-	</section>
-
-	<section class="block" aria-labelledby="writing-heading">
-		<h2 class="block-label" id="writing-heading">
-			Writing
-		</h2>
-		<div>
-			<ul class="posts">
-				{latestPosts.map((post) => (
-					<li>
-						<time datetime={post.day}>{post.day}</time>
-						<div>
-							<a href={post.uri} lang={post.lang} hreflang={post.lang}>
-								{post.title}
-							</a>
-							{post.lang === "hr" && (
-								<abbr class="lang-tag" title="Written in Croatian">
-									HR
-								</abbr>
-							)}
-						</div>
+			<ul class="pillars" aria-label="What I do">
+				{pillars.map((pillar) => (
+					<li class={`tone-${pillar.tone}`}>
+						<span aria-hidden="true">{pillar.icon}</span> {pillar.label}
 					</li>
 				))}
 			</ul>
-			<p class="more">
-				<a href="/writing/">All writing</a>
-			</p>
 		</div>
+		<figure class="hero-photo">
+			<Image
+				src={vranilac}
+				alt="Matija with a backpack on the summit rock of Vranilac, shading his eyes and looking out over the plain below"
+				widths={[360, 560, 840, 1100]}
+				sizes="(min-width: 56rem) 23rem, 90vw"
+				loading="eager"
+				fetchpriority="high"
+			/>
+			<p class="badge">2,194 km on foot</p>
+			<figcaption>Vranilac, 643 m · Kalnik, July 2019</figcaption>
+		</figure>
+	</section>
+
+	<section class="block tone-blue" aria-labelledby="projects-heading">
+		<h2 class="block-label" id="projects-heading">
+			Projects
+		</h2>
+		<ProjectList projects={featuredProjects} />
+		<p class="more">
+			<a href="/projects/">All projects</a>
+		</p>
+	</section>
+
+	<section class="block band trail tone-green" aria-labelledby="trail-heading">
+		<h2 class="block-label" id="trail-heading">
+			The trail
+		</h2>
+		<div class="trail-home">
+			<div>
+				<dl class="facts">
+					<div>
+						<dt>Distance</dt>
+						<dd>2,194 km</dd>
+					</div>
+					<div>
+						<dt>Days</dt>
+						<dd>95</dd>
+					</div>
+					<div>
+						<dt>Year</dt>
+						<dd>2019</dd>
+					</div>
+				</dl>
+				<p>
+					In 2019 I walked the Croatian Long Distance Trail from Ilok to
+					Prevlaka. I kept a diary along the way, in Croatian, and later built
+					the map I wished I'd had with me.
+				</p>
+				<p class="actions">
+					<a class="button" href="/cldt/">
+						Read the diary, stage by stage
+					</a>
+					<a class="button button-quiet" href="https://map.cldt.hr">
+						Open the map
+					</a>
+				</p>
+			</div>
+			<TrailMap
+				labels
+				label="Map of Croatia with the trail running from Ilok in the east, north to Sveti Martin na Muri, west to Savudrija and south to Prevlaka."
+			/>
+		</div>
+	</section>
+
+	<section class="block tone-orange" aria-labelledby="writing-heading">
+		<h2 class="block-label" id="writing-heading">
+			Writing
+		</h2>
+		<ul class="posts">
+			{latestPosts.map((post) => (
+				<li>
+					<time datetime={post.day}>{post.day}</time>
+					<div>
+						<a href={post.uri} lang={post.lang} hreflang={post.lang}>
+							{post.title}
+						</a>
+						{post.lang === "hr" && (
+							<abbr class="lang-tag" title="Written in Croatian">
+								HR
+							</abbr>
+						)}
+					</div>
+				</li>
+			))}
+		</ul>
+		<p class="more">
+			<a href="/writing/">All writing</a>
+		</p>
 	</section>
 </MainLayout>

@@ -49,7 +49,7 @@ const after = others.filter((entry) => entry.date >= firstStageDate);
 	title="Croatian Long Distance Trail"
 	description={`A diary of walking the Croatian Long Distance Trail in 2019: ${formatKm(TRAIL_KM)} km from Ilok to Prevlaka in ${TRAIL_DAYS} days, stage by stage. Written in Croatian.`}
 >
-	<section class="intro page-head">
+	<section class="intro page-head band band-contours tone-green">
 		<p class="eyebrow">Trail diary, 2019</p>
 		<h1>Croatian Long Distance Trail</h1>
 		<p>
@@ -59,7 +59,7 @@ const after = others.filter((entry) => entry.date >= firstStageDate);
 		</p>
 	</section>
 
-	<section class="block trail" aria-labelledby="trail-heading">
+	<section class="block trail tone-green" aria-labelledby="trail-heading">
 		<h2 class="block-label" id="trail-heading">
 			The trail
 		</h2>
@@ -112,7 +112,7 @@ const after = others.filter((entry) => entry.date >= firstStageDate);
 	</section>
 
 	{before.length > 0 && (
-		<section class="block" aria-labelledby="before-heading">
+		<section class="block tone-green" aria-labelledby="before-heading">
 			<h2 class="block-label" id="before-heading">
 				Before
 			</h2>
@@ -135,11 +135,11 @@ const after = others.filter((entry) => entry.date >= firstStageDate);
 
 	{sections.map(({ section, entries }) => (
 		<section
-			class="block"
+			class={`block band section-${section.name.toLowerCase()}`}
 			aria-labelledby={`section-${section.name.toLowerCase()}-heading`}
 		>
 			<h2
-				class={`block-label section-label section-${section.name.toLowerCase()}`}
+				class="block-label section-label"
 				id={`section-${section.name.toLowerCase()}-heading`}
 			>
 				Section {section.name}
@@ -169,7 +169,7 @@ const after = others.filter((entry) => entry.date >= firstStageDate);
 	))}
 
 	{after.length > 0 && (
-		<section class="block" aria-labelledby="after-heading">
+		<section class="block tone-green" aria-labelledby="after-heading">
 			<h2 class="block-label" id="after-heading">
 				After
 			</h2>

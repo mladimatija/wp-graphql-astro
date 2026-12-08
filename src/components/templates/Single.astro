@@ -19,6 +19,9 @@ const post = node.__typename === "Post" ? node : null;
 const siteConfig = await getSiteConfig();
 const showFeaturedImages = siteConfig?.data.showFeaturedImages ?? true;
 
+// The head's band: green for the trail diary, orange like Writing otherwise
+const headTone = post && isCldtPost(post) ? "tone-green" : "tone-orange";
+
 // Posts are in Croatian or English; pages follow the site language
 const lang = post
 	? guessPostLang(`${post.title} ${post.content.replace(/<[^>]*>/g, " ")}`)
@@ -64,7 +67,7 @@ const stripHtmlForDesc = (html: string) =>
 )}
 
 <article class="post" lang={lang}>
-	<header class="post-head">
+	<header class:list={["post-head band band-contours", headTone]}>
 		<h1 transition:name={`title-${node.id}`}>{node.title}</h1>
 		{post && (
 			<div lang="en">

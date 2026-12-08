@@ -1,10 +1,8 @@
 :root {
 	/* Colours. The semantic ones follow the colour scheme through light-dark(). */
-	--color-blue: #29aae1;
 	--color-text: light-dark(#192226, #e6e9ea);
 	--color-text-muted: light-dark(#5b666b, #9aa5aa);
-	/* The brand blue is 2.65:1 on the light background, too faint for text */
-	--color-link: light-dark(#0f6e99, #5cc3ee);
+	--color-link: var(--color-blue-text);
 	--color-border: light-dark(#dcd9d2, #2a3439);
 	--color-focus: var(--color-link);
 	--color-background: light-dark(#fbfaf7, #12181b);
@@ -21,12 +19,28 @@
 	--color-error: #ff4e42;
 	--color-neutral: #999;
 
+	/* Accents. The plain one is a fill, and anything on it uses
+	   --color-on-accent; the -text one is for text on the page (4.5:1 or more). */
+	--color-orange: light-dark(#ff6a33, #ff8a5c);
+	--color-orange-text: light-dark(#a8380d, #ffa27d);
+	--color-red: light-dark(#ff6b5e, #ff8a7f);
+	--color-red-text: light-dark(#b82e1c, #ffa59b);
+	--color-yellow: light-dark(#ffc83d, #ffd54f);
+	--color-yellow-text: light-dark(#7d5200, #ffe08a);
+	--color-green: light-dark(#2fbf71, #43d17f);
+	--color-green-text: light-dark(#136e3b, #6be3a0);
+	--color-blue: light-dark(#5c9dff, #62a6ff);
+	--color-blue-text: light-dark(#1f5fcf, #8cbcff);
+	--color-violet: light-dark(#a58bff, #ad94ff);
+	--color-violet-text: light-dark(#6a3fd8, #c9b8ff);
+	--color-on-accent: #141a1d;
+
 	/* Trail sections, as on map.cldt.hr */
 	--color-section-a: #5ec687;
 	--color-section-b: #00a6c7;
 	--color-section-c: #e1584d;
 
-	/* --font-open-sans and --font-lora come from the `fonts` entries in
+	/* --font-open-sans, --font-lora and --font-bricolage come from the `fonts` entries in
 	   astro.config.mjs (emitted by <Font /> in MainLayout) and already carry
 	   their metric-adjusted fallbacks. */
 	--font-family-sans: var(
@@ -35,6 +49,7 @@
 		"Segoe UI",
 		sans-serif
 	);
+	--font-family-display: var(--font-bricolage, "Arial", sans-serif);
 	--font-family-serif: var(--font-lora, georgia, "Times New Roman", serif);
 	--font-family-monospace:
 		ui-monospace, sfmono-regular, menlo, monaco, consolas, "Liberation Mono",

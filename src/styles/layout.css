@@ -20,6 +20,37 @@
 	}
 }
 
+/* Colour roles: a component paints with --tone and writes with --tone-text */
+.tone-orange {
+	--tone: var(--color-orange);
+	--tone-text: var(--color-orange-text);
+}
+
+.tone-red {
+	--tone: var(--color-red);
+	--tone-text: var(--color-red-text);
+}
+
+.tone-yellow {
+	--tone: var(--color-yellow);
+	--tone-text: var(--color-yellow-text);
+}
+
+.tone-green {
+	--tone: var(--color-green);
+	--tone-text: var(--color-green-text);
+}
+
+.tone-blue {
+	--tone: var(--color-blue);
+	--tone-text: var(--color-blue-text);
+}
+
+.tone-violet {
+	--tone: var(--color-violet);
+	--tone-text: var(--color-violet-text);
+}
+
 /* Set by <ThemeScript />; without script the page follows the system */
 :root[data-theme="dark"] {
 	color-scheme: dark;
@@ -74,7 +105,17 @@
 	inset-block-start: 0;
 	z-index: var(--z-index-sticky);
 	border-block-end: 1px solid var(--color-border);
-	background: var(--color-background);
+
+	/* The three section colours of the trail, as a stripe along the top */
+	background:
+		linear-gradient(
+				to right,
+				var(--color-section-a) 0 33.3%,
+				var(--color-section-b) 0 66.6%,
+				var(--color-section-c) 0
+			)
+			top / 100% 4px no-repeat,
+		var(--color-background);
 	font-family: var(--font-family-sans);
 	line-height: 1.55;
 }
@@ -93,7 +134,10 @@
 	align-items: center;
 	gap: 0.75rem;
 	color: var(--color-text);
-	font-weight: bold;
+	font-family: var(--font-family-display);
+	font-size: 1.125rem;
+	font-weight: 800;
+	letter-spacing: -0.01em;
 	text-decoration: none;
 }
 
@@ -114,12 +158,30 @@
 	list-style: none;
 }
 
+/* Each menu item has its own colour, matching the band at the top of its page */
+.site-nav li:nth-child(4n + 1) {
+	--tone-text: var(--color-blue-text);
+}
+
+.site-nav li:nth-child(4n + 2) {
+	--tone-text: var(--color-orange-text);
+}
+
+.site-nav li:nth-child(4n + 3) {
+	--tone-text: var(--color-green-text);
+}
+
+.site-nav li:nth-child(4n) {
+	--tone-text: var(--color-violet-text);
+}
+
 .site-nav a {
 	display: inline-block;
 	padding-block: 0.5rem;
 	color: var(--color-text);
+	font-weight: 600;
 	text-decoration: none;
-	box-shadow: inset 0 -2px 0 transparent;
+	box-shadow: inset 0 -3px 0 transparent;
 	transition:
 		color var(--hover-transition),
 		box-shadow var(--hover-transition);
@@ -127,42 +189,77 @@
 
 .site-nav a:hover,
 .site-nav a[aria-current] {
-	color: var(--color-link);
-	box-shadow: inset 0 -2px 0 currentcolor;
+	color: var(--tone-text);
+	box-shadow: inset 0 -3px 0 currentcolor;
 }
 
-/* Footer */
+/* Footer: a dark band in both themes. With `color-scheme: dark`, every
+   light-dark() colour inside it resolves to its dark value. */
 .site-footer {
-	margin-block-start: 3rem;
-	border-block-start: 1px solid var(--color-border);
+	color-scheme: dark;
+	margin-block-start: 1.5rem;
+	background: color-mix(in oklab, var(--color-background), #000 25%);
 	color: var(--color-text-muted);
 	font-family: var(--font-family-sans);
 	font-size: var(--font-size-sm);
 	line-height: 1.55;
 }
 
-.site-footer-inner,
-.site-footer .footer-links {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 0.5rem 1.5rem;
-}
-
 .site-footer-inner {
-	justify-content: space-between;
-	padding-block: 1.5rem;
+	display: grid;
+	gap: 1.75rem;
+	padding-block: 2.5rem;
 }
 
 .site-footer p,
-.site-footer .footer-links {
+.site-footer ul {
 	margin: 0;
 	padding: 0;
 	color: inherit;
 	list-style: none;
 }
 
-.site-footer a,
+.site-footer .profiles {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+
+.site-footer .profiles a {
+	display: inline-block;
+	padding: 0.45em 1em;
+	border: 2px solid var(--color-text);
+	border-radius: 999px;
+	background: var(--tone);
+	color: var(--color-on-accent);
+	font-size: var(--font-size-md);
+	font-weight: bold;
+	text-decoration: none;
+	box-shadow: 3px 3px 0 var(--color-text);
+	transition:
+		translate var(--hover-transition),
+		box-shadow var(--hover-transition);
+}
+
+.site-footer .profiles a:hover {
+	translate: -2px -2px;
+	box-shadow: 5px 5px 0 var(--color-text);
+}
+
+.site-footer .profiles a:active {
+	translate: 2px 2px;
+	box-shadow: 1px 1px 0 var(--color-text);
+}
+
+.site-footer .footer-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem 1.5rem;
+}
+
+.site-footer .footer-meta a,
 .site-footer .theme-toggle {
 	color: var(--color-link);
 	text-decoration: underline;
@@ -171,7 +268,7 @@
 	transition: text-decoration-thickness var(--hover-transition);
 }
 
-.site-footer a:hover,
+.site-footer .footer-meta a:hover,
 .site-footer .theme-toggle:hover {
 	text-decoration-thickness: 2px;
 }

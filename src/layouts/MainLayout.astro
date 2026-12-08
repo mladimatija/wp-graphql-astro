@@ -92,14 +92,18 @@ const mediaOrigin = URL.canParse(apiUrl) ? new URL(apiUrl).origin : null;
 		<!-- Preload critical assets -->
 		{mediaOrigin && <link rel="preconnect" href={mediaOrigin} />}
 
-		<!-- Self-hosted fonts (configured in astro.config.mjs). Only the upright
-		     UI face is preloaded; the rest load when first used. -->
+		<!-- Self-hosted fonts (configured in astro.config.mjs). The UI and display
+		     faces are preloaded; Lora, used in post bodies, loads when first used. -->
 		<Font
 			cssVariable="--font-open-sans"
 			preload={[
 				{ style: "normal", subset: "latin" },
 				{ style: "normal", subset: "latin-ext" },
 			]}
+		/>
+		<Font
+			cssVariable="--font-bricolage"
+			preload={[{ style: "normal", subset: "latin" }]}
 		/>
 		<Font cssVariable="--font-lora" />
 

@@ -1,10 +1,14 @@
 /* Page content, under the `.page` body class set by MainLayout. */
 
 .page {
-	--label-column: 9rem;
 	--reading-width: 42rem;
+	--tone: var(--color-red);
+	--tone-text: var(--color-red-text);
 
 	margin: 0;
+
+	/* Bands reach the window's edges; nothing may scroll sideways because of it */
+	overflow-x: clip;
 	background: var(--color-background);
 	color: var(--color-text);
 	font-family: var(--font-family-sans);
@@ -34,184 +38,387 @@
 	border-radius: 2px;
 }
 
-/* Intro */
+/* A tinted band behind a section, reaching both edges of the window */
+.page .band {
+	--band: light-dark(
+		color-mix(in oklab, var(--tone) 18%, var(--color-background)),
+		color-mix(in oklab, var(--tone) 12%, var(--color-background))
+	);
+
+	position: relative;
+	isolation: isolate;
+	border-image-source: linear-gradient(var(--band) 0 0);
+	border-image-slice: 0 fill;
+	border-image-outset: 0 100vw;
+}
+
+/* Contour lines over a band, in --contour */
+.page .band-contours::before {
+	content: "";
+	position: absolute;
+	inset-block: 0;
+	inset-inline: calc(50% - 50vw);
+	z-index: -1;
+	background: var(--contour, var(--tone));
+	opacity: 0.4;
+	mask: url("/topo.svg") center / cover no-repeat;
+	pointer-events: none;
+}
+
+/* Page heads and the homepage hero */
 .page .intro {
-	padding-block: clamp(3rem, 9vw, 6rem) clamp(2.5rem, 7vw, 4.5rem);
+	padding-block: clamp(2.5rem, 7vw, 4.5rem);
 }
 
 .page .intro h1 {
-	max-inline-size: 22ch;
-	font-family: var(--font-family-serif);
-	font-size: clamp(2rem, 1.2rem + 3.6vw, 3.5rem);
-	font-weight: 600;
-	line-height: 1.1;
-	letter-spacing: -0.01em;
+	max-inline-size: 20ch;
+	font-family: var(--font-family-display);
+	font-size: clamp(2.5rem, 1.6rem + 3.4vw, 4rem);
+	font-weight: 800;
+	line-height: 1;
+	letter-spacing: -0.025em;
 	text-wrap: balance;
 }
 
 .page .intro p {
 	max-inline-size: 38rem;
-	margin-block-start: 1.5rem;
-	font-family: var(--font-family-serif);
+	margin-block-start: 1.25rem;
 	font-size: 1.125rem;
 	line-height: 1.6;
 	text-wrap: pretty;
 }
 
-/* A plain page title, where the homepage has a whole sentence */
-.page .page-head h1 {
-	font-size: clamp(2rem, 1.5rem + 2.2vw, 3rem);
+/* A highlighter stroke behind a word, in the colour of its tone class */
+.page mark {
+	padding-inline: 0.08em;
+	background: linear-gradient(
+		to top,
+		transparent 0.06em,
+		color-mix(in oklab, var(--tone) 80%, transparent) 0.06em 0.42em,
+		transparent 0.42em
+	);
+	color: inherit;
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
 }
 
-/* A section: a small label in the left column, content on the right */
-.page .block {
+/* Homepage hero: who I am, a photo, and what I do away from work */
+.page .hero {
+	/* Sunny by day; at night a dark blue, like a map read by headlamp */
+	--band: light-dark(
+		color-mix(in oklab, var(--color-yellow) 22%, var(--color-background)),
+		color-mix(in oklab, var(--color-blue) 14%, var(--color-background))
+	);
+	--contour: var(--color-orange);
+
 	display: grid;
-	gap: 1rem;
-	padding-block: 2.5rem;
-	border-block-start: 1px solid var(--color-border);
+	gap: 3rem;
+	align-items: center;
 }
 
-.page .block-label {
+@media (width >= 56rem) {
+	.page .hero {
+		grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+	}
+}
+
+.page .hero h1 {
+	max-inline-size: 18ch;
+	font-size: clamp(2.25rem, 1.2rem + 3vw, 3.75rem);
+}
+
+.page .hero .hero-kicker {
+	margin-block: 0 1rem;
+	font-size: 1.75rem;
+	letter-spacing: 0.1em;
+}
+
+.page .pillars {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin-block-start: 2rem;
+}
+
+.page .pillars li {
+	padding: 0.4em 0.95em;
+	border: 2px solid var(--color-text);
+	border-radius: 999px;
+	background: var(--tone);
+	color: var(--color-on-accent);
+	font-weight: bold;
+	box-shadow: 2px 2px 0 var(--color-text);
+	rotate: -2deg;
+}
+
+.page .pillars li:nth-child(even) {
+	rotate: 1.5deg;
+}
+
+.page .hero-photo {
+	position: relative;
+	justify-self: center;
+	inline-size: min(100%, 23rem);
+	rotate: 2.5deg;
+}
+
+.page .hero-photo img {
+	display: block;
+	inline-size: 100%;
+	block-size: auto;
+	border: 3px solid var(--color-text);
+	border-radius: 20px;
+	box-shadow: 10px 10px 0 var(--color-orange);
+}
+
+/* A sticker on the photo's corner */
+.page .hero-photo .badge {
+	position: absolute;
+	inset-block-start: 1.25rem;
+	inset-inline-start: -1.25rem;
+	margin: 0;
+	padding: 0.45em 1em;
+	border: 2px solid var(--color-text);
+	border-radius: 999px;
+	background: var(--color-green);
+	color: var(--color-on-accent);
+	font-family: var(--font-family-display);
+	font-size: 1.0625rem;
+	font-weight: 800;
+	box-shadow: 3px 3px 0 var(--color-text);
+	rotate: -9deg;
+}
+
+.page .hero-photo figcaption {
+	margin-block-start: 1.25rem;
 	color: var(--color-text-muted);
 	font-family: var(--font-family-monospace);
 	font-size: 0.8125rem;
-	font-weight: normal;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
+	text-align: center;
 }
 
-@media (width >= 48rem) {
-	.page .block {
-		grid-template-columns: var(--label-column) minmax(0, 1fr);
-		gap: 2rem;
-	}
-
-	.page .block-label {
-		padding-block-start: 0.3rem;
-	}
-}
-
-.page .more {
-	margin-block-start: 1.5rem;
-}
-
-/* Projects index */
-.page .index > li {
+/* A section: a heading marked like a trail, then its content */
+.page .block {
 	display: grid;
-	gap: 0.25rem 2rem;
-	padding-block: 1rem;
-	border-block-start: 1px solid var(--color-border);
+	gap: 1.5rem;
+	padding-block: clamp(2.5rem, 6vw, 4rem);
 }
 
-.page .index > li:first-child {
-	padding-block-start: 0;
-	border-block-start: 0;
+.page .block-label {
+	font-family: var(--font-family-display);
+	font-size: clamp(1.625rem, 1.3rem + 1.3vw, 2.25rem);
+	font-weight: 800;
+	line-height: 1.1;
+	letter-spacing: -0.015em;
 }
 
-.page .index .thumb {
-	display: block;
-	max-inline-size: 20rem;
-	aspect-ratio: 16 / 10;
-	margin-block-end: 0.5rem;
-	overflow: hidden;
-	border: 1px solid var(--color-border);
-	border-radius: 6px;
-	background: var(--color-surface-map);
+/* The blaze painted on Croatian trails: a coloured ring around a white dot */
+.page .block-label::before {
+	content: "";
+	display: inline-block;
+	box-sizing: border-box;
+	inline-size: 0.72em;
+	block-size: 0.72em;
+	margin-inline-end: 0.4em;
+	border: 0.22em solid var(--tone);
+	border-radius: 50%;
+	background: #fff;
+	vertical-align: -0.02em;
+}
+
+/* Buttons: a coloured pill that lifts on hover and presses in on click */
+.page .button,
+.page .more a,
+.page .link-list a,
+.page .pagination a,
+.page .contact-form button {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.55em 1.15em;
+	border: 2px solid var(--color-text);
+	border-radius: 999px;
+	background: var(--tone);
+	color: var(--color-on-accent);
+	font: inherit;
+	font-weight: bold;
+	line-height: 1.2;
 	text-decoration: none;
+	box-shadow: 3px 3px 0 var(--color-text);
+	cursor: pointer;
+	transition:
+		translate var(--hover-transition),
+		box-shadow var(--hover-transition);
 }
 
-.page .index .thumb img {
+.page
+	:is(
+		.button,
+		.more a,
+		.link-list a,
+		.pagination a,
+		.contact-form button
+	):hover {
+	translate: -2px -2px;
+	box-shadow: 5px 5px 0 var(--color-text);
+}
+
+.page
+	:is(
+		.button,
+		.more a,
+		.link-list a,
+		.pagination a,
+		.contact-form button
+	):active {
+	translate: 2px 2px;
+	box-shadow: 1px 1px 0 var(--color-text);
+}
+
+.page .button-quiet {
+	background: var(--color-background);
+	color: var(--color-text);
+}
+
+.page .actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin-block-start: 1.75rem;
+}
+
+/* Projects: a card each, in the project's own colour */
+.page .cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr));
+	gap: 2rem 1.75rem;
+}
+
+.page .card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	border: 2px solid var(--color-text);
+	border-radius: 18px;
+	background: color-mix(in oklab, var(--tone) 12%, var(--color-background));
+	box-shadow: 6px 6px 0 var(--tone);
+	transition:
+		translate var(--hover-transition),
+		box-shadow var(--hover-transition);
+}
+
+.page .card:hover,
+.page .card:focus-within {
+	translate: -3px -3px;
+	box-shadow: 9px 9px 0 var(--tone);
+}
+
+.page .card-media {
+	display: grid;
+	place-items: center;
+	aspect-ratio: 16 / 10;
+	overflow: hidden;
+	border-block-end: 2px solid var(--color-text);
+	background: color-mix(in oklab, var(--tone) 35%, var(--color-background));
+}
+
+.page .card-media img {
 	inline-size: 100%;
 	block-size: 100%;
 	object-fit: cover;
 	object-position: top left;
 }
 
-.page .index .thumb-contain img {
+.page .card-media-contain img {
 	object-fit: contain;
 	object-position: center;
 }
 
-/* No screenshot: the project's kind stands in, on wide screens only */
-.page .index .thumb-empty {
-	display: none;
+.page .card-media .trail-map {
+	inline-size: 70%;
 }
 
-.page .index .thumb span {
-	display: grid;
-	place-items: center;
-	block-size: 100%;
-	padding: 0.5rem;
-	color: var(--color-text-muted);
+.page .card-glyph {
+	font-size: 4.5rem;
+	font-weight: bold;
+	line-height: 1;
+}
+
+.page .card-body {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 0.5rem;
+	padding: 1.125rem 1.25rem 1.25rem;
+}
+
+.page .card-kind {
+	align-self: flex-start;
+	padding: 0.15em 0.65em;
+	border-radius: 999px;
+	background: var(--tone);
+	color: var(--color-on-accent);
 	font-family: var(--font-family-monospace);
 	font-size: 0.75rem;
-	text-align: center;
 }
 
-.page .index h3 {
-	font-size: 1.125rem;
-	font-weight: bold;
-	line-height: 1.3;
+.page .card h3 {
+	font-family: var(--font-family-display);
+	font-size: 1.3125rem;
+	font-weight: 800;
+	line-height: 1.15;
+	letter-spacing: -0.01em;
 }
 
-.page .index h3 a {
+.page .card h3 a {
+	color: var(--color-text);
 	text-decoration-color: transparent;
 }
 
-.page .index h3 a:hover {
-	text-decoration-color: currentcolor;
+/* The title's link covers the whole card */
+.page .card h3 a::after {
+	content: "";
+	position: absolute;
+	inset: 0;
 }
 
-.page .index p {
-	margin-block-start: 0.25rem;
-	max-inline-size: 34rem;
+.page .card-summary {
+	font-size: 0.9375rem;
+	line-height: 1.5;
 }
 
-.page .index .meta {
-	color: var(--color-text-muted);
+.page .card-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1rem;
+	margin-block-start: auto;
+	padding-block-start: 0.5rem;
 	font-family: var(--font-family-monospace);
 	font-size: 0.8125rem;
-	line-height: 1.6;
 }
 
-.page .index .meta span {
-	display: inline-block;
+/* Above the card-wide link, so they can still be clicked */
+.page .card-links a {
+	position: relative;
+	z-index: 1;
+	color: var(--tone-text);
 }
 
-.page .index .meta span + span::before {
-	content: "·";
-	margin-inline: 0.5em;
+/* The trail in figures, beside its map */
+.page .trail-home {
+	display: grid;
+	gap: 2.5rem;
+	align-items: center;
 }
 
-@media (width >= 40rem) {
-	.page .index > li {
-		grid-template-columns: 10rem minmax(0, 1fr) 11rem;
-		align-items: start;
-	}
-
-	.page .index .thumb {
-		display: block;
-		margin-block-end: 0;
-	}
-
-	.page .index .meta {
-		padding-block-start: 0.2rem;
-		text-align: end;
-	}
-
-	.page .index .meta span {
-		display: block;
-	}
-
-	.page .index .meta span + span::before {
-		content: none;
+@media (width >= 56rem) {
+	.page .trail-home {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
 	}
 }
 
-/* The trail */
 .page .trail p {
 	max-inline-size: 38rem;
-	font-family: var(--font-family-serif);
 	font-size: 1.125rem;
 	line-height: 1.6;
 	text-wrap: pretty;
@@ -220,8 +427,29 @@
 .page .facts {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 1rem 2.5rem;
+	gap: 1rem;
 	margin-block: 0 1.5rem;
+}
+
+.page .facts > div {
+	min-inline-size: 7.5rem;
+	padding: 0.75rem 1.125rem 0.875rem;
+	border: 2px solid var(--color-text);
+	border-radius: 14px;
+	background: var(--color-background);
+	box-shadow: 4px 4px 0 var(--fact);
+}
+
+.page .facts > div:nth-child(3n + 1) {
+	--fact: var(--color-orange);
+}
+
+.page .facts > div:nth-child(3n + 2) {
+	--fact: var(--color-blue);
+}
+
+.page .facts > div:nth-child(3n) {
+	--fact: var(--color-violet);
 }
 
 .page .facts dt {
@@ -233,10 +461,12 @@
 }
 
 .page .facts dd {
-	font-family: var(--font-family-monospace);
-	font-size: 1.5rem;
+	font-family: var(--font-family-display);
+	font-size: 2rem;
+	font-weight: 800;
 	font-variant-numeric: tabular-nums;
-	line-height: 1.3;
+	line-height: 1.1;
+	letter-spacing: -0.02em;
 }
 
 /* Facts that are words rather than figures */
@@ -245,54 +475,15 @@
 }
 
 .page .facts-text dd {
-	font-family: var(--font-family-sans);
-	font-size: 1.125rem;
-}
-
-.page .ruler {
-	margin-block: 2rem 0;
-	color: var(--color-text-muted);
-	font-family: var(--font-family-monospace);
-	font-size: 0.75rem;
-}
-
-.page .ruler svg {
-	display: block;
-	inline-size: 100%;
-	block-size: 1.25rem;
-	overflow: visible;
-}
-
-.page .ruler line {
-	stroke: currentcolor;
-	stroke-width: 1px;
-	vector-effect: non-scaling-stroke;
-}
-
-.page .ruler .ruler-track {
-	stroke: var(--section, var(--color-blue));
-	stroke-width: 3px;
-}
-
-.page .ruler-ends {
-	display: flex;
-	justify-content: space-between;
-	gap: 1rem;
-	margin-block-start: 0.5rem;
-}
-
-.page .trail .links {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.5rem 1.5rem;
-	margin-block-start: 1.5rem;
+	font-size: 1.25rem;
+	letter-spacing: 0;
 }
 
 /* Writing */
 .page .posts > li {
 	display: grid;
-	gap: 0.125rem 1.5rem;
-	padding-block: 0.75rem;
+	gap: 0.25rem 1.5rem;
+	padding-block: 0.875rem;
 	border-block-start: 1px solid var(--color-border);
 }
 
@@ -301,8 +492,7 @@
 	border-block-start: 0;
 }
 
-.page .posts time,
-.page .lang-tag {
+.page .posts time {
 	color: var(--color-text-muted);
 	font-family: var(--font-family-monospace);
 	font-size: 0.8125rem;
@@ -310,25 +500,30 @@
 }
 
 .page .posts a {
-	font-family: var(--font-family-serif);
+	color: var(--color-text);
 	font-size: 1.0625rem;
+	font-weight: 600;
 	text-decoration-color: transparent;
 }
 
 .page .posts a:hover {
+	color: var(--tone-text);
 	text-decoration-color: currentcolor;
 }
 
 .page .lang-tag {
 	display: inline-block;
 	margin-inline-start: 0.5rem;
-	padding-inline: 0.375rem;
-	border: 1px solid var(--color-border);
-	border-radius: 3px;
+	padding: 0.05em 0.5em;
+	border-radius: 999px;
+	background: var(--color-yellow);
+	color: var(--color-on-accent);
+	font-family: var(--font-family-monospace);
 	font-size: 0.6875rem;
+	font-weight: bold;
 	letter-spacing: 0.06em;
 	text-decoration: none;
-	vertical-align: 0.1em;
+	vertical-align: 0.15em;
 }
 
 @media (width >= 40rem) {
@@ -342,9 +537,8 @@
 .page .prose {
 	display: grid;
 	column-gap: 2.5rem;
-	font-family: var(--font-family-serif);
 	font-size: 1.125rem;
-	line-height: 1.6;
+	line-height: 1.65;
 }
 
 .page .prose > * {
@@ -367,15 +561,17 @@
 	inline-size: 100%;
 	max-inline-size: 100%;
 	block-size: auto;
-	border-radius: 6px;
+	border: 2px solid var(--color-text);
+	border-radius: 16px;
+	box-shadow: 6px 6px 0 var(--tone);
 }
 
 .page .prose h2,
 .page .prose h3 {
 	margin-block-start: 1rem;
-	font-weight: bold;
-	font-family: var(--font-family-sans);
-	font-size: 1.25rem;
+	font-family: var(--font-family-display);
+	font-size: 1.375rem;
+	font-weight: 800;
 	line-height: 1.3;
 }
 
@@ -407,9 +603,19 @@
 .page .link-list {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.5rem 1.5rem;
-	font-family: var(--font-family-serif);
-	font-size: 1.125rem;
+	gap: 0.875rem;
+}
+
+.page .link-list li:nth-child(3n + 1) {
+	--tone: var(--color-green);
+}
+
+.page .link-list li:nth-child(3n + 2) {
+	--tone: var(--color-blue);
+}
+
+.page .link-list li:nth-child(3n) {
+	--tone: var(--color-orange);
 }
 
 /* Contact form */
@@ -426,18 +632,19 @@
 
 .page .contact-form label {
 	font-size: 0.875rem;
-	font-weight: 600;
+	font-weight: bold;
 }
 
 .page .contact-form input,
 .page .contact-form textarea {
 	inline-size: 100%;
-	padding: 0.75rem 0.875rem;
-	border: 1px solid var(--color-text-muted);
-	border-radius: 6px;
+	padding: 0.75rem 0.9rem;
+	border: 2px solid var(--color-text);
+	border-radius: 12px;
 	background: var(--color-surface-input);
 	color: inherit;
 	font: inherit;
+	box-shadow: 3px 3px 0 var(--tone);
 }
 
 .page .contact-form textarea {
@@ -445,20 +652,13 @@
 	resize: vertical;
 }
 
-.page .contact-form button {
-	padding: 0.75rem 1.5rem;
-	border: 0;
-	border-radius: 6px;
-	background: var(--color-text);
-	color: var(--color-background);
-	font: inherit;
-	font-weight: 600;
-	cursor: pointer;
-	transition: background-color var(--hover-transition);
+.page .contact-form :is(input, textarea):focus-visible {
+	outline: 3px solid var(--tone-text);
+	outline-offset: 2px;
 }
 
-.page .contact-form button:hover {
-	background: var(--color-link);
+.page .contact-form .field-wide:last-child {
+	justify-self: start;
 }
 
 @media (width >= 40rem) {
@@ -482,8 +682,13 @@
 
 /* A small label above a page title */
 .page .eyebrow {
-	margin-block: 0 0.75rem;
-	color: var(--color-text-muted);
+	display: inline-block;
+	margin-block: 0 1rem;
+	padding: 0.2em 0.75em;
+	border: 2px solid var(--color-text);
+	border-radius: 999px;
+	background: var(--tone);
+	color: var(--color-on-accent);
 	font-family: var(--font-family-monospace);
 	font-size: 0.8125rem;
 	letter-spacing: 0.08em;
@@ -492,6 +697,7 @@
 
 .page .page-head .eyebrow {
 	max-inline-size: none;
+	margin-block-start: 0;
 	line-height: 1.55;
 }
 
@@ -508,25 +714,27 @@
 
 .page .post-list h2 {
 	margin-block-end: 0.5rem;
-	font-family: var(--font-family-serif);
-	font-size: 1.375rem;
-	font-weight: 600;
-	line-height: 1.3;
+	font-family: var(--font-family-display);
+	font-size: 1.5rem;
+	font-weight: 800;
+	line-height: 1.15;
+	letter-spacing: -0.01em;
 	text-wrap: balance;
 }
 
 .page .post-list h2 a {
+	color: var(--color-text);
 	text-decoration-color: transparent;
 }
 
 .page .post-list h2 a:hover {
+	color: var(--tone-text);
 	text-decoration-color: currentcolor;
 }
 
 .page .post-list .excerpt {
 	max-inline-size: var(--reading-width);
 	margin-block-start: 0.75rem;
-	font-family: var(--font-family-serif);
 	line-height: 1.6;
 }
 
@@ -565,7 +773,6 @@
 .page .post-lede {
 	margin-block-end: 1rem;
 	color: var(--color-text-muted);
-	font-family: var(--font-family-serif);
 	font-size: 1.25rem;
 	line-height: 1.5;
 }
@@ -582,7 +789,7 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.5rem 1.5rem;
+	gap: 0.75rem 1.5rem;
 	margin-block-start: 2rem;
 	padding-block-start: 1.5rem;
 	border-block-start: 1px solid var(--color-border);
@@ -590,37 +797,27 @@
 	font-size: 0.8125rem;
 }
 
-/* A post or WordPress page: one reading column */
+/* A post or a local page: one reading column */
 .page .post,
 .page .post-comments,
 .page .breadcrumbs small {
 	display: block;
 	max-inline-size: var(--reading-width);
-}
-
-.page .post {
-	padding-block-start: clamp(2.5rem, 7vw, 4.5rem);
-}
-
-@media (width >= 64rem) {
-	.page .post,
-	.page .post-comments,
-	.page .breadcrumbs small {
-		margin-inline-start: calc(var(--label-column) + 2rem);
-	}
+	margin-inline: auto;
 }
 
 .page .post-head {
 	margin-block-end: 2rem;
+	padding-block: clamp(2.5rem, 6vw, 4rem) clamp(1.75rem, 4vw, 2.5rem);
 }
 
 .page .post-head h1 {
 	margin-block-end: 1rem;
-	font-family: var(--font-family-serif);
-	font-size: clamp(1.875rem, 1.4rem + 2.2vw, 2.75rem);
-	font-weight: 600;
-	line-height: 1.15;
-	letter-spacing: -0.01em;
+	font-family: var(--font-family-display);
+	font-size: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+	font-weight: 800;
+	line-height: 1.05;
+	letter-spacing: -0.02em;
 	text-wrap: balance;
 }
 
@@ -635,11 +832,11 @@
 	max-inline-size: 100%;
 	block-size: auto;
 	margin-block: 0 2rem;
-	border-radius: 6px;
+	border-radius: 14px;
 }
 
 .page .post-content-body img {
-	border-radius: 6px;
+	border-radius: 14px;
 }
 
 .page .post-content-body p {
@@ -648,7 +845,8 @@
 }
 
 .page .post-content-body :is(h2, h3, h4) {
-	font-family: var(--font-family-sans);
+	font-family: var(--font-family-display);
+	font-weight: 800;
 }
 
 .page .post-footer {
@@ -660,31 +858,86 @@
 .page .post-tags {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.5rem;
+	gap: 0.625rem;
 	margin-block-end: 2rem;
 	font-size: 0.875rem;
 }
 
+.page .post-tags li:nth-child(6n + 1) {
+	--tone: var(--color-orange);
+}
+
+.page .post-tags li:nth-child(6n + 2) {
+	--tone: var(--color-blue);
+}
+
+.page .post-tags li:nth-child(6n + 3) {
+	--tone: var(--color-green);
+}
+
+.page .post-tags li:nth-child(6n + 4) {
+	--tone: var(--color-violet);
+}
+
+.page .post-tags li:nth-child(6n + 5) {
+	--tone: var(--color-yellow);
+}
+
+.page .post-tags li:nth-child(6n) {
+	--tone: var(--color-red);
+}
+
 .page .post-tag {
 	display: inline-block;
-	padding: 0.25rem 0.75rem;
-	border: 1px solid var(--color-border);
+	padding: 0.3em 0.85em;
+	border: 2px solid var(--color-text);
 	border-radius: 999px;
-	color: var(--color-text-muted);
+	background: var(--tone);
+	color: var(--color-on-accent);
+	font-weight: 600;
 	text-decoration: none;
+	box-shadow: 2px 2px 0 var(--color-text);
 	transition:
-		color var(--hover-transition),
-		border-color var(--hover-transition);
+		translate var(--hover-transition),
+		box-shadow var(--hover-transition);
 }
 
 .page .post-tag:hover {
-	border-color: var(--color-link);
-	color: var(--color-link);
+	translate: -1px -1px;
+	box-shadow: 3px 3px 0 var(--color-text);
 }
 
+/* Previous and next post, as two cards */
 .page .post-pagination {
 	display: grid;
 	gap: 1.25rem 2rem;
+}
+
+.page .post-pagination > p {
+	position: relative;
+	padding: 1rem 1.25rem;
+	border: 2px solid var(--color-text);
+	border-radius: 16px;
+	background: color-mix(in oklab, var(--tone) 12%, var(--color-background));
+	box-shadow: 5px 5px 0 var(--tone);
+	transition:
+		translate var(--hover-transition),
+		box-shadow var(--hover-transition);
+}
+
+.page .post-pagination > p:hover {
+	translate: -2px -2px;
+	box-shadow: 7px 7px 0 var(--tone);
+}
+
+.page .post-pagination-prev {
+	--tone: var(--color-blue);
+}
+
+.page .post-pagination-next {
+	--tone: var(--color-orange);
+
+	text-align: end;
 }
 
 .page .post-pagination .direction {
@@ -697,13 +950,19 @@
 }
 
 .page .post-pagination a {
-	font-family: var(--font-family-serif);
-	font-size: 1.0625rem;
+	color: var(--color-text);
+	font-family: var(--font-family-display);
+	font-size: 1.125rem;
+	font-weight: bold;
+	line-height: 1.25;
 	text-decoration-color: transparent;
 }
 
-.page .post-pagination a:hover {
-	text-decoration-color: currentcolor;
+/* The link covers its card */
+.page .post-pagination a::after {
+	content: "";
+	position: absolute;
+	inset: 0;
 }
 
 @media (width >= 40rem) {
@@ -729,16 +988,20 @@
 	color: var(--color-link);
 }
 
+/* Trail sections: each carries its colour from the map */
 .page .section-a {
 	--section: var(--color-section-a);
+	--tone: var(--color-section-a);
 }
 
 .page .section-b {
 	--section: var(--color-section-b);
+	--tone: var(--color-section-b);
 }
 
 .page .section-c {
 	--section: var(--color-section-c);
+	--tone: var(--color-section-c);
 }
 
 /* The trail as a line with one stretch marked (TrailBar.astro) */
@@ -762,7 +1025,7 @@
 /* On a post: the part already walked is tinted too */
 .page .trail-bar-walked {
 	--walked-colour: color-mix(
-		in srgb,
+		in oklab,
 		var(--mark-colour) 35%,
 		var(--color-border)
 	);
@@ -790,8 +1053,9 @@
 }
 
 .page .stage-list a {
-	font-family: var(--font-family-serif);
+	color: var(--color-text);
 	font-size: 1.0625rem;
+	font-weight: 600;
 	text-decoration-color: transparent;
 }
 
@@ -941,17 +1205,15 @@
 	text-transform: uppercase;
 }
 
-/* A section's label carries its colour and where it runs */
-.page .section-label {
-	padding-inline-start: 0.75rem;
-	border-inline-start: 4px solid var(--section);
-}
-
+/* A section's heading says where it runs, under its name */
 .page .section-label span {
 	display: block;
-	margin-block-start: 0.25rem;
+	margin-block-start: 0.4rem;
+	color: var(--color-text-muted);
+	font-family: var(--font-family-sans);
+	font-size: 1rem;
+	font-weight: normal;
 	letter-spacing: 0;
-	text-transform: none;
 }
 
 /* Where a diary post sits on the trail */
@@ -984,9 +1246,5 @@
 @media (forced-colors: active) {
 	.page .trail-bar {
 		forced-color-adjust: none;
-	}
-
-	.page .ruler .ruler-track {
-		stroke: currentcolor;
 	}
 }

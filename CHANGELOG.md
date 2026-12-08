@@ -8,12 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 A redesign of the whole site around one layout: a homepage that introduces the
-author and his projects instead of a post list, a visible navigation bar, and
-the trail diary as a series with a route map.
+author and his projects instead of a post list, a visible navigation bar, the
+trail diary as a series with a route map, and a colourful look that says
+outdoors and gym rather than whitepaper.
 
 ### Added
 
-- A homepage with an introduction, selected projects, the trail in figures and the latest posts
+- A homepage with an introduction beside a photo from the trail, badges for what he does (trails, running, cycling, the gym, frontend engineering), selected projects, the trail in figures beside its map, and the latest posts
 - `/projects/`, built from the hand-written list in `src/lib/projects.ts`; the homepage shows the first six
 - Project screenshots in `src/assets/projects/`, resized to WebP at build time. A project without one shows its kind in the same frame
 - `/about/` and `/contact/` laid out in the repo. Their text and photo still come from the WordPress pages
@@ -22,19 +23,27 @@ the trail diary as a series with a route map.
 - `SiteHeader.astro` and `SiteFooter.astro`: a header that stays at the top while scrolling, with the navigation always visible and the current section marked, and a footer with profile links and the theme switch
 - `PostList.astro`, the post list used by the writing archive, category and tag pages and the success page, with an "HR" label on posts written in Croatian
 - `layout.css` and `pages.css`, plain-CSS stylesheets for the shared chrome and for page content, and `reset.css`, a reset and base defaults in two cascade layers
+- Six accent colours, each with a fill and a text shade that keeps 4.5:1 in both themes, and `.tone-*` classes that hand them to components
+- Bricolage Grotesque as the display face for headings, card titles and figures
+- Tinted full-width bands behind page heads and some sections, with contour lines drawn at build time (`src/lib/topo.ts`, served as `/topo.svg`) and used as a CSS mask
+- Section headings marked with a ring in the section's colour, after Croatian trail blazes
+- Profile links to Strava, GitHub and LinkedIn in the footer
 - A "Making It Your Own" section in the README listing the files that hold the author's own content
-- Tests for the header, the trail diary's title parser and route geometry, and post language detection
+- Tests for the header, the trail diary's title parser and route geometry, post language detection and the contour lines
 
 ### Changed
 
 - The post archive moved from `/` and `/page/N/` to `/writing/` and `/writing/page/N/`, with a redirect from the old addresses
 - `/cldt/` is the series page rather than a paginated category archive; `/cldt/page/N/` redirects to it
-- Posts, WordPress pages, category and tag archives, the 404 page and the success page have a new, left-aligned design shared with the pages above
-- Colours are `light-dark()` tokens that follow `data-theme`, replacing the block of `[data-theme="dark"]` overrides. Text is darker, the background is off-white, and links use a darker blue (`#0f6e99`): the previous `#29aae1` was 2.65:1 on white, below the 4.5:1 that text needs
+- Posts, WordPress pages, category and tag archives, the 404 page and the success page have a new design shared with the pages above. Every page head is a coloured band: the colour of its menu item, green for the trail diary
+- Colours are `light-dark()` tokens that follow `data-theme`, replacing the block of `[data-theme="dark"]` overrides. Text is darker, the background is off-white, and links use a darker blue (`#1f5fcf`): the previous `#29aae1` was 2.65:1 on white, below the 4.5:1 that text needs
 - The theme switch is a text control in the footer, "Dark mode: off / on", instead of a floating button. The script that sets the theme before first paint moved from `MainLayout.astro` to `ThemeScript.astro`
 - The header lists the WordPress primary menu inline, and it and the footer take the site name from the WordPress settings. The menu itself needs a "Writing" entry and no "Home" entry, since the name links home
-- Styling is plain modern CSS (cascade layers, nesting, `light-dark()`, `:where()`, `color-mix()`, logical properties) instead of Tailwind utilities. The built stylesheet is 33.5 KB (6.7 KB gzipped), down from 75.7 KB (11.4 KB)
-- `postcss-preset-env` no longer polyfills cascade layers or `light-dark()`, which are used natively
+- Styling is plain modern CSS (cascade layers, nesting, `light-dark()`, `:where()`, `color-mix()`, logical properties) instead of Tailwind utilities. The built stylesheet is 42.9 KB (8.3 KB gzipped), down from 75.7 KB (11.4 KB)
+- `postcss-preset-env` no longer polyfills cascade layers, `light-dark()` or `:is()`, which are used natively
+- Projects are cards in their own colours, with a screenshot, the trail map or a large character on top
+- The trail diary's sections are bands in the map's colours, and its stage names are set in the interface face rather than the serif
+- The footer is a dark band in both themes, and the header has a stripe in the trail's three section colours along its top, with each menu item underlined in its own colour
 - Local markdown pages (`LocalPage.astro`) share the post layout
 - Images are resized by sharp during the build (`imageCDN: false` on the Netlify adapter) rather than by Netlify's image CDN at request time
 - `SECURITY.md` describes this site's actual surface (the revalidate webhook, WordPress content, secrets, the audit gate) instead of general advice
@@ -52,6 +61,7 @@ the trail diary as a series with a route map.
 - The `contentLang` setting, which nothing reads any more
 - Sixty-one unused custom properties in `variables.css`: those of the old menu and dark-mode overrides, and the spacing, size, grey and breakpoint scales that only Tailwind utilities used
 - The sentence above the previous/next post links
+- `TrailRuler.astro`: the homepage shows the trail map instead
 
 ## [1.7.0] - 2026-12-06
 

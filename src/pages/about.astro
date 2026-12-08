@@ -13,11 +13,11 @@ const title = page?.title ?? "About me";
 	title={title}
 	description="Matija Culjak is a senior frontend engineer based in Tokyo. Who he is, what he works on and where to find him."
 >
-	<section class="intro page-head">
+	<section class="intro page-head band band-contours tone-green">
 		<h1>{title}</h1>
 	</section>
 
-	<section class="block" aria-labelledby="short-heading">
+	<section class="block tone-green" aria-labelledby="short-heading">
 		<h2 class="block-label" id="short-heading">
 			In short
 		</h2>
@@ -37,14 +37,14 @@ const title = page?.title ?? "About me";
 		</dl>
 	</section>
 
-	<section class="block" aria-labelledby="long-heading">
+	<section class="block tone-green" aria-labelledby="long-heading">
 		<h2 class="block-label" id="long-heading">
 			At length
 		</h2>
 		{page ? <WordPressProse html={page.content} /> : <p>Content not found.</p>}
 	</section>
 
-	<section class="block" aria-labelledby="elsewhere-heading">
+	<section class="block tone-green" aria-labelledby="elsewhere-heading">
 		<h2 class="block-label" id="elsewhere-heading">
 			Elsewhere
 		</h2>

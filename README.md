@@ -76,12 +76,13 @@ src/
 │   ├── templates/     # Content type templates (Single, Archive)
 │   ├── SiteHeader.astro, SiteFooter.astro  # Shared by every page
 │   ├── PostList.astro, ProjectList.astro   # Lists of posts and projects
-│   └── Trail*.astro   # Trail diary: route map, ruler, progress bar
+│   └── Trail*.astro   # Trail diary: route map, progress bar
 ├── content/           # Content collections
 │   ├── authors/       # Author information
 │   ├── components/    # Reusable content components
 │   ├── config/        # Site configuration (seo.md)
 │   └── pages/         # Local markdown pages
+├── assets/            # Images resized at build time: photos/, projects/
 ├── data/              # Generated data (cldt-route.json, the trail's line)
 ├── layouts/           # MainLayout, the one layout every page uses
 ├── lib/               # API client, pagination, social images, Web Vitals,
@@ -96,6 +97,7 @@ src/
 │   ├── [...uri].astro           # Every other WordPress post, page, category and tag
 │   ├── [...uri]/page/[page].astro # Pages 2..N of category and tag archives
 │   ├── og/[...slug].jpg.ts      # Social preview image per post
+│   ├── topo.svg.ts              # Contour lines behind the coloured bands
 │   ├── manifest.json.ts         # Web app manifest
 │   ├── service-worker.js.ts     # Serves src/service-worker.js
 │   ├── offline.astro            # Offline fallback page
@@ -219,7 +221,7 @@ The site is styled with plain, modern CSS: no framework and no utility classes.
 
 - **`variables.css`** - Source of truth for design tokens: colours, typography, motion. The semantic colours are `light-dark()` pairs, so one token serves both themes
 - **`reset.css`** - Two cascade layers: `reset` evens out browser defaults, `base` sets the defaults for bare elements (body type, link colour)
-- **`layout.css`** - What every page shares: the colour scheme, the header, the footer and the theme switch
+- **`layout.css`** - What every page shares: the colour scheme, the colour roles (`.tone-*`), the header, the footer and the theme switch
 - **`pages.css`** - Page content, under the `.page` body class: lists, posts, WordPress page text, the contact form, the trail diary
 - **`styles.css`** - The entrypoint. It declares the layer order, imports the files above, and holds the rules for CMS-rendered HTML (captions, galleries) and the loading spinner
 - **`view-transitions.css`** - View Transitions API support
@@ -229,9 +231,23 @@ Rule of thumb:
 - Give an element a class and style it in `pages.css` (or `layout.css` for the header and footer)
 - Keep shared values in `variables.css`
 - Hover effects use one timing, `--hover-transition`
+- Colour comes from a tone class, not a hard-coded colour (see below)
 - Only `reset.css` is layered. Everything else is unlayered and therefore wins over it whatever its specificity, so a page rule never has to out-specify a default
 
-The CSS uses cascade layers, nesting, `light-dark()`, `:where()`, `color-mix()` and logical properties. `postcss-preset-env` still runs over it, with two of its polyfills turned off in `postcss.config.cjs` because both features are used natively: cascade layers (the polyfill breaks their order across files) and `light-dark()` (the polyfill inlines custom properties at build time, which bakes in the wrong colour where a rule sets one locally).
+The CSS uses cascade layers, nesting, `light-dark()`, `:where()`, `:is()`, `color-mix()` and logical properties. `postcss-preset-env` still runs over it, with three of its polyfills turned off in `postcss.config.cjs` because the features are used natively: cascade layers (the polyfill breaks their order across files), `light-dark()` (the polyfill inlines custom properties at build time, which bakes in the wrong colour where a rule sets one locally) and `:is()` (the polyfill can only warn about the selectors it cannot rewrite).
+
+### Colour
+
+Six accents (orange, red, yellow, green, blue, violet) live in `variables.css`, each as two tokens: the plain one is a fill, and anything written on a fill uses `--color-on-accent`; the `-text` one is for coloured text on the page and keeps 4.5:1 or better on the background, in both themes.
+
+Components never name an accent. They paint with `--tone` and write with `--tone-text`, and a `.tone-orange`, `.tone-green` (and so on) class on them or an ancestor decides which accent that is. The default, on the body, is red, the colour of the trail markers.
+
+- **Bands** - `.band` puts a tint of the tone behind a section, out to both edges of the window; `.band-contours` adds contour lines over it, in `--contour` (the tone by default). The lines are drawn at build time by `src/lib/topo.ts` and served as `/topo.svg`, which the CSS uses as a mask so the lines take any colour
+- **Headings** - A section's heading (`.block-label`) carries a ring in its tone, after the blazes painted on Croatian trails
+- **Cards, buttons, chips** - A 2px outline in the text colour and a hard offset shadow; cards and buttons lift on hover and press in on click
+- **Pages** - Each page head is a band in the colour of its menu item: Projects blue, Writing orange, About green, Contact violet. Posts in the trail diary are green; trail sections use the map's own green, cyan and red
+
+The footer is dark in both themes: it sets `color-scheme: dark`, so every `light-dark()` colour inside it resolves to its dark value.
 
 ### Dark mode
 
@@ -241,11 +257,11 @@ The theme is a `data-theme` attribute on `<html>` (`light` or `dark`). `layout.c
 
 ### Fonts
 
-Open Sans and Lora are configured under `fonts` in `astro.config.mjs`. Astro downloads them at build time and serves them from the site, so pages make no request to Google Fonts.
+Bricolage Grotesque (headings, titles and figures), Open Sans (everything else) and Lora (the body of posts) are configured under `fonts` in `astro.config.mjs`. Astro downloads them at build time and serves them from the site, so pages make no request to Google Fonts.
 
 ## Projects
 
-`src/lib/projects.ts` is a hand-written list: a name, a one-line description, what kind of thing it is, the repository, and optionally a live link and a screenshot from `src/assets/projects/`. Screenshots are resized to WebP at build time. Its order is the display order. `/projects/` shows all of it and the homepage the first `HOMEPAGE_PROJECT_COUNT`.
+`src/lib/projects.ts` is a hand-written list: a name, a one-line description, what kind of thing it is, the card's colour (`tone`), the repository, and optionally a live link and a screenshot from `src/assets/projects/`. Screenshots are resized to WebP at build time. A project without one can show the trail map (`showTrailMap`) or a large character (`glyph`) instead. Its order is the display order. `/projects/` shows all of it and the homepage the first `HOMEPAGE_PROJECT_COUNT`.
 
 ## The Trail Diary
 
@@ -266,7 +282,7 @@ Posts in the WordPress `cldt` category form a series, shown at `/cldt/` in walki
 The WordPress-driven parts adapt to any site, but some of the repo is the author's own content. To reuse it, change or remove:
 
 - `src/components/SiteFooter.astro` (profile links). The header and footer take the site name from the WordPress settings and the links from its primary menu
-- `src/pages/index.astro`, `about.astro`, `contact.astro` and `projects.astro`, and `src/lib/projects.ts`
+- `src/pages/index.astro` (the introduction, the photo in `src/assets/photos/` and the badges under it), `about.astro`, `contact.astro` and `projects.astro`, and `src/lib/projects.ts`
 - The trail diary: `src/pages/cldt.astro`, `src/components/Trail*.astro`, `src/lib/cldt.ts`, `src/lib/cldtRoute.ts`, `src/data/cldt-route.json` and `scripts/build-cldt-route.mjs`
 - `src/lib/routes.ts`, so the catch-all routes render the WordPress pages again
 - `src/lib/lang.ts`, which tells Croatian posts from English ones to label them and set their `lang`
