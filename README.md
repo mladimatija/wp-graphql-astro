@@ -10,7 +10,7 @@ The code behind [matijaculjak.com](https://matijaculjak.com): a static [Astro](h
 ## What's Inside
 
 - Static output; no client-side framework is shipped
-- Every WordPress post, page, category and tag gets a route, with paginated archives
+- Every WordPress post and page gets a route, and so does every category and tag that has posts, with paginated archives
 - A homepage, projects, about and contact pages laid out in the repo
 - A post series page with a route map and per-post progress (the trail diary)
 - Dark mode that follows the system until the visitor chooses
@@ -148,7 +148,7 @@ To add support for custom post types:
 
 ### Categories and tags
 
-Each post links its categories in the meta line (date, reading time) and lists its tags at the end; both link to the archive pages. `Uncategorized` is left out. Only terms that have posts get an archive.
+Each post links its categories in the meta line (date, reading time) and lists its tags at the end; both link to the archive pages. `Uncategorized` is left out. Only the categories and tags that posts are in get an archive. The list is taken from the posts, because WordPress's own count also counts pages, so a tag that is only on a page would get an empty archive.
 
 ## Configuration
 

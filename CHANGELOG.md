@@ -63,6 +63,10 @@ outdoors and gym rather than whitepaper.
 - The sentence above the previous/next post links
 - `TrailRuler.astro`: the homepage shows the trail map instead
 
+### Fixed
+
+- Tags that are only on WordPress pages no longer get an archive page that lists no posts, or a sitemap entry. The categories and tags that get an archive now come from the posts themselves, because WordPress's own count also counts pages
+
 ## [1.7.0] - 2026-12-06
 
 Categories and tags on posts, a generated social preview image for every post
