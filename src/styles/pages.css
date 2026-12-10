@@ -340,6 +340,17 @@
 	object-position: top left;
 }
 
+/* Mostly white screenshots glare on the dark background; hovering the card
+   shows them as they are */
+[data-theme="dark"] .page .card-media img {
+	filter: brightness(0.8);
+	transition: filter var(--hover-transition);
+}
+
+[data-theme="dark"] .page .card:hover .card-media img {
+	filter: none;
+}
+
 .page .card-media-contain img {
 	object-fit: contain;
 	object-position: center;
