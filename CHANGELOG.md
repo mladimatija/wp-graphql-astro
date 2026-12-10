@@ -67,6 +67,7 @@ outdoors and gym rather than whitepaper.
 ### Fixed
 
 - The footer sits at the bottom of the window on pages shorter than it
+- On a phone the sticky header is one row, the logo mark and the menu, instead of two
 - Diary stage links, breadcrumb, post meta and footer links, and the dark mode switch are at least 24px tall, and the trail figures share one row on a phone
 - Tags that are only on WordPress pages no longer get an archive page that lists no posts, or a sitemap entry. The categories and tags that get an archive now come from the posts themselves, because WordPress's own count also counts pages
 
