@@ -1,6 +1,7 @@
 ---
 import { getPosts, settingsQuery } from "../../../lib/api";
 import { pageCount } from "../../../lib/pagination";
+import { CLDT_SLUG } from "../../../lib/cldt";
 import PostList from "../../../components/PostList.astro";
 import MainLayout from "../../../layouts/MainLayout.astro";
 import Pagination from "../../../components/Pagination.astro";
@@ -8,11 +9,12 @@ import Pagination from "../../../components/Pagination.astro";
 export const prerender = true;
 
 // Pages 2..N of the post archive. Page 1 is `/writing/` (index.astro), so it
-// is not generated again here, and each page fetches only its own posts.
+// is not generated again here, and each page fetches only its own posts. The
+// trail diary has its own page, linked from page 1.
 export async function getStaticPaths() {
 	const { allSettings } = (await settingsQuery()).data;
 	const postsPerPage = allSettings.readingSettingsPostsPerPage || 10;
-	const firstPage = await getPosts(postsPerPage, 1);
+	const firstPage = await getPosts(postsPerPage, 1, CLDT_SLUG);
 	const lastPage = pageCount(firstPage.posts.pageInfo.total, postsPerPage);
 
 	return Array.from({ length: lastPage - 1 }, (_, i) => ({
@@ -23,7 +25,7 @@ export async function getStaticPaths() {
 
 const { postsPerPage, lastPage } = Astro.props;
 const currentPage = Number(Astro.params.page);
-const data = await getPosts(postsPerPage, currentPage);
+const data = await getPosts(postsPerPage, currentPage, CLDT_SLUG);
 ---
 
 <MainLayout title={`Writing, page ${currentPage}`}>

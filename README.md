@@ -138,7 +138,7 @@ A few addresses that exist in WordPress are rendered by their own route file ins
 
 `src/lib/routes.ts` lists those addresses (`LOCAL_ROUTES`); the catch-all routes skip them so each is built once. The WordPress pages behind `/projects/` and the `cldt` category archive are no longer rendered.
 
-The post archive is at `/writing/` and `/writing/page/N/`. `netlify.toml` redirects the old `/page/N/` and `/cldt/page/N/` addresses.
+The post archive is at `/writing/` and `/writing/page/N/`. The trail diary is left out of it and of the homepage list (`getPosts` takes a category to leave out); page 1 links to the series page instead. `netlify.toml` redirects the old `/page/N/` and `/cldt/page/N/` addresses.
 
 To add support for custom post types:
 

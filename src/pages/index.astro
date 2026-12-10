@@ -5,11 +5,13 @@ import MainLayout from "../layouts/MainLayout.astro";
 import ProjectList from "../components/ProjectList.astro";
 import TrailMap from "../components/TrailMap.astro";
 import { getPosts } from "../lib/api";
+import { CLDT_SLUG } from "../lib/cldt";
 import { projects, HOMEPAGE_PROJECT_COUNT } from "../lib/projects";
 import { guessPostLang } from "../lib/lang";
 import vranilac from "../assets/photos/vranilac.jpg";
 
-const { posts } = await getPosts(6);
+// The trail section above links to the diary, so it is left out of this list
+const { posts } = await getPosts(6, 1, CLDT_SLUG);
 
 const featuredProjects = projects.slice(0, HOMEPAGE_PROJECT_COUNT);
 

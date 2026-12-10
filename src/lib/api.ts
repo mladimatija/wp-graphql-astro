@@ -554,6 +554,20 @@ const POST_FIELDS = `fragment PostFields on Post {
     }
   }`;
 
+/** A category's database id, or null when WordPress has no such category */
+async function getCategoryId(slug: string): Promise<number | null> {
+	const data = await executeQuery<{
+		category: { databaseId: number } | null;
+	}>(
+		`query GET_CATEGORY_ID($slug: ID!) {
+      category(id: $slug, idType: SLUG) { databaseId }
+    }`,
+		{ slug },
+		`category-id-${slug}`,
+	);
+	return data.category?.databaseId ?? null;
+}
+
 /**
  * Get posts from WordPress with pagination support
  *
@@ -563,12 +577,19 @@ const POST_FIELDS = `fragment PostFields on Post {
 export async function getPosts(
 	$first: number = 20,
 	$page: number = 1,
+	/** Slug of a category to leave out, for a series that has its own page */
+	withoutCategory?: string,
 ): Promise<PostsResponse> {
 	try {
 		const $offset = ($page - 1) * $first;
+		// `categoryNotIn` takes ids; a slug WordPress doesn't know leaves nothing out
+		const excluded = withoutCategory
+			? await getCategoryId(withoutCategory)
+			: null;
+		const $without = excluded === null ? [] : [excluded];
 
-		const query = `query GET_POSTS($first: Int, $offset: Int) {
-      posts(where: { offsetPagination: { offset: $offset, size: $first } }) {
+		const query = `query GET_POSTS($first: Int, $offset: Int, $without: [ID]) {
+      posts(where: { categoryNotIn: $without, offsetPagination: { offset: $offset, size: $first } }) {
         edges {
           node {
             ...PostFields
@@ -583,11 +604,11 @@ export async function getPosts(
     }
     ${POST_FIELDS}`;
 
-		const cacheKey = `posts-${$first}-${$page}`;
+		const cacheKey = `posts-${$first}-${$page}-${withoutCategory ?? ""}`;
 
 		return await executeQuery<PostsResponse>(
 			query,
-			{ first: $first, offset: $offset },
+			{ first: $first, offset: $offset, without: $without },
 			cacheKey,
 		);
 	} catch (error) {

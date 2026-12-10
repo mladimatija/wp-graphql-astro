@@ -53,7 +53,7 @@ describe("getPosts", () => {
 
 		await api.getPosts(5, 3);
 
-		expect(sent().variables).toEqual({ first: 5, offset: 10 });
+		expect(sent().variables).toEqual({ first: 5, offset: 10, without: [] });
 		expect(sent().query).toContain("offsetPagination");
 	});
 });

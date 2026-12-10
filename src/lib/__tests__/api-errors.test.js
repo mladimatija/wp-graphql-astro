@@ -287,6 +287,26 @@ describe("getAllUris integration (mocked fetch)", () => {
 		]);
 	});
 
+	it("getPosts leaves out a category by its id, and nothing for an unknown slug", async () => {
+		const fetchMock = global.fetch;
+		const json = (data) =>
+			mockResponse({ json: () => Promise.resolve({ data }) });
+		const posts = { edges: [], pageInfo: { total: 0, hasNextPage: false } };
+		fetchMock
+			.mockResolvedValueOnce(json({ category: { databaseId: 268 } }))
+			.mockResolvedValueOnce(json({ posts }))
+			.mockResolvedValueOnce(json({ category: null }))
+			.mockResolvedValueOnce(json({ posts }));
+
+		await settle(apiModule.getPosts(10, 1, "cldt"));
+		await settle(apiModule.getPosts(10, 1, "no-such-category"));
+
+		const variables = (call) =>
+			JSON.parse(fetchMock.mock.calls[call][1].body).variables;
+		expect(variables(1).without).toEqual([268]);
+		expect(variables(3).without).toEqual([]);
+	});
+
 	it("getAllUris returns fallback array when fetch fails", async () => {
 		const fetchMock = global.fetch;
 		fetchMock.mockResolvedValue(

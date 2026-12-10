@@ -7,6 +7,8 @@
 export const TRAIL_KM = 2194.41;
 export const TRAIL_DAYS = 95;
 export const CLDT_URI = "/cldt/";
+/** Slug of the diary's category in WordPress */
+export const CLDT_SLUG = "cldt";
 
 export interface Stage {
 	/** The title without the "CLDT:" prefix and the bracketed days and distance */

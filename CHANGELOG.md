@@ -35,6 +35,7 @@ outdoors and gym rather than whitepaper.
 
 - The post archive moved from `/` and `/page/N/` to `/writing/` and `/writing/page/N/`, with a redirect from the old addresses
 - `/cldt/` is the series page rather than a paginated category archive; `/cldt/page/N/` redirects to it
+- The writing archive and the homepage list leave out the trail diary, which would otherwise fill their first pages; `/writing/` links to the series as one entry
 - Posts, WordPress pages, category and tag archives, the 404 page and the success page have a new design shared with the pages above. Every page head is a coloured band: the colour of its menu item, green for the trail diary
 - Colours are `light-dark()` tokens that follow `data-theme`, replacing the block of `[data-theme="dark"]` overrides. Text is darker, the background is off-white, and links use a darker blue (`#1f5fcf`): the previous `#29aae1` was 2.65:1 on white, below the 4.5:1 that text needs
 - The theme switch is a text control in the footer, "Dark mode: off / on", instead of a floating button. The script that sets the theme before first paint moved from `MainLayout.astro` to `ThemeScript.astro`

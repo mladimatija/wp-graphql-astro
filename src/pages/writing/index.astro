@@ -2,15 +2,26 @@
 import MainLayout from "../../layouts/MainLayout.astro";
 import PostList from "../../components/PostList.astro";
 import Pagination from "../../components/Pagination.astro";
-import { getPosts, settingsQuery } from "../../lib/api";
+import { getPosts, getPostsByTerm, settingsQuery } from "../../lib/api";
 import { pageCount } from "../../lib/pagination";
+import {
+	CLDT_SLUG,
+	CLDT_URI,
+	TRAIL_DAYS,
+	TRAIL_KM,
+	formatKm,
+} from "../../lib/cldt";
 
 // Page 1 of the post archive; /writing/page/2/ onwards continue it, so use the
 // same page size.
 const { allSettings } = (await settingsQuery()).data;
 const postsPerPage = allSettings.readingSettingsPostsPerPage || 10;
-const data = await getPosts(postsPerPage);
+// The trail diary is one entry that links to its own page, so its stages
+// don't fill the first pages of this list
+const data = await getPosts(postsPerPage, 1, CLDT_SLUG);
 const lastPage = pageCount(data.posts.pageInfo.total, postsPerPage);
+const diary = await getPostsByTerm("Category", CLDT_SLUG, 1);
+const diaryPosts = diary.posts.pageInfo.total;
 ---
 
 <MainLayout
@@ -24,6 +35,22 @@ const lastPage = pageCount(data.posts.pageInfo.total, postsPerPage);
 			is in Croatian.
 		</p>
 	</section>
+
+	{diaryPosts > 0 && (
+		<section class="block tone-green" aria-labelledby="series-heading">
+			<h2 class="block-label" id="series-heading">
+				Series
+			</h2>
+			<a class="series-link" href={CLDT_URI}>
+				<span class="series-count">{diaryPosts} posts</span>
+				<strong>Croatian Long Distance Trail</strong>
+				<span>
+					The trail diary: {TRAIL_DAYS} days and {formatKm(TRAIL_KM)} km on foot
+					across Croatia, stage by stage. In Croatian.
+				</span>
+			</a>
+		</section>
+	)}
 
 	<section class="block tone-orange" aria-labelledby="posts-heading">
 		<h2 class="block-label" id="posts-heading">
