@@ -179,6 +179,9 @@
 /* Footer: a dark band in both themes. With `color-scheme: dark`, every
    light-dark() colour inside it resolves to its dark value. */
 .site-footer {
+	/* On a page shorter than the window, stay at the window's bottom */
+	position: sticky;
+	inset-block-start: 100dvb;
 	color-scheme: dark;
 	margin-block-start: 1.5rem;
 	background: color-mix(in oklab, var(--color-background), #000 25%);

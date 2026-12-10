@@ -5,6 +5,8 @@
 	--tone: var(--color-red);
 	--tone-text: var(--color-red-text);
 
+	/* At least as tall as the window, so the footer can sit at its bottom */
+	min-block-size: 100dvb;
 	margin: 0;
 
 	/* Bands reach the window's edges; nothing may scroll sideways because of it */
