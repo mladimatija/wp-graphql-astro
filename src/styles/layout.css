@@ -259,8 +259,13 @@
 	text-decoration-thickness: 2px;
 }
 
+.site-footer .footer-meta a {
+	display: inline-block;
+	padding-block: 0.2rem;
+}
+
 .site-footer .theme-toggle {
-	padding: 0;
+	padding: 0.2rem 0;
 	border: 0;
 	background: none;
 	font: inherit;
